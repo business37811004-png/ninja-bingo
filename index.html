@@ -583,16 +583,10 @@ function confetti(){
 }
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
+const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
 let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
 let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
 const st = t => { if ($('#st')) $('#st').textContent = t };
-
-function setAuthed(ok){
-  isHost = HOST && !!ok;
-  document.body.classList.toggle('authed', isHost);
-  if($('#login')) $('#login').classList.toggle('open', HOST && !isHost);
-  if(!isHost && $('#ov')) $('#ov').classList.remove('open');
-}
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
@@ -607,6 +601,36 @@ function normalizeState(raw){
       skip: !!raw.cg?.skip
     }
   };
+}
+
+function saveLocalState(obj){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(obj)));
+  }catch(_){}
+}
+
+function loadLocalState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? normalizeState(JSON.parse(raw)) : null;
+  }catch(_){
+    return null;
+  }
+}
+
+function setAuthed(ok){
+  isHost = HOST && !!ok;
+  document.body.classList.toggle('authed', isHost);
+  const loginEl = $('#login');
+  if(loginEl){
+    if(!HOST || isHost){
+      loginEl.classList.remove('open');
+    } else {
+      loginEl.style.zIndex = '200';
+      loginEl.classList.add('open');
+    }
+  }
+  if(!isHost && $('#ov')) $('#ov').classList.remove('open');
 }
 
 async function readRoomRow(){
@@ -686,6 +710,7 @@ async function updateRoomRow(payload){
 }
 
 async function writeRoomState(nextObj){
+  saveLocalState(nextObj);
   if(!store || !HOST || !isHost) return;
   const payload = {
     data: JSON.stringify(nextObj),
@@ -747,6 +772,14 @@ async function play(b, m, instant = false){
     try{ await A[m](b) }catch(e){}
   }
   drawn.push(b);
+  saveLocalState({
+    drawn: drawn.map(x => x.id),
+    seq,
+    ball: b.id,
+    anim: m,
+    skip: skipMode,
+    cg: { n: cg, skip: skipMode }
+  });
   reveal(b, instant || skipMode);
   render();
   busy = false;
@@ -768,13 +801,25 @@ async function draw(){
   const b = rem[a[0] % rem.length];
   const m = mode === 'rand' ? Object.keys(A)[Math.floor(Math.random()*Object.keys(A).length)] : mode;
   seq++;
-  push({ drawn:[...drawn.map(x=>x.id), b.id], seq, ball:b.id, anim:m, skip:skipMode });
+  const nextObj = normalizeState({
+    drawn: [...drawn.map(x => x.id), b.id],
+    seq,
+    ball: b.id,
+    anim: m,
+    skip: skipMode,
+    cg: { n: cg, skip: skipMode }
+  });
+  saveLocalState(nextObj);
+  writeRoomState(nextObj);
   await play(b, m, skipMode);
 }
 
 function restore(d){
-  drawn = (d.drawn||[]).map(i=>byId[i]).filter(Boolean);
-  seq = d.seq || 0;
+  const norm = normalizeState(d);
+  saveLocalState(norm);
+  drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
+  seq = norm.seq || 0;
+  cg = norm.cg?.n || 0;
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
   else { card.style.display='none'; idle.style.display='flex'; }
@@ -793,7 +838,18 @@ function handle(d){
 }
 
 function onRemote(d){
-  if(first){ first = false; cg = d.cg?.n || 0; restore(d); return; }
+  if(first){
+    first = false;
+    cg = d.cg?.n || 0;
+    const local = loadLocalState();
+    if(HOST && isHost && local && (local.seq || 0) > (d.seq || 0)){
+      restore(local);
+      writeRoomState(local);
+      return;
+    }
+    restore(d);
+    return;
+  }
   if(HOST && isHost) return;
   const c = d.cg?.n || 0;
   if(c > cg){ cg = c; celebrate(!!d.cg?.skip || skipMode); }
@@ -855,9 +911,18 @@ async function refreshRoomOnce(){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('404') || msg.includes('not found')){
       hasRow = false;
-      if(first){ first = false; restore({}); }
+      if(first){
+        first = false;
+        const local = loadLocalState();
+        restore(local || {});
+      }
       if(!HOST) st('同期中');
     } else {
+      if(first){
+        first = false;
+        const local = loadLocalState();
+        if(local && (local.drawn?.length || local.seq)) restore(local);
+      }
       st('🔴 接続エラー');
       console.error(e);
     }
@@ -929,11 +994,10 @@ async function startCloud(){
       }catch(_){
         setAuthed(false);
       }
-      const typingPw = document.activeElement?.id === 'pw' || ($('#pw')?.value || '').length > 0;
-      if(!isHost && !typingPw){
-        $('#login').classList.add('open');
-      } else if(isHost){
-        $('#login').classList.remove('open');
+      const loginEl = $('#login');
+      if(!isHost && loginEl){
+        loginEl.style.zIndex = '200';
+        loginEl.classList.add('open');
       }
       st(isHost ? '運営モード' : '未ログイン');
     };
@@ -1008,7 +1072,9 @@ function bindUI(){
     if(busy || !HOST || !isHost || !drawn.length) return;
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
-    push({drawn:[], seq, ball:null, anim:null, skip:false});
+    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false }});
+    saveLocalState(resetObj);
+    writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
     render(); done();
   };
@@ -1022,7 +1088,12 @@ function bindUI(){
 }
 
 bindUI();
-done();
+const initialLocal = loadLocalState();
+if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq)){
+  restore(initialLocal);
+} else {
+  done();
+}
 startCloud();
 </script>
 </body>

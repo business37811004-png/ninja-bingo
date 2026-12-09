@@ -600,38 +600,38 @@ async function writeRoomState(nextObj){
   };
   try{
     if(!hasRow){
-      await tables.createRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await tables.createDocument(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
       hasRow = true;
     } else {
-      await tables.updateRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await tables.updateDocument(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
     }
   }catch(e){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('already exists') || msg.includes('409')){
       hasRow = true;
-      await tables.updateRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await tables.updateDocument(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
     } else if(msg.includes('not found') || msg.includes('404')){
-      await tables.createRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await tables.createDocument(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
       hasRow = true;
     } else {
       st('🔴 送信失敗');
@@ -761,11 +761,11 @@ function closeParty(){ $('#party').classList.remove('on'); clearInterval(partyT)
 async function refreshRoomOnce(){
   if(!tables) return;
   try{
-    const row = await tables.getRow({
-      databaseId: APPWRITE_CFG.databaseId,
-      tableId: APPWRITE_CFG.tableId,
-      rowId: APPWRITE_CFG.roomId
-    });
+    const row = await tables.getDocument(
+      APPWRITE_CFG.databaseId,
+      APPWRITE_CFG.tableId,
+      APPWRITE_CFG.roomId
+    );
     applyRow(row);
   }catch(e){
     const msg = String(e?.message || e?.code || '');
@@ -789,30 +789,26 @@ async function startCloud(){
   for (const u of urls) {
     try {
       mod = await import(u);
-      if (mod?.Client && mod?.Account) break;
+      if (mod?.Client && mod?.Account && mod?.Databases) break;
     } catch (e) {
       console.warn('SDK import failed for:', u, e);
     }
   }
-  if (!mod?.Client || !mod?.Account) {
+  if (!mod?.Client || !mod?.Account || !mod?.Databases) {
     st('🔴 SDK読込失敗');
     return;
   }
 
-  const { Client, Account, TablesDB } = mod;
-  if (!TablesDB) {
-    st('🔴 TablesDB未対応');
-    return;
-  }
+  const { Client, Account, Databases } = mod;
 
   client = new Client()
     .setEndpoint(APPWRITE_CFG.endpoint)
     .setProject(APPWRITE_CFG.projectId);
   account = new Account(client);
-  tables = new TablesDB(client);
+  tables = new Databases(client);
 
   try{
-    const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
+    const channel = `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
     client.subscribe(channel, res => {
       if(res?.payload) applyRow(res.payload);
     });
@@ -837,11 +833,11 @@ async function startCloud(){
       const pw = $('#pw').value;
       if(!pw){ $('#loginMsg').textContent = 'パスワードを入力してください'; return; }
       try{
-        try{ await account.deleteSession({ sessionId: 'current' }); }catch(_){}
-        await account.createEmailPasswordSession({
-          email: APPWRITE_CFG.hostEmail,
-          password: pw
-        });
+        try{ await account.deleteSession('current'); }catch(_){}
+        await account.createEmailPasswordSession(
+          APPWRITE_CFG.hostEmail,
+          pw
+        );
         $('#pw').value = '';
         await checkSession();
         await refreshRoomOnce();

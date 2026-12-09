@@ -199,32 +199,73 @@ body{
 .row{display:flex;gap:8px;align-items:stretch;justify-content:center}
 .row button{min-width:0;cursor:pointer;font-weight:900;touch-action:manipulation;display:grid;place-items:center}
 #go{
-  flex:1.4;height:56px;
-  border:3px solid #1e293b;border-radius:16px;
-  background:linear-gradient(180deg,#fbbf24,#f59e0b);
-  color:#1e293b;font-size:1.6rem;
-  box-shadow:0 4px 0 #1e293b;
+  flex:1.15;height:56px;
+  border:2.5px solid #1e293b;border-radius:16px;
+  background:var(--panel);
+  color:var(--ink);font-size:1.6rem;
+  box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
-#go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #1e293b}
+#go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
 #go:disabled{opacity:.55}
-#cg{
-  width:56px;height:56px;flex-shrink:0;
-  border:3px solid #1e293b;border-radius:16px;
-  background:linear-gradient(180deg,#fef08a,#eab308);
-  color:#1e293b;
-  box-shadow:0 4px 0 #1e293b;
+
+.prize-monitor{
+  flex:1.25;min-width:0;min-height:56px;
+  border:2.5px solid #1e293b;border-radius:16px;
+  background:var(--panel);color:var(--ink);
+  box-shadow:0 3px 0 rgba(30,41,59,.2);
+  padding:6px 10px;
+  display:flex;flex-direction:column;justify-content:center;
+  user-select:none;pointer-events:none;
 }
-#cg:active{transform:translateY(3px);box-shadow:0 1px 0 #1e293b}
+.prize-mon-head{
+  font-size:.66rem;font-weight:900;color:var(--mut);
+  letter-spacing:.04em;line-height:1.1;margin-bottom:3px;
+}
+.prize-mon-list{
+  display:flex;flex-direction:column;gap:2px;
+}
+.prize-mon-item{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-size:.76rem;font-weight:900;line-height:1.2;
+}
+.prize-mon-name{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.prize-mon-qty{
+  flex-shrink:0;
+  padding:1px 6px;border-radius:999px;
+  background:rgba(245,158,11,.16);
+  border:1px solid rgba(245,158,11,.55);
+  color:var(--ink);font-size:.72rem;
+}
+.prize-mon-qty.zero{
+  opacity:.55;
+  background:rgba(148,163,184,.15);
+  border-color:var(--line);
+}
+.prize-mon-empty{
+  font-size:.72rem;font-weight:800;color:var(--mut);
+}
+
+#cg{
+  width:52px;height:56px;flex-shrink:0;
+  border:2.5px solid #1e293b;border-radius:16px;
+  background:var(--panel);
+  color:var(--ink);
+  box-shadow:0 3px 0 rgba(30,41,59,.2);
+}
+#cg:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
 #gear{
   width:52px;height:56px;flex-shrink:0;
   border-radius:16px;border:2.5px solid #1e293b;
   background:var(--panel);font-size:1.25rem;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
+#gear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
 #reset{
-  width:54px;height:56px;flex-shrink:0;
+  width:52px;height:56px;flex-shrink:0;
   border-radius:16px;border:2.5px solid #1e293b;
-  background:var(--panel);color:#1e293b;
+  background:var(--panel);color:var(--ink);
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #reset:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
@@ -309,15 +350,55 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   pointer-events:auto!important;
   touch-action:manipulation!important;
 }
-.sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px;max-height:88dvh;overflow-y:auto}
+.sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:390px;max-height:88dvh;overflow-y:auto}
 .sheet h2{font-size:1.05rem;font-weight:900;margin-bottom:4px}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:10px}
 .sec-label{font-size:.78rem;font-weight:900;color:var(--mut);margin:12px 0 6px}
-.modes{display:flex;flex-direction:column;gap:6px;max-height:28vh;overflow-y:auto}
+.modes{display:flex;flex-direction:column;gap:6px;max-height:24vh;overflow-y:auto}
 .modes button,.color-modes button{text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.84rem;cursor:pointer}
 .modes button.on,.color-modes button.on{border-color:var(--gold);background:rgba(251,191,36,.2)}
 .color-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .color-modes button[data-c="all"]{grid-column:1 / -1}
+
+.prize-editor{
+  border:2px solid var(--line);border-radius:14px;padding:10px;
+  background:rgba(148,163,184,.07);
+}
+.prize-form{
+  display:flex;gap:6px;align-items:center;
+}
+.prize-form input[type="text"]{
+  flex:1;min-width:0;height:38px;border-radius:10px;
+  border:2px solid var(--line);padding:0 10px;font-size:.86rem;font-weight:700;
+  background:var(--bg);color:var(--ink);
+}
+.prize-form input[type="number"]{
+  width:68px;height:38px;border-radius:10px;
+  border:2px solid var(--line);padding:0 8px;font-size:.86rem;font-weight:800;
+  background:var(--bg);color:var(--ink);text-align:center;
+}
+.prize-add-btn{
+  height:38px;padding:0 12px;border-radius:10px;
+  border:2px solid #1e293b;background:#fbbf24;color:#1e293b;
+  font-size:.82rem;font-weight:900;cursor:pointer;flex-shrink:0;
+}
+.prize-list{
+  margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;
+}
+.prize-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 8px;border-radius:10px;background:var(--panel);border:1.5px solid var(--line);
+  font-size:.82rem;font-weight:800;
+}
+.prize-row-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prize-row-ctrl{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.prize-row-ctrl button{
+  width:28px;height:28px;border-radius:8px;border:1.5px solid var(--line);
+  background:var(--bg);color:var(--ink);font-weight:900;cursor:pointer;
+}
+.prize-row-cnt{min-width:26px;text-align:center;font-weight:900}
+.prize-row-del{color:#dc2626}
+
 .skip-box{
   margin-top:12px;padding:10px 12px;border-radius:12px;
   border:2px solid var(--line);background:rgba(251,191,36,.08);
@@ -328,19 +409,41 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .skip-box input[type="checkbox"]{width:22px;height:22px;accent-color:#f59e0b;cursor:pointer;flex-shrink:0}
 .sheet .x{margin-top:12px;width:100%;height:48px;border:2.5px solid #1e293b;border-radius:12px;background:#fbbf24;color:#1e293b;font-weight:900;font-size:1rem;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #1e293b}
 .sheet .x:active{transform:translateY(2px);box-shadow:0 1px 0 #1e293b}
-.ov input{width:100%;height:48px;border-radius:12px;border:2px solid #1e293b;padding:0 12px;font-size:1rem;background:var(--bg);color:var(--ink);touch-action:manipulation}
+.ov input[type="password"]{width:100%;height:48px;border-radius:12px;border:2px solid #1e293b;padding:0 12px;font-size:1rem;background:var(--bg);color:var(--ink);touch-action:manipulation}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-#party{position:fixed;inset:0;z-index:90;background:radial-gradient(circle,rgba(36,59,107,.95),rgba(11,18,36,.98));display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer}
+#party{
+  position:fixed;inset:0;z-index:90;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(251,191,36,.22), transparent 55%),
+    linear-gradient(180deg, #1b2a4a 0%, #0b1120 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer;
+}
 #party.on{display:flex}
-#party .bn{font-size:clamp(3.2rem,18vw,7.2rem);font-weight:900;color:#fde047;-webkit-text-stroke:3px #b45309;paint-order:stroke fill;animation:bn 1s ease-in-out infinite alternate}
-@keyframes bn{from{transform:scale(.92) rotate(-3deg)}to{transform:scale(1.08) rotate(3deg)}}
-#party .sub{font-size:1.3rem;font-weight:900;color:#fbcfe8;margin-top:8px}
-#party .ns{display:flex;gap:10px;margin-top:22px}
+.treasure-chest-hero{
+  margin-bottom:8px;
+  animation:chestPop .8s ease-in-out infinite alternate;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55));
+}
+@keyframes chestPop{
+  from{transform:scale(.96) rotate(-2deg)}
+  to{transform:scale(1.05) rotate(2deg)}
+}
+#party .bn{
+  font-size:clamp(2.8rem,15vw,6rem);font-weight:900;letter-spacing:.08em;
+  color:#fde047;-webkit-text-stroke:2.5px #92400e;paint-order:stroke fill;
+  animation:bn 1s ease-in-out infinite alternate;
+}
+@keyframes bn{from{transform:scale(.95) rotate(-2deg)}to{transform:scale(1.05) rotate(2deg)}}
+#party .sub{
+  font-size:1.1rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.06em;
+}
+#party .ns{display:flex;align-items:flex-end;gap:12px;margin-top:20px}
 #party .ns svg{animation:jmp .6s ease-in-out infinite alternate}
 #party .ns svg:nth-child(2){animation-delay:.15s}#party .ns svg:nth-child(3){animation-delay:.3s}#party .ns svg:nth-child(4){animation-delay:.45s}
-@keyframes jmp{to{transform:translateY(-28px) rotate(8deg)}}
+@keyframes jmp{to{transform:translateY(-24px) rotate(6deg)}}
 #party small{margin-top:24px;opacity:.75;font-size:.78rem}
 
 #debugBar{
@@ -350,7 +453,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   box-shadow:0 4px 12px rgba(0,0,0,.35);
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,#party .ns svg,#party .bn{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,#party .ns svg,#party .bn,.treasure-chest-hero{animation:none}}
 </style>
 </head>
 <body>
@@ -398,12 +501,16 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ctrl">
   <div class="row host-only">
     <button type="button" id="go" aria-label="抽選" title="抽選">🥷</button>
-    <button type="button" id="cg" aria-label="ビンゴお祝い（小判）" title="ビンゴお祝い">
-      <svg width="32" height="24" viewBox="0 0 48 34" aria-hidden="true">
-        <path d="M5 17C5 8 13 4 24 4C35 4 43 8 43 17C43 26 35 30 24 30C13 30 5 26 5 17Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/>
-        <path d="M9 14C13 9 35 9 39 14" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>
-        <ellipse cx="24" cy="17" rx="6.5" ry="4.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/>
-        <path d="M12 17H15M33 17H36" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
+    <div class="prize-monitor" id="prizeMonitor" aria-label="商品残数モニター">
+      <div class="prize-mon-head">商品残数</div>
+      <div class="prize-mon-list" id="prizeMonitorList"></div>
+    </div>
+    <button type="button" id="cg" aria-label="ビンゴお祝い（縦小判）" title="ビンゴお祝い">
+      <svg width="24" height="34" viewBox="0 0 34 48" aria-hidden="true">
+        <path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/>
+        <path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/>
+        <path d="M17 11V14M17 34V37" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
     <button type="button" id="gear" aria-label="設定" title="設定">⚙️</button>
@@ -429,7 +536,7 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ov" id="ov">
   <div class="sheet">
     <h2>⚙️ 設定</h2>
-    <p>抽選カラーの指定や、演出の切り替えができます。</p>
+    <p>抽選カラーの指定・商品残数の登録・演出の切り替えができます。</p>
 
     <div class="sec-label">🎯 抽選カラー指定（偏り調整用）</div>
     <div class="color-modes" id="colorModes">
@@ -438,6 +545,16 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" data-c="1">🔵 青：名工大</button>
       <button type="button" data-c="2">🟢 緑：名大</button>
       <button type="button" data-c="3">🟡 黄：岐阜＆豊橋</button>
+    </div>
+
+    <div class="sec-label">🏺 商品・残数登録</div>
+    <div class="prize-editor">
+      <form class="prize-form" id="prizeForm" onsubmit="return false;">
+        <input type="text" id="prizeNameInput" placeholder="商品名（例：手裏剣キーホルダー）" maxlength="24">
+        <input type="number" id="prizeQtyInput" value="5" min="0" max="999">
+        <button type="submit" class="prize-add-btn" id="prizeAddBtn">追加</button>
+      </form>
+      <div class="prize-list" id="prizeList"></div>
     </div>
 
     <div class="sec-label">✨ 抽選演出</div>
@@ -550,8 +667,20 @@ window.addEventListener('unhandledrejection', function(e){
 </script>
 
 <div id="party">
+  <div class="treasure-chest-hero" aria-hidden="true">
+    <svg width="118" height="92" viewBox="0 0 120 94">
+      <path d="M12 38C12 12 32 6 60 6C88 6 108 12 108 38Z" fill="#b45309" stroke="#451a03" stroke-width="4"/>
+      <rect x="28" y="8" width="12" height="30" fill="#facc15" stroke="#451a03" stroke-width="3"/>
+      <rect x="80" y="8" width="12" height="30" fill="#facc15" stroke="#451a03" stroke-width="3"/>
+      <rect x="10" y="38" width="100" height="46" rx="8" fill="#92400e" stroke="#451a03" stroke-width="4"/>
+      <rect x="28" y="38" width="12" height="46" fill="#facc15" stroke="#451a03" stroke-width="3"/>
+      <rect x="80" y="38" width="12" height="46" fill="#facc15" stroke="#451a03" stroke-width="3"/>
+      <rect x="50" y="32" width="20" height="24" rx="5" fill="#fde047" stroke="#451a03" stroke-width="3"/>
+      <circle cx="60" cy="43" r="3.5" fill="#451a03"/>
+    </svg>
+  </div>
   <div class="bn">BINGO!!</div>
-  <div class="sub">🎉 おめでとうございます！ 🎉</div>
+  <div class="sub">秘宝を手にいれよ！</div>
   <div class="ns" id="ns"></div>
   <small>タップで閉じる</small>
 </div>
@@ -614,7 +743,7 @@ const COLOR_LABELS = {
   '3': '色: 🟡 黄（岐阜＆豊橋）'
 };
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
-let drawn = [], busy = false, mode = 'rand', colorMode = 'all', skipMode = false;
+let drawn = [], busy = false, mode = 'rand', colorMode = 'all', skipMode = false, prizes = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
 const I = {China:'CN',Cambodia:'KH','South Africa':'ZA',Japan:'JP',Nigeria:'NG',Pakistan:'PK',Bangladesh:'BD',Indonesia:'ID',Gambia:'GM',Uganda:'UG',Morocco:'MA',Malaysia:'MY',France:'FR',Brazil:'BR',USA:'US',Peru:'PE',Ghana:'GH',Philippines:'PH',India:'IN',Tanzania:'TZ','Timor Leste':'TL',Ethiopia:'ET',Poland:'PL','South Korea':'KR',Germany:'DE',Uzbekistan:'UZ',Mongolia:'MN',Vietnam:'VN',Holland:'NL',Kazakhstan:'KZ',Italy:'IT'};
@@ -662,6 +791,9 @@ const flag=(n,w=34)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" st
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ninja=(c,s=64)=>`<svg class="nin" width="${s}" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="${c}" stroke="#0a1228" stroke-width="3"/><rect x="10" y="26" width="44" height="16" rx="8" fill="#f3d9b1" stroke="#0a1228" stroke-width="2"/><circle cx="23" cy="34" r="3.5" fill="#0a1228"/><circle cx="41" cy="34" r="3.5" fill="#0a1228"/><circle cx="24" cy="33" r="1.1" fill="#fff"/><circle cx="42" cy="33" r="1.1" fill="#fff"/><rect x="8" y="17" width="48" height="6" fill="#e5e7eb" stroke="#0a1228" stroke-width="2"/><path d="M56 20l7 -5M56 20l6 6" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/></svg>`;
 const star=(c='#cbd5e1',s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M32 2L38 26L62 32L38 38L32 62L26 38L2 32L26 26Z" fill="${c}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#0f172a"/></svg>`;
+const verticalKoban=(s=34)=>`<svg width="${Math.round(s*0.72)}" height="${s}" viewBox="0 0 34 48"><path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/><path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/></svg>`;
+const miniScroll=(s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36"><rect x="9" y="8" width="18" height="20" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="2.4"/><rect x="6.5" y="5.5" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/><rect x="6.5" y="26" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/></svg>`;
+
 function put(html,css){const d=document.createElement('div');d.className='abs';d.style.cssText=css||'';d.innerHTML=html;fx.appendChild(d);return d}
 function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-12deg)',opacity:0},{transform:'scale(1.3) rotate(-6deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-6deg)',opacity:1}],{duration:380,fill:'forwards'});return b}
 const dist=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[q.left+q.width/2-p.left-p.width/2,q.top+q.height/2-p.top-p.height/2]};
@@ -739,10 +871,11 @@ function reveal(b,quiet){
   }
 }
 function confetti(){
-  for(let i=0;i<22;i++){
-    const p=document.createElement('div');p.className='abs';p.textContent=['🌸','✨','⭐'][i%3];
-    p.style.cssText=`left:${Math.random()*100}%;top:-10px;font-size:${14+Math.random()*12}px;z-index:7`;fx.appendChild(p);
-    p.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${stage.clientHeight+30}px) rotate(${Math.random()*360}deg)`,opacity:.8}],{duration:1400+Math.random()*900,fill:'forwards'}).onfinish=()=>p.remove();
+  const items = [verticalKoban(26), miniScroll(24), star('#fde047', 24)];
+  for(let i=0;i<18;i++){
+    const p=document.createElement('div');p.className='abs';p.innerHTML=items[i%items.length];
+    p.style.cssText=`left:${Math.random()*92}%;top:-26px;z-index:7`;fx.appendChild(p);
+    p.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${stage.clientHeight+36}px) rotate(${(Math.random()-.5)*420}deg)`,opacity:.9}],{duration:1400+Math.random()*900,fill:'forwards'}).onfinish=()=>p.remove();
   }
 }
 
@@ -751,6 +884,68 @@ const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
 let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
 let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
 const st = t => { if ($('#st')) $('#st').textContent = t };
+
+function normalizePrizes(list){
+  if(!Array.isArray(list)) return [];
+  return list
+    .map((item, idx) => ({
+      id: String(item?.id || `p_${idx}_${Date.now()}`),
+      name: String(item?.name || '').trim(),
+      qty: Math.max(0, parseInt(item?.qty, 10) || 0)
+    }))
+    .filter(item => item.name.length > 0);
+}
+
+function renderPrizes(){
+  const monList = $('#prizeMonitorList');
+  if(monList){
+    if(!prizes.length){
+      monList.innerHTML = '<div class="prize-mon-empty">未登録（設定から追加）</div>';
+    } else {
+      monList.innerHTML = prizes.slice(0, 3).map(p =>
+        `<div class="prize-mon-item"><span class="prize-mon-name">${escapeHtml(p.name)}</span><span class="prize-mon-qty${p.qty <= 0 ? ' zero' : ''}">残${p.qty}</span></div>`
+      ).join('');
+    }
+  }
+
+  const edList = $('#prizeList');
+  if(edList){
+    if(!prizes.length){
+      edList.innerHTML = '<div style="font-size:.76rem;color:var(--mut);font-weight:700;padding:4px">商品がまだ登録されていません。</div>';
+    } else {
+      edList.innerHTML = prizes.map((p, i) =>
+        `<div class="prize-row" data-idx="${i}">
+          <span class="prize-row-name">${escapeHtml(p.name)}</span>
+          <div class="prize-row-ctrl">
+            <button type="button" class="p-dec" aria-label="減らす">－</button>
+            <span class="prize-row-cnt">${p.qty}</span>
+            <button type="button" class="p-inc" aria-label="増やす">＋</button>
+            <button type="button" class="p-del prize-row-del" aria-label="削除">✕</button>
+          </div>
+        </div>`
+      ).join('');
+    }
+  }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function syncPrizesState(){
+  saveLocalState({
+    drawn: drawn.map(x => x.id),
+    seq,
+    ball: drawn.length ? drawn[drawn.length - 1].id : null,
+    anim: null,
+    skip: skipMode,
+    cg: { n: cg, skip: skipMode },
+    prizes
+  });
+  if(HOST && isHost){
+    push({ prizes });
+  }
+}
 
 function updateColorBadge(){
   const badge = $('#colorBadge');
@@ -765,7 +960,7 @@ function updateColorBadge(){
 }
 
 function normalizeState(raw){
-  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false }, prizes:[] };
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -775,7 +970,8 @@ function normalizeState(raw){
     cg: {
       n: Number(raw.cg?.n) || 0,
       skip: !!raw.cg?.skip
-    }
+    },
+    prizes: normalizePrizes(raw.prizes)
   };
 }
 
@@ -943,6 +1139,7 @@ function push(partial){
     anim: null,
     skip: skipMode,
     cg: { n: cg, skip: skipMode },
+    prizes,
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip } : { n: cg, skip: skipMode }
   });
@@ -961,7 +1158,8 @@ async function play(b, m, instant = false){
     ball: b.id,
     anim: m,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode }
+    cg: { n: cg, skip: skipMode },
+    prizes
   });
   reveal(b, instant || skipMode);
   render();
@@ -992,7 +1190,8 @@ async function draw(){
     ball: b.id,
     anim: m,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode }
+    cg: { n: cg, skip: skipMode },
+    prizes
   });
   saveLocalState(nextObj);
   writeRoomState(nextObj);
@@ -1005,6 +1204,7 @@ function restore(d){
   drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
   seq = norm.seq || 0;
   cg = norm.cg?.n || 0;
+  prizes = norm.prizes || [];
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
   else { card.style.display='none'; idle.style.display='flex'; }
@@ -1014,6 +1214,7 @@ function restore(d){
 
 function handle(d){
   const ids = d.drawn || [];
+  if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(d.ball && ids.length === drawn.length+1 && ids[ids.length-1] === d.ball && !drawn.some(x=>x.id===d.ball)){
     seq = d.seq;
     play(byId[d.ball], d.anim||'star', !!d.skip || skipMode);
@@ -1036,6 +1237,10 @@ function onRemote(d){
     return;
   }
   if(HOST && isHost) return;
+  if(Array.isArray(d.prizes)){
+    prizes = normalizePrizes(d.prizes);
+    renderPrizes();
+  }
   const c = d.cg?.n || 0;
   if(c > cg){ cg = c; celebrate(!!d.cg?.skip || skipMode); }
   if((d.seq||0) === seq) return;
@@ -1058,26 +1263,32 @@ function applyRow(row){
 function celebrate(instant = false){
   if(instant) return;
   const p = $('#party');
-  $('#ns').innerHTML = D.map(d => ninja(d[2], 64)).join('');
+  $('#ns').innerHTML = D.map(d => ninja(d[2], 62)).join('');
   p.classList.add('on');
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
   clearInterval(partyT); clearTimeout(partyX);
   let n = 0;
+  const treasureSvg = [
+    verticalKoban(36),
+    miniScroll(34),
+    star('#fde047', 34),
+    '<svg width="34" height="28" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="6" fill="#92400e" stroke="#451a03" stroke-width="4"/><path d="M10 34 Q10 6 50 6 Q90 6 90 34Z" fill="#d97706" stroke="#451a03" stroke-width="4"/><rect x="44" y="30" width="12" height="14" rx="2" fill="#fde047" stroke="#451a03" stroke-width="2.5"/></svg>'
+  ];
   const burst = () => {
-    const x = 10+Math.random()*80, y = 12+Math.random()*50, c = ['#fde047','#f472b6','#38bdf8','#4ade80','#fb923c'][n%5];
-    for(let i=0;i<18;i++){
+    const x = 12+Math.random()*76, y = 14+Math.random()*48, c = ['#fde047','#facc15','#fb923c','#38bdf8','#f87171'][n%5];
+    for(let i=0;i<14;i++){
       const d=document.createElement('i');
       d.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:9px;height:9px;border-radius:50%;background:${c}`;
       p.appendChild(d);
-      const a=i/18*6.28, r=60+Math.random()*70;
+      const a=i/14*6.28, r=55+Math.random()*65;
       d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>d.remove();
     }
-    for(let i=0;i<4;i++){
+    for(let i=0;i<3;i++){
       const e=document.createElement('div');
-      e.textContent=['🌸','🎉','⭐','🥷'][(n+i)%4];
-      e.style.cssText=`position:absolute;top:-30px;left:${Math.random()*95}%;font-size:${20+Math.random()*16}px`;
+      e.innerHTML=treasureSvg[(n+i)%treasureSvg.length];
+      e.style.cssText=`position:absolute;top:-40px;left:${Math.random()*90}%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))`;
       p.appendChild(e);
-      e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+60}px) rotate(${Math.random()*540}deg)`}],{duration:2200+Math.random()*1200,fill:'forwards'}).onfinish=()=>e.remove();
+      e.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${innerHeight+60}px) rotate(${(Math.random()-.5)*480}deg)`,opacity:.95}],{duration:2200+Math.random()*1100,fill:'forwards'}).onfinish=()=>e.remove();
     }
   };
   burst();
@@ -1106,7 +1317,7 @@ async function refreshRoomOnce(){
       if(first){
         first = false;
         const local = loadLocalState();
-        if(local && (local.drawn?.length || local.seq)) restore(local);
+        if(local && (local.drawn?.length || local.seq || local.prizes?.length)) restore(local);
       }
       if(!HOST) st('同期中');
     }
@@ -1158,6 +1369,7 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
   setAuthed(true);
   done();
   updateColorBadge();
+  renderPrizes();
   st('運営モード');
   if (store) await refreshRoomOnce();
 };
@@ -1209,6 +1421,7 @@ async function startCloud(){
     }
     done();
     updateColorBadge();
+    renderPrizes();
     st(isHost ? '運営モード' : '未ログイン');
     await refreshRoomOnce();
   } else {
@@ -1222,6 +1435,7 @@ async function startCloud(){
 function render(){
   $('#cnt').textContent = drawn.length;
   updateColorBadge();
+  renderPrizes();
   const last = drawn[drawn.length-1];
   document.querySelectorAll('.chips i').forEach(i => {
     i.classList.toggle('d', drawn.some(b => b.id === i.dataset.id));
@@ -1235,56 +1449,15 @@ function bindUI(){
   $('#tot').textContent = B.length;
   $('#board').innerHTML = D.map((d,k) => `<div class="pn" style="--c:${d[2]};--bg-soft:${d[4]}"><h3><span>${d[0]}</span><span>${B.filter(b=>b.k===k).length}</span></h3><div class="chips">${B.filter(b=>b.k===k).map(b=>`<i data-id="${b.id}" title="${b.n}">${I[b.n]}</i>`).join('')}</div></div>`).join('');
   $('#go').onclick = draw;
-  $('#gear').onclick = () => { if(HOST && isHost) $('#ov').classList.add('open'); };
+  $('#gear').onclick = () => { if(HOST && isHost){ renderPrizes(); $('#ov').classList.add('open'); } };
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
   $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
-  $('#colorModes').onclick = e => {
-    if(!HOST || !isHost) return;
-    const t = e.target.closest('button'); if(!t) return;
-    colorMode = t.dataset.c;
-    document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
-    updateColorBadge();
-  };
-  $('#modes').onclick = e => {
-    if(!HOST || !isHost) return;
-    const t = e.target.closest('button'); if(!t) return;
-    mode = t.dataset.m;
-    document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
-  };
-  $('#skipAnim').onchange = e => {
-    if(!HOST || !isHost) return;
-    skipMode = !!e.target.checked;
-  };
-  $('#reset').onclick = () => {
-    if(busy || !HOST || !isHost || !drawn.length) return;
-    if(!confirm('抽選結果をすべてリセットしますか？')) return;
-    seq++;
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false }});
-    saveLocalState(resetObj);
-    writeRoomState(resetObj);
-    drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
-    render(); done();
-  };
-  $('#cg').onclick = () => {
-    if(!HOST || !isHost) return;
-    cg++;
-    push({cg:{n:cg, skip:skipMode}});
-    celebrate(skipMode);
-  };
-  $('#party').onclick = closeParty;
-}
 
-bindUI();
-const initialLocal = loadLocalState();
-if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq)){
-  restore(initialLocal);
-} else {
-  done();
-}
-if(HOST){
-  showLoginModal();
-}
-startCloud();
-</script>
-</body>
-</html>
+  $('#prizeForm').onsubmit = e => {
+    e.preventDefault();
+    if(!HOST || !isHost) return;
+    const nameEl = $('#prizeNameInput');
+    const qtyEl = $('#prizeQtyInput');
+    const name = String(nameEl.value || '').trim();
+    const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+    if(!name) return;

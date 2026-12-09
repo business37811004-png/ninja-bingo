@@ -202,7 +202,7 @@ body{
   flex:1.15;height:56px;
   border:2.5px solid #1e293b;border-radius:16px;
   background:var(--panel);
-  color:var(--ink);font-size:.95rem;letter-spacing:.04em;
+  color:var(--ink);font-size:1.55rem;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
@@ -251,14 +251,14 @@ body{
   width:52px;height:56px;flex-shrink:0;
   border:2.5px solid #1e293b;border-radius:16px;
   background:var(--panel);
-  color:var(--ink);
+  color:var(--ink);font-size:1.45rem;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #cg:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
 #gear{
   width:52px;height:56px;flex-shrink:0;
   border-radius:16px;border:2.5px solid #1e293b;
-  background:var(--panel);color:var(--ink);font-size:.78rem;
+  background:var(--panel);color:var(--ink);font-size:1.35rem;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #gear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
@@ -302,17 +302,25 @@ body{
   font-style:normal;min-width:34px;height:30px;
   display:grid;place-items:center;font-size:.74rem;font-weight:900;
   color:var(--ink);background:rgba(255,255,255,.8);
-  border-radius:8px;border:1.5px solid var(--c);opacity:.58;transition:.25s;
+  border-radius:8px;border:1.5px solid var(--c);opacity:.48;transition:.25s;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .chips i{background:rgba(15,23,42,.6)}
 }
 .chips i.d{
-  color:#fff;opacity:1;background:var(--c);border-color:#0f172a;
-  text-shadow:0 1px 2px rgba(0,0,0,.55);box-shadow:0 2px 0 rgba(15,23,42,.25);
+  color:#fff;opacity:1;background:var(--c);
+  border:2.5px solid #fde047;
+  text-shadow:0 1px 3px rgba(0,0,0,.75);
+  box-shadow:0 0 10px var(--c), 0 0 14px rgba(253,224,71,.75);
+  transform:scale(1.04);
 }
-.chips i.l{animation:pl 1.2s infinite;box-shadow:0 0 0 2px #fbbf24, 0 3px 8px rgba(0,0,0,.3)}
-@keyframes pl{50%{transform:scale(1.22)}}
+.chips i.l{
+  animation:pl 1.1s infinite;
+  border-color:#ffffff;
+  box-shadow:0 0 0 3px #fde047, 0 0 18px #fde047, 0 4px 12px rgba(0,0,0,.45);
+  z-index:2;
+}
+@keyframes pl{50%{transform:scale(1.24)}}
 
 body:not(.host) .host-only{display:none!important}
 body.host:not(.authed) .host-only{display:none!important}
@@ -416,47 +424,49 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 #party{
   position:fixed;inset:0;z-index:90;
   background:
-    radial-gradient(circle at 50% 45%, rgba(250,204,21,.18), transparent 60%),
-    linear-gradient(180deg, #0f172a 0%, #060b16 100%);
+    radial-gradient(circle at 50% 45%, rgba(250,204,21,.22), transparent 60%),
+    linear-gradient(180deg, #162340 0%, #060b16 100%);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer;
 }
 #party.on{display:flex}
 .party-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .party-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%}
-.party-pat-tag{
-  font-size:.76rem;font-weight:900;letter-spacing:.14em;
-  color:#fde68a;background:rgba(15,23,42,.72);border:1.5px solid rgba(251,191,36,.55);
-  padding:3px 12px;border-radius:999px;margin-bottom:8px;
-}
 #party .bn{
-  font-size:clamp(2.8rem,15vw,6rem);font-weight:900;letter-spacing:.08em;
+  font-size:clamp(3rem,16vw,6.4rem);font-weight:900;letter-spacing:.08em;
   color:#fde047;-webkit-text-stroke:2.5px #92400e;paint-order:stroke fill;
   animation:bn 1s ease-in-out infinite alternate;
 }
-@keyframes bn{from{transform:scale(.95) rotate(-2deg)}to{transform:scale(1.05) rotate(2deg)}}
+@keyframes bn{from{transform:scale(.95) rotate(-2deg)}to{transform:scale(1.06) rotate(2deg)}}
 #party .sub{
-  font-size:1.18rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.06em;
-  text-shadow:0 2px 10px rgba(0,0,0,.75);
+  font-size:1.22rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.06em;
+  text-shadow:0 2px 10px rgba(0,0,0,.8);
 }
 .quad-ninjas{
-  display:grid;grid-template-columns:repeat(2,minmax(125px,1fr));gap:10px;
-  margin-top:16px;width:100%;max-width:420px;
+  display:flex;align-items:flex-end;justify-content:center;gap:14px;flex-wrap:wrap;
+  margin-top:20px;
 }
-.quad-ninja-card{
-  background:rgba(15,23,42,.72);border:2px solid rgba(251,191,36,.45);
-  border-radius:14px;padding:8px 6px;
+.quad-ninja-item{
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  animation:jmp .65s ease-in-out infinite alternate;
+  animation:jmp .6s ease-in-out infinite alternate;
 }
-.quad-ninja-card:nth-child(2){animation-delay:.12s}
-.quad-ninja-card:nth-child(3){animation-delay:.24s}
-.quad-ninja-card:nth-child(4){animation-delay:.36s}
-.quad-jutsu-label{
-  font-size:.76rem;font-weight:900;letter-spacing:.06em;color:#f8fafc;
+.quad-ninja-item:nth-child(2){animation-delay:.12s}
+.quad-ninja-item:nth-child(3){animation-delay:.24s}
+.quad-ninja-item:nth-child(4){animation-delay:.36s}
+.quad-ninja-name{
+  font-size:.78rem;font-weight:900;color:#fde68a;
+  background:rgba(15,23,42,.72);padding:2px 8px;border-radius:999px;
 }
-@keyframes jmp{to{transform:translateY(-10px)}}
-#party small{margin-top:20px;opacity:.75;font-size:.78rem;position:relative;z-index:3}
+@keyframes jmp{
+  from{transform:translateY(0) scale(1)}
+  to{transform:translateY(-18px) scale(1.06)}
+}
+.party-sparkle{
+  position:absolute;font-weight:900;color:#fde047;
+  text-shadow:0 0 12px #facc15, 0 0 22px #f59e0b;
+  pointer-events:none;line-height:1;
+}
+#party small{margin-top:22px;opacity:.8;font-size:.78rem;position:relative;z-index:3}
 
 #debugBar{
   position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
@@ -465,7 +475,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   box-shadow:0 4px 12px rgba(0,0,0,.35);
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,.quad-ninja-card,#party .bn{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,.quad-ninja-item,#party .bn{animation:none}}
 </style>
 </head>
 <body>
@@ -512,20 +522,13 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="ctrl">
   <div class="row host-only">
-    <button type="button" id="go" aria-label="抽選" title="抽選">抽選</button>
+    <button type="button" id="go" aria-label="抽選" title="抽選">🥷</button>
     <div class="prize-monitor" id="prizeMonitor" aria-label="商品残数モニター">
       <div class="prize-mon-head">商品残数</div>
       <div class="prize-mon-list" id="prizeMonitorList"></div>
     </div>
-    <button type="button" id="cg" aria-label="ビンゴお祝い（縦小判・残数減算）" title="ビンゴお祝い（残数-1）">
-      <svg width="24" height="34" viewBox="0 0 34 48" aria-hidden="true">
-        <path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/>
-        <path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>
-        <ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/>
-        <path d="M17 11V14M17 34V37" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <button type="button" id="gear" aria-label="設定" title="設定">設定</button>
+    <button type="button" id="cg" aria-label="おめでとう（小判・残数減算）" title="おめでとう（残数-1）">💣</button>
+    <button type="button" id="gear" aria-label="設定" title="設定">🔑</button>
     <button type="button" id="reset" aria-label="リセット（巻物）" title="リセット">
       <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true">
         <rect x="9" y="8" width="18" height="20" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="2.4"/>
@@ -688,9 +691,8 @@ window.addEventListener('unhandledrejection', function(e){
 <div id="party">
   <div class="party-fx-layer" id="partyFx" aria-hidden="true"></div>
   <div class="party-content">
-    <div class="party-pat-tag" id="partyPatTag">四属性忍術花火 壱</div>
     <div class="bn">BINGO!!</div>
-    <div class="sub" id="partySub">ビンゴおめでとうございます</div>
+    <div class="sub" id="partySub">おめでとうございます</div>
     <div class="quad-ninjas" id="ns"></div>
     <small>タップで閉じる</small>
   </div>
@@ -802,15 +804,8 @@ const flag=(n,w=34)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" st
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ninja=(c,s=64)=>`<svg class="nin" width="${s}" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="${c}" stroke="#0a1228" stroke-width="3"/><rect x="10" y="26" width="44" height="16" rx="8" fill="#f3d9b1" stroke="#0a1228" stroke-width="2"/><circle cx="23" cy="34" r="3.5" fill="#0a1228"/><circle cx="41" cy="34" r="3.5" fill="#0a1228"/><circle cx="24" cy="33" r="1.1" fill="#fff"/><circle cx="42" cy="33" r="1.1" fill="#fff"/><rect x="8" y="17" width="48" height="6" fill="#e5e7eb" stroke="#0a1228" stroke-width="2"/><path d="M56 20l7 -5M56 20l6 6" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/></svg>`;
 const star=(c='#cbd5e1',s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M32 2L38 26L62 32L38 38L32 62L26 38L2 32L26 26Z" fill="${c}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="32" cy="32" r="6" fill="#0f172a"/></svg>`;
-const verticalKoban=(s=34)=>`<svg width="${Math.round(s*0.72)}" height="${s}" viewBox="0 0 34 48"><path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/><path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/></svg>`;
+const verticalKoban=(s=38)=>`<svg width="${Math.round(s*0.72)}" height="${s}" viewBox="0 0 34 48"><path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/><path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/></svg>`;
 const miniScroll=(s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36"><rect x="9" y="8" width="18" height="20" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="2.4"/><rect x="6.5" y="5.5" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/><rect x="6.5" y="26" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/></svg>`;
-
-const jutsuBadgeSvg = {
-  water: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 4C16 4 7 15 7 21C7 26 11 29 16 29C21 29 25 26 25 21C25 15 16 4 16 4Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2.2"/><path d="M12 21C12 23.5 14 25 16 25" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/></svg>`,
-  fire: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M17 3C17 3 25 11 25 19C25 24.5 21 29 16 29C10.5 29 7 24.8 7 19.5C7 15.5 9.5 12.5 11.5 10.5C11.5 13 13 14.5 14.5 14.5C13 10.5 14.5 6 17 3Z" fill="#f97316" stroke="#451a03" stroke-width="2.2"/><path d="M16 17C16 17 19.5 20.5 19.5 23.5C19.5 25.8 17.9 27.5 16 27.5C14.1 27.5 12.5 25.8 12.5 23.5C12.5 21 16 17 16 17Z" fill="#fde047"/></svg>`,
-  thunder: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="19,3 7,18 15,18 12,29 25,13 17,13" fill="#fde047" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
-  leaf: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M6 25C6 12 15 5 27 5C27 17 20 26 7 26Z" fill="#22c55e" stroke="#052e16" stroke-width="2.2"/><path d="M7 25L23 9" stroke="#dcfce7" stroke-width="2" stroke-linecap="round"/></svg>`
-};
 
 function put(html,css){const d=document.createElement('div');d.className='abs';d.style.cssText=css||'';d.innerHTML=html;fx.appendChild(d);return d}
 function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-12deg)',opacity:0},{transform:'scale(1.3) rotate(-6deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-6deg)',opacity:1}],{duration:380,fill:'forwards'});return b}
@@ -855,7 +850,7 @@ async fight(b){
   await wait(500);l.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-120px) rotate(-30deg)',opacity:0}],{duration:400,fill:'forwards'});await wait(550);
 },
 async fire(b){
-  for(let i=0;i<16;i++){const f=put(jutsuBadgeSvg.fire,`left:${4+Math.random()*88}%;bottom:-40px;z-index:2`);f.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${120+Math.random()*120}px) scale(1.3)`,opacity:0}],{duration:900+Math.random()*500,delay:i*50,fill:'forwards',easing:'ease-out'})}
+  for(let i=0;i<16;i++){const f=put(star('#f97316',28),`left:${4+Math.random()*88}%;bottom:-40px;z-index:2`);f.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${120+Math.random()*120}px) scale(1.3)`,opacity:0}],{duration:900+Math.random()*500,delay:i*50,fill:'forwards',easing:'ease-out'})}
   boom('火遁！','40%','18%');await wait(1300);
 },
 async thunder(b){
@@ -889,7 +884,7 @@ function reveal(b,quiet){
   }
 }
 function confetti(){
-  const items = [verticalKoban(26), miniScroll(24), star('#fde047', 24), jutsuBadgeSvg.leaf];
+  const items = [verticalKoban(28), miniScroll(24), star('#fde047', 24)];
   for(let i=0;i<18;i++){
     const p=document.createElement('div');p.className='abs';p.innerHTML=items[i%items.length];
     p.style.cssText=`left:${Math.random()*92}%;top:-26px;z-index:7`;fx.appendChild(p);
@@ -1196,7 +1191,7 @@ async function play(b, m, instant = false){
 function done(){
   const f = drawn.length >= B.length;
   $('#go').disabled = f || (HOST && !isHost);
-  $('#go').textContent = f ? '完了' : '抽選';
+  $('#go').textContent = '🥷';
   if(pending){ const d = pending; pending = null; handle(d); }
 }
 
@@ -1286,58 +1281,45 @@ function applyRow(row){
   }
 }
 
-const CELEBRATION_PATTERNS = [
-  { name: 'パターン1：四属性一斉連発', sub: '水遁・火遁・雷・葉っぱの四忍術花火でおめでとう！', order: ['water','fire','thunder','leaf'], burstCount: 16, interval: 380 },
-  { name: 'パターン2：水遁の波紋と大輪花火', sub: '水遁の術が夜空を照らす！ビンゴおめでとう！', order: ['water','leaf','fire','thunder'], burstCount: 15, interval: 400 },
-  { name: 'パターン3：火遁の業火と黄金花火', sub: '火遁の術で祝砲を上げよ！おめでとうございます！', order: ['fire','thunder','water','leaf'], burstCount: 17, interval: 360 },
-  { name: 'パターン4：雷鳴の閃光と連打花火', sub: '雷の術とともに祝祭の火花が炸裂！おめでとう！', order: ['thunder','fire','leaf','water'], burstCount: 16, interval: 350 },
-  { name: 'パターン5：葉っぱの疾風と花吹雪花火', sub: '葉っぱの術が舞い踊る！ビンゴおめでとうございます！', order: ['leaf','water','thunder','fire'], burstCount: 15, interval: 410 },
-  { name: 'パターン6：赤忍＆青忍の双龍花火', sub: '赤と青の忍者が競演！盛大におめでとう！', order: ['fire','water','thunder','leaf'], burstCount: 18, interval: 340 },
-  { name: 'パターン7：緑忍＆黄忍の旋風花火', sub: '緑と黄の忍者が乱舞！おめでとうございます！', order: ['leaf','thunder','fire','water'], burstCount: 16, interval: 390 },
-  { name: 'パターン8：天を貫く雷火の祝砲', sub: '雷と火遁の連撃花火！ビンゴおめでとう！', order: ['thunder','fire','water','leaf'], burstCount: 18, interval: 330 },
-  { name: 'パターン9：水と葉の清風大花火', sub: '水遁と葉っぱが織りなす祝賀花火！おめでとう！', order: ['water','leaf','fire','thunder'], burstCount: 15, interval: 400 },
-  { name: 'パターン10：奥義・四色忍術大花火祭', sub: '四色の忍者が総出演！最高のビンゴおめでとう！', order: ['fire','water','thunder','leaf'], burstCount: 20, interval: 320 }
-];
-
-function spawnFireworkBurst(layer, patIdx){
-  const colors = ['#fde047','#f97316','#38bdf8','#4ade80','#f472b6','#ef4444'];
-  const cx = 14 + Math.random() * 72;
-  const cy = 12 + Math.random() * 44;
-  const baseColor = colors[(patIdx + Math.floor(Math.random()*colors.length)) % colors.length];
-
-  const core = document.createElement('div');
-  core.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px ${baseColor}`;
-  layer.appendChild(core);
-  core.animate([
-    {transform:'scale(.2)',opacity:1},
-    {transform:'scale(2.2)',opacity:0}
-  ],{duration:520,fill:'forwards'}).onfinish = () => core.remove();
-
-  const rays = 20;
-  for(let i = 0; i < rays; i++){
-    const spark = document.createElement('i');
-    const c = i % 2 === 0 ? baseColor : colors[(i + patIdx) % colors.length];
-    spark.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:8px;height:8px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}`;
-    layer.appendChild(spark);
-    const angle = (i / rays) * Math.PI * 2;
-    const distPx = 65 + Math.random() * 85;
-    spark.animate([
-      {transform:'translate(0,0) scale(1)',opacity:1},
-      {transform:`translate(${Math.cos(angle)*distPx}px,${Math.sin(angle)*distPx + 24}px) scale(.3)`,opacity:0}
-    ],{duration:950 + Math.random()*350,easing:'cubic-bezier(.16,.84,.3,1)',fill:'forwards'}).onfinish = () => spark.remove();
+function spawnKobanAndSparkles(layer){
+  const kobanCount = 7;
+  for(let i = 0; i < kobanCount; i++){
+    const kEl = document.createElement('div');
+    const sz = 36 + Math.floor(Math.random() * 24);
+    kEl.innerHTML = verticalKoban(sz);
+    kEl.style.cssText = `position:absolute;left:${2 + Math.random()*92}%;top:-52px;filter:drop-shadow(0 4px 10px rgba(250,204,21,.55))`;
+    layer.appendChild(kEl);
+    const driftX = (Math.random() - 0.5) * 140;
+    const rotDeg = (Math.random() - 0.5) * 720;
+    kEl.animate([
+      {transform:'translate(0,0) rotate(0) scale(.85)',opacity:1},
+      {transform:`translate(${driftX}px,${innerHeight + 70}px) rotate(${rotDeg}deg) scale(1.1)`,opacity:.95}
+    ],{
+      duration: 1700 + Math.random() * 1100,
+      delay: Math.random() * 180,
+      easing: 'ease-in',
+      fill: 'forwards'
+    }).onfinish = () => kEl.remove();
   }
 
-  const jutsuKeys = ['water','fire','thunder','leaf'];
-  for(let j = 0; j < 2; j++){
-    const jk = jutsuKeys[(patIdx + j) % jutsuKeys.length];
-    const badge = document.createElement('div');
-    badge.innerHTML = jutsuBadgeSvg[jk];
-    badge.style.cssText = `position:absolute;left:${8 + Math.random()*84}%;top:-36px;opacity:.95`;
-    layer.appendChild(badge);
-    badge.animate([
-      {transform:'translateY(0) rotate(0) scale(.85)',opacity:1},
-      {transform:`translateY(${innerHeight + 60}px) rotate(${(Math.random()-.5)*540}deg) scale(1.1)`,opacity:.85}
-    ],{duration:2000 + Math.random()*900,fill:'forwards'}).onfinish = () => badge.remove();
+  const sparkleCount = 12;
+  for(let j = 0; j < sparkleCount; j++){
+    const sp = document.createElement('div');
+    sp.className = 'party-sparkle';
+    sp.textContent = '✨';
+    const px = 4 + Math.random() * 90;
+    const py = 6 + Math.random() * 86;
+    sp.style.cssText = `left:${px}%;top:${py}%;font-size:${22 + Math.floor(Math.random() * 24)}px`;
+    layer.appendChild(sp);
+    sp.animate([
+      {transform:'scale(.2) rotate(-20deg)',opacity:0},
+      {transform:'scale(1.35) rotate(12deg)',opacity:1,offset:.45},
+      {transform:'scale(.6) rotate(35deg)',opacity:0}
+    ],{
+      duration: 850 + Math.random() * 550,
+      delay: Math.random() * 220,
+      fill: 'forwards'
+    }).onfinish = () => sp.remove();
   }
 }
 
@@ -1345,43 +1327,25 @@ function celebrate(instant = false){
   if(instant) return;
   const p = $('#party');
   const layer = $('#partyFx');
-  const patIdx = Math.floor(Math.random() * CELEBRATION_PATTERNS.length);
-  const pat = CELEBRATION_PATTERNS[patIdx];
 
-  $('#partyPatTag').textContent = pat.name;
-  $('#partySub').textContent = pat.sub;
-
-  const jutsuNames = {
-    water: '水遁の術',
-    fire: '火遁の術',
-    thunder: '雷の術',
-    leaf: '葉っぱの術'
-  };
-
-  $('#ns').innerHTML = D.map((d, idx) => {
-    const jKey = pat.order[idx % pat.order.length];
-    return `<div class="quad-ninja-card" style="border-color:${d[2]}">
-      ${ninja(d[2], 56)}
-      <div style="display:flex;align-items:center;gap:4px">
-        ${jutsuBadgeSvg[jKey]}
-        <span class="quad-jutsu-label">${d[0]}：${jutsuNames[jKey]}</span>
-      </div>
-    </div>`;
-  }).join('');
+  $('#partySub').textContent = 'おめでとうございます';
+  $('#ns').innerHTML = D.map(d =>
+    `<div class="quad-ninja-item">${ninja(d[2], 68)}<span class="quad-ninja-name">${d[0]}</span></div>`
+  ).join('');
 
   if(layer) layer.innerHTML = '';
   p.classList.add('on');
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
   clearInterval(partyT); clearTimeout(partyX);
 
-  let n = 0;
+  let ticks = 0;
   if(layer){
-    spawnFireworkBurst(layer, patIdx);
-    spawnFireworkBurst(layer, patIdx + 1);
+    spawnKobanAndSparkles(layer);
+    spawnKobanAndSparkles(layer);
     partyT = setInterval(() => {
-      spawnFireworkBurst(layer, patIdx + n);
-      if(++n >= pat.burstCount) clearInterval(partyT);
-    }, pat.interval);
+      spawnKobanAndSparkles(layer);
+      if(++ticks >= 22) clearInterval(partyT);
+    }, 360);
   }
   partyX = setTimeout(closeParty, 10000);
 }

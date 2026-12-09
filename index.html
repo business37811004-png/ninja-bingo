@@ -79,8 +79,10 @@ body{
     radial-gradient(circle at 20% 85%, rgba(56,189,248,.18) 0 22px, transparent 23px),
     var(--bg);
 }
-#startScreen.hide{display:none}
+#startScreen.hide{display:none!important}
 .start-box{
+  position:relative;
+  z-index:101;
   width:100%;
   max-width:420px;
   background:var(--panel);
@@ -115,6 +117,8 @@ body{
   line-height:1.5;
 }
 #startBtn{
+  position:relative;
+  z-index:102;
   margin-top:20px;
   width:100%;
   height:60px;
@@ -126,6 +130,7 @@ body{
   font-weight:900;
   letter-spacing:.06em;
   cursor:pointer;
+  touch-action:manipulation;
   box-shadow:0 5px 0 #1e293b;
 }
 #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e293b}
@@ -153,7 +158,7 @@ body{
 .title h1{font-size:clamp(1.45rem,6.5vw,2.25rem);letter-spacing:.1em;font-weight:900;line-height:1.1}
 .title small{display:block;color:#fde68a;font-weight:800;font-size:.65rem;letter-spacing:.2em;margin-bottom:2px}
 
-/* ステージ（大きく見やすく） */
+/* ステージ */
 .stage{
   margin-top:10px;
   position:relative;
@@ -196,7 +201,7 @@ body{
 /* シンプル操作エリア */
 .ctrl{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:6px;align-items:stretch}
-.row button{min-width:0;cursor:pointer;font-weight:900}
+.row button{min-width:0;cursor:pointer;font-weight:900;touch-action:manipulation}
 #go{
   flex:1.5;height:54px;
   border:3px solid #1e293b;border-radius:15px;
@@ -237,7 +242,7 @@ body{
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat-line b{color:#fbbf24;background:rgba(251,191,36,.15)}}
 
-/* 4大学パネル（履歴はここに色が付くので拡大） */
+/* 4大学パネル */
 .board{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:600px){.board{grid-template-columns:repeat(4,1fr)}}
 .pn{
@@ -302,7 +307,7 @@ body.host .viewer-only{display:none}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.8rem;font-weight:700;min-height:1.2em;margin-top:6px}
 
-/* お祝い演出（名前入力なし・約10秒・タップで閉じる） */
+/* お祝い演出 */
 #party{position:fixed;inset:0;z-index:90;background:radial-gradient(circle,rgba(36,59,107,.95),rgba(11,18,36,.98));display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer}
 #party.on{display:flex}
 #party .bn{font-size:clamp(3.2rem,18vw,7.2rem);font-weight:900;color:#fde047;-webkit-text-stroke:3px #b45309;paint-order:stroke fill;animation:bn 1s ease-in-out infinite alternate}
@@ -325,7 +330,7 @@ body.host .viewer-only{display:none}
     <div class="start-ninjas" id="startNinjas"></div>
     <div class="start-title">NINJA BINGO</div>
     <div class="start-sub">大学 × 国籍の忍者を集めてビンゴを目指そう！</div>
-    <button id="startBtn">Let's Bingo!</button>
+    <button type="button" id="startBtn" onclick="window.__dismissStartScreen && window.__dismissStartScreen()">Let's Bingo!</button>
   </div>
 </div>
 
@@ -341,10 +346,10 @@ body.host .viewer-only{display:none}
 
 <div class="ctrl">
   <div class="row host-only">
-    <button id="go">🥷 忍者を呼ぶ！</button>
-    <button id="cg" aria-label="ビンゴお祝い" title="ビンゴお祝い">🎁</button>
-    <button id="gear" aria-label="設定" title="設定">⚙️</button>
-    <button id="reset">リセット</button>
+    <button type="button" id="go">🥷 忍者を呼ぶ！</button>
+    <button type="button" id="cg" aria-label="ビンゴお祝い" title="ビンゴお祝い">🎁</button>
+    <button type="button" id="gear" aria-label="設定" title="設定">⚙️</button>
+    <button type="button" id="reset">リセット</button>
   </div>
   <div class="vnote viewer-only">運営の抽選とパネルがリアルタイムで同期されます</div>
   <div class="stat-line">
@@ -361,15 +366,15 @@ body.host .viewer-only{display:none}
     <h2>⚙️ 設定</h2>
     <p>抽選演出の選択と、演出スキップの切り替えができます。</p>
     <div class="modes" id="modes">
-      <button data-m="rand" class="on">🎲 おまかせ（毎回ランダム）</button>
-      <button data-m="star">🌀 手裏剣を投げる</button>
-      <button data-m="chest">🎁 宝箱を開ける</button>
-      <button data-m="smoke">💨 巻物と煙</button>
-      <button data-m="fight">⚔️ 忍者バトル</button>
-      <button data-m="fire">🔥 火遁の術</button>
-      <button data-m="thunder">⚡ 稲妻</button>
-      <button data-m="drum">🥁 和太鼓</button>
-      <button data-m="clone">👥 分身の術</button>
+      <button type="button" data-m="rand" class="on">🎲 おまかせ（毎回ランダム）</button>
+      <button type="button" data-m="star">🌀 手裏剣を投げる</button>
+      <button type="button" data-m="chest">🎁 宝箱を開ける</button>
+      <button type="button" data-m="smoke">💨 巻物と煙</button>
+      <button type="button" data-m="fight">⚔️ 忍者バトル</button>
+      <button type="button" data-m="fire">🔥 火遁の術</button>
+      <button type="button" data-m="thunder">⚡ 稲妻</button>
+      <button type="button" data-m="drum">🥁 和太鼓</button>
+      <button type="button" data-m="clone">👥 分身の術</button>
     </div>
     <div class="skip-box">
       <label for="skipAnim" class="skip-label">
@@ -378,7 +383,7 @@ body.host .viewer-only{display:none}
       </label>
       <input type="checkbox" id="skipAnim">
     </div>
-    <button class="x" id="closeOv">とじる</button>
+    <button type="button" class="x" id="closeOv">とじる</button>
   </div>
 </div>
 
@@ -389,11 +394,11 @@ body.host .viewer-only{display:none}
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
-    <div class="row2"><button class="x" id="loginGo">ログイン</button></div>
+    <div class="row2"><button type="button" class="x" id="loginGo">ログイン</button></div>
   </div>
 </div>
 
-<!-- お祝い画面（名前入力なし・約10秒・タップで閉じる） -->
+<!-- お祝い画面 -->
 <div id="party">
   <div class="bn">BINGO!!</div>
   <div class="sub">🎉 おめでとうございます！ 🎉</div>
@@ -410,9 +415,23 @@ body.host .viewer-only{display:none}
   </defs>
 </svg>
 
-<script type="module">
-import { Client, Account, TablesDB, ID } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.2/+esm";
+<script>
+window.__dismissStartScreen = function() {
+  const s = document.getElementById('startScreen');
+  if (s) {
+    s.classList.add('hide');
+    s.style.display = 'none';
+  }
+};
+(function bindImmediateStart(){
+  const btn = document.getElementById('startBtn');
+  if (btn) {
+    btn.addEventListener('click', window.__dismissStartScreen);
+  }
+})();
+</script>
 
+<script type="module">
 const APPWRITE_CFG = {
   endpoint: 'https://sgp.cloud.appwrite.io/v1',
   projectId: '6b194d5e000cda5fb527',
@@ -567,7 +586,7 @@ function confetti(){
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
 let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
 let client = null, account = null, tables = null, hasRow = false, lastPayloadRaw = '';
-const st = t => { $('#st').textContent = t };
+const st = t => { if ($('#st')) $('#st').textContent = t };
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
@@ -645,226 +664,3 @@ function push(partial){
   });
   writeRoomState(merged);
 }
-
-async function play(b, m, instant = false){
-  busy = true; $('#go').disabled = true; idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
-  if(!instant && !skipMode){
-    try{ await A[m](b) }catch(e){}
-  }
-  drawn.push(b);
-  reveal(b, instant || skipMode);
-  render();
-  busy = false;
-  done();
-}
-
-function done(){
-  const f = drawn.length >= B.length;
-  $('#go').disabled = f;
-  $('#go').textContent = f ? '全員出ました！' : (drawn.length ? '🥷 次を呼ぶ！' : '🥷 忍者を呼ぶ！');
-  if(pending){ const d = pending; pending = null; handle(d); }
-}
-
-async function draw(){
-  if(busy || !isHost) return;
-  const rem = B.filter(b => !drawn.includes(b));
-  if(!rem.length) return;
-  const a = new Uint32Array(1); crypto.getRandomValues(a);
-  const b = rem[a[0] % rem.length];
-  const m = mode === 'rand' ? Object.keys(A)[Math.floor(Math.random()*Object.keys(A).length)] : mode;
-  seq++;
-  push({ drawn:[...drawn.map(x=>x.id), b.id], seq, ball:b.id, anim:m, skip:skipMode });
-  await play(b, m, skipMode);
-}
-
-function restore(d){
-  drawn = (d.drawn||[]).map(i=>byId[i]).filter(Boolean);
-  seq = d.seq || 0;
-  fx.innerHTML = '';
-  if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
-  else { card.style.display='none'; idle.style.display='flex'; }
-  render();
-  done();
-}
-
-function handle(d){
-  const ids = d.drawn || [];
-  if(d.ball && ids.length === drawn.length+1 && ids[ids.length-1] === d.ball && !drawn.some(x=>x.id===d.ball)){
-    seq = d.seq;
-    play(byId[d.ball], d.anim||'star', !!d.skip || skipMode);
-  } else {
-    restore(d);
-  }
-}
-
-function onRemote(d){
-  if(first){ first = false; cg = d.cg?.n || 0; restore(d); return; }
-  if(HOST && isHost) return;
-  const c = d.cg?.n || 0;
-  if(c > cg){ cg = c; celebrate(!!d.cg?.skip || skipMode); }
-  if((d.seq||0) === seq) return;
-  if(busy){ pending = d; return; }
-  handle(d);
-}
-
-function applyRow(row){
-  if(!row || !row.data) return;
-  if(row.data === lastPayloadRaw) return;
-  lastPayloadRaw = row.data;
-  hasRow = true;
-  try{
-    onRemote(normalizeState(JSON.parse(row.data)));
-  }catch(e){
-    console.error('JSON parse error:', e);
-  }
-}
-
-function celebrate(instant = false){
-  if(instant) return;
-  const p = $('#party');
-  $('#ns').innerHTML = D.map(d => ninja(d[2], 64)).join('');
-  p.classList.add('on');
-  if(navigator.vibrate) navigator.vibrate([200,100,200]);
-  clearInterval(partyT); clearTimeout(partyX);
-  let n = 0;
-  const burst = () => {
-    const x = 10+Math.random()*80, y = 12+Math.random()*50, c = ['#fde047','#f472b6','#38bdf8','#4ade80','#fb923c'][n%5];
-    for(let i=0;i<18;i++){
-      const d=document.createElement('i');
-      d.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:9px;height:9px;border-radius:50%;background:${c}`;
-      p.appendChild(d);
-      const a=i/18*6.28, r=60+Math.random()*70;
-      d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>d.remove();
-    }
-    for(let i=0;i<4;i++){
-      const e=document.createElement('div');
-      e.textContent=['🌸','🎉','⭐','🥷'][(n+i)%4];
-      e.style.cssText=`position:absolute;top:-30px;left:${Math.random()*95}%;font-size:${20+Math.random()*16}px`;
-      p.appendChild(e);
-      e.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+60}px) rotate(${Math.random()*540}deg)`}],{duration:2200+Math.random()*1200,fill:'forwards'}).onfinish=()=>e.remove();
-    }
-  };
-  burst();
-  partyT = setInterval(()=>{ burst(); if(++n>14) clearInterval(partyT); }, 450);
-  partyX = setTimeout(closeParty, 10000);
-}
-function closeParty(){ $('#party').classList.remove('on'); clearInterval(partyT); clearTimeout(partyX); }
-
-async function refreshRoomOnce(){
-  try{
-    const row = await tables.getRow({
-      databaseId: APPWRITE_CFG.databaseId,
-      tableId: APPWRITE_CFG.tableId,
-      rowId: APPWRITE_CFG.roomId
-    });
-    applyRow(row);
-  }catch(e){
-    const msg = String(e?.message || e?.code || '');
-    if(msg.includes('404') || msg.includes('not found')){
-      hasRow = false;
-      if(first){ first = false; restore({}); }
-    } else {
-      st('🔴 接続エラー');
-      console.error(e);
-    }
-  }
-}
-
-async function startCloud(){
-  client = new Client()
-    .setEndpoint(APPWRITE_CFG.endpoint)
-    .setProject(APPWRITE_CFG.projectId);
-  account = new Account(client);
-  tables = new TablesDB(client);
-
-  const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
-  client.subscribe(channel, res => {
-    if(res?.payload) applyRow(res.payload);
-  });
-
-  if(HOST){
-    const checkSession = async () => {
-      try{
-        const u = await account.get();
-        isHost = !!u && u.email === APPWRITE_CFG.hostEmail;
-      }catch(_){
-        isHost = false;
-      }
-      $('#login').classList.toggle('open', !isHost);
-      st(isHost ? '運営モード' : '未ログイン');
-    };
-
-    const doLogin = async () => {
-      $('#loginMsg').textContent = '';
-      const pw = $('#pw').value;
-      if(!pw){ $('#loginMsg').textContent = 'パスワードを入力してください'; return; }
-      try{
-        try{ await account.deleteSession({ sessionId: 'current' }); }catch(_){}
-        await account.createEmailPasswordSession({
-          email: APPWRITE_CFG.hostEmail,
-          password: pw
-        });
-        $('#pw').value = '';
-        await checkSession();
-        await refreshRoomOnce();
-      }catch(e){
-        $('#loginMsg').textContent = 'メールアドレスまたはパスワードが違います';
-        console.error(e);
-      }
-    };
-
-    $('#loginGo').onclick = doLogin;
-    $('#pw').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
-
-    await checkSession();
-    await refreshRoomOnce();
-  } else {
-    st('同期中');
-    await refreshRoomOnce();
-    setInterval(refreshRoomOnce, 3000);
-  }
-}
-
-function render(){
-  $('#cnt').textContent = drawn.length;
-  const last = drawn[drawn.length-1];
-  document.querySelectorAll('.chips i').forEach(i => {
-    i.classList.toggle('d', drawn.some(b => b.id === i.dataset.id));
-    i.classList.toggle('l', !!last && last.id === i.dataset.id);
-  });
-}
-
-$('#startNinjas').innerHTML = D.map(d => ninja(d[2], 46)).join('');
-$('#startBtn').onclick = () => $('#startScreen').classList.add('hide');
-$('#tot').textContent = B.length;
-$('#board').innerHTML = D.map((d,k) => `<div class="pn" style="--c:${d[2]};--bg-soft:${d[4]}"><h3><span>${d[0]}</span><span>${B.filter(b=>b.k===k).length}</span></h3><div class="chips">${B.filter(b=>b.k===k).map(b=>`<i data-id="${b.id}" title="${b.n}">${I[b.n]}</i>`).join('')}</div></div>`).join('');
-$('#go').onclick = draw;
-$('#gear').onclick = () => $('#ov').classList.add('open');
-$('#closeOv').onclick = () => $('#ov').classList.remove('open');
-$('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
-$('#modes').onclick = e => {
-  const t = e.target.closest('button'); if(!t) return;
-  mode = t.dataset.m;
-  document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
-};
-$('#skipAnim').onchange = e => { skipMode = !!e.target.checked; };
-$('#reset').onclick = () => {
-  if(busy || !isHost || !drawn.length) return;
-  if(!confirm('抽選結果をすべてリセットしますか？')) return;
-  seq++;
-  push({drawn:[], seq, ball:null, anim:null, skip:false});
-  drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
-  render(); done();
-};
-$('#cg').onclick = () => {
-  if(!isHost) return;
-  cg++;
-  push({cg:{n:cg, skip:skipMode}});
-  celebrate(skipMode);
-};
-$('#party').onclick = closeParty;
-startCloud();
-done();
-</script>
-</body>
-</html>

@@ -386,7 +386,7 @@ body.host .viewer-only{display:none}
 <div class="ov" id="login">
   <div class="sheet">
     <h2>🔒 運営ログイン</h2>
-    <p>運営用パスワードを入力してください。</p>
+    <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
     <div class="row2"><button class="x" id="loginGo">ログイン</button></div>
@@ -411,12 +411,18 @@ body.host .viewer-only{display:none}
 </svg>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import {getFirestore,doc,onSnapshot,setDoc} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import CONFIG from './config.js';
+import { Client, Account, TablesDB, ID } from "https://cdn.jsdelivr.net/npm/appwrite@17.0.2/+esm";
 
-const HOST = location.hash === '#host' || !CONFIG.firebase.apiKey;
+const APPWRITE_CFG = {
+  endpoint: 'https://sgp.cloud.appwrite.io/v1',
+  projectId: '6b194d5e000cda5fb527',
+  databaseId: 'bingo',
+  tableId: '6b195358001f7934bc68',
+  roomId: 'BUS2026',
+  hostEmail: 'host@ninja-bingo.example'
+};
+
+const HOST = location.hash === '#host';
 document.body.classList.add(HOST ? 'host' : 'viewer');
 
 const D = [
@@ -559,9 +565,86 @@ function confetti(){
 }
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
-let seq = 0, cg = 0, first = true, pending = null, isHost = false, roomRef = null, partyT, partyX;
+let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
+let client = null, account = null, tables = null, hasRow = false, lastPayloadRaw = '';
 const st = t => { $('#st').textContent = t };
-const push = data => { if(roomRef) setDoc(roomRef, {...data, t:Date.now()}, {merge:true}).catch(e => st('🔴 送信失敗: '+e.code)) };
+
+function normalizeState(raw){
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
+  return {
+    drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
+    seq: Number(raw.seq) || 0,
+    ball: raw.ball ?? null,
+    anim: raw.anim ?? null,
+    skip: !!raw.skip,
+    cg: {
+      n: Number(raw.cg?.n) || 0,
+      skip: !!raw.cg?.skip
+    }
+  };
+}
+
+async function writeRoomState(nextObj){
+  if(!tables) return;
+  const payload = {
+    data: JSON.stringify(nextObj),
+    updatedAt: new Date().toISOString()
+  };
+  try{
+    if(!hasRow){
+      await tables.createRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+      hasRow = true;
+    } else {
+      await tables.updateRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+    }
+  }catch(e){
+    const msg = String(e?.message || e?.code || '');
+    if(msg.includes('already exists') || msg.includes('409')){
+      hasRow = true;
+      await tables.updateRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+    } else if(msg.includes('not found') || msg.includes('404')){
+      await tables.createRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+      hasRow = true;
+    } else {
+      st('🔴 送信失敗');
+      console.error(e);
+    }
+  }
+}
+
+function push(partial){
+  const merged = normalizeState({
+    drawn: drawn.map(x => x.id),
+    seq,
+    ball: drawn.length ? drawn[drawn.length - 1].id : null,
+    anim: null,
+    skip: skipMode,
+    cg: { n: cg, skip: skipMode },
+    ...partial,
+    cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip } : { n: cg, skip: skipMode }
+  });
+  writeRoomState(merged);
+}
 
 async function play(b, m, instant = false){
   busy = true; $('#go').disabled = true; idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
@@ -590,7 +673,7 @@ async function draw(){
   const b = rem[a[0] % rem.length];
   const m = mode === 'rand' ? Object.keys(A)[Math.floor(Math.random()*Object.keys(A).length)] : mode;
   seq++;
-  push({drawn:[...drawn.map(x=>x.id), b.id], seq, ball:b.id, anim:m, skip:skipMode});
+  push({ drawn:[...drawn.map(x=>x.id), b.id], seq, ball:b.id, anim:m, skip:skipMode });
   await play(b, m, skipMode);
 }
 
@@ -624,6 +707,18 @@ function onRemote(d){
   handle(d);
 }
 
+function applyRow(row){
+  if(!row || !row.data) return;
+  if(row.data === lastPayloadRaw) return;
+  lastPayloadRaw = row.data;
+  hasRow = true;
+  try{
+    onRemote(normalizeState(JSON.parse(row.data)));
+  }catch(e){
+    console.error('JSON parse error:', e);
+  }
+}
+
 function celebrate(instant = false){
   if(instant) return;
   const p = $('#party');
@@ -655,28 +750,79 @@ function celebrate(instant = false){
 }
 function closeParty(){ $('#party').classList.remove('on'); clearInterval(partyT); clearTimeout(partyX); }
 
+async function refreshRoomOnce(){
+  try{
+    const row = await tables.getRow({
+      databaseId: APPWRITE_CFG.databaseId,
+      tableId: APPWRITE_CFG.tableId,
+      rowId: APPWRITE_CFG.roomId
+    });
+    applyRow(row);
+  }catch(e){
+    const msg = String(e?.message || e?.code || '');
+    if(msg.includes('404') || msg.includes('not found')){
+      hasRow = false;
+      if(first){ first = false; restore({}); }
+    } else {
+      st('🔴 接続エラー');
+      console.error(e);
+    }
+  }
+}
+
 async function startCloud(){
-  if(!CONFIG.firebase.apiKey){ isHost = true; st('試用モード'); return; }
-  const app = initializeApp(CONFIG.firebase), db = getFirestore(app);
-  roomRef = doc(db, 'rooms', CONFIG.roomId);
+  client = new Client()
+    .setEndpoint(APPWRITE_CFG.endpoint)
+    .setProject(APPWRITE_CFG.projectId);
+  account = new Account(client);
+  tables = new TablesDB(client);
+
+  const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
+  client.subscribe(channel, res => {
+    if(res?.payload) applyRow(res.payload);
+  });
+
   if(HOST){
-    const auth = getAuth(app);
-    onAuthStateChanged(auth, u => {
-      isHost = !!u && u.email === CONFIG.hostEmail;
+    const checkSession = async () => {
+      try{
+        const u = await account.get();
+        isHost = !!u && u.email === APPWRITE_CFG.hostEmail;
+      }catch(_){
+        isHost = false;
+      }
       $('#login').classList.toggle('open', !isHost);
       st(isHost ? '運営モード' : '未ログイン');
-    });
-    const go = () => {
-      $('#loginMsg').textContent = '';
-      signInWithEmailAndPassword(auth, CONFIG.hostEmail, $('#pw').value)
-        .catch(() => { $('#loginMsg').textContent = 'パスワードが違います'; });
     };
-    $('#loginGo').onclick = go;
-    $('#pw').onkeydown = e => { if(e.key==='Enter') go(); };
+
+    const doLogin = async () => {
+      $('#loginMsg').textContent = '';
+      const pw = $('#pw').value;
+      if(!pw){ $('#loginMsg').textContent = 'パスワードを入力してください'; return; }
+      try{
+        try{ await account.deleteSession({ sessionId: 'current' }); }catch(_){}
+        await account.createEmailPasswordSession({
+          email: APPWRITE_CFG.hostEmail,
+          password: pw
+        });
+        $('#pw').value = '';
+        await checkSession();
+        await refreshRoomOnce();
+      }catch(e){
+        $('#loginMsg').textContent = 'メールアドレスまたはパスワードが違います';
+        console.error(e);
+      }
+    };
+
+    $('#loginGo').onclick = doLogin;
+    $('#pw').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
+
+    await checkSession();
+    await refreshRoomOnce();
   } else {
     st('同期中');
+    await refreshRoomOnce();
+    setInterval(refreshRoomOnce, 3000);
   }
-  onSnapshot(roomRef, s => { if(s.exists()) onRemote(s.data()); else first = false; }, e => st('接続エラー: '+e.code));
 }
 
 function render(){

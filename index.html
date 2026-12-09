@@ -278,6 +278,7 @@ body{
 @keyframes pl{50%{transform:scale(1.22)}}
 
 body:not(.host) .host-only{display:none!important}
+body.host:not(.authed) .host-only{display:none!important}
 body.host .viewer-only{display:none}
 .vnote{
   text-align:center;font-size:.82rem;font-weight:800;color:var(--ink);
@@ -574,8 +575,14 @@ function confetti(){
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
 let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
-let client = null, account = null, tables = null, hasRow = false, lastPayloadRaw = '';
+let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
 const st = t => { if ($('#st')) $('#st').textContent = t };
+
+function setAuthed(ok){
+  isHost = !!ok;
+  document.body.classList.toggle('authed', HOST && isHost);
+  if(!isHost && $('#ov')) $('#ov').classList.remove('open');
+}
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
@@ -592,47 +599,116 @@ function normalizeState(raw){
   };
 }
 
+async function readRoomRow(){
+  if(!store) throw new Error('Store not initialized');
+  if(useTables){
+    try{
+      return await store.getRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId
+      });
+    }catch(_){
+      return await store.getRow(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId
+      );
+    }
+  }
+  return await store.getDocument(
+    APPWRITE_CFG.databaseId,
+    APPWRITE_CFG.tableId,
+    APPWRITE_CFG.roomId
+  );
+}
+
+async function createRoomRow(payload){
+  if(useTables){
+    try{
+      return await store.createRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+    }catch(_){
+      return await store.createRow(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
+    }
+  }
+  return await store.createDocument(
+    APPWRITE_CFG.databaseId,
+    APPWRITE_CFG.tableId,
+    APPWRITE_CFG.roomId,
+    payload
+  );
+}
+
+async function updateRoomRow(payload){
+  if(useTables){
+    try{
+      return await store.updateRow({
+        databaseId: APPWRITE_CFG.databaseId,
+        tableId: APPWRITE_CFG.tableId,
+        rowId: APPWRITE_CFG.roomId,
+        data: payload
+      });
+    }catch(_){
+      return await store.updateRow(
+        APPWRITE_CFG.databaseId,
+        APPWRITE_CFG.tableId,
+        APPWRITE_CFG.roomId,
+        payload
+      );
+    }
+  }
+  return await store.updateDocument(
+    APPWRITE_CFG.databaseId,
+    APPWRITE_CFG.tableId,
+    APPWRITE_CFG.roomId,
+    payload
+  );
+}
+
 async function writeRoomState(nextObj){
-  if(!tables) return;
+  if(!store) return;
   const payload = {
     data: JSON.stringify(nextObj),
     updatedAt: new Date().toISOString()
   };
   try{
     if(!hasRow){
-      await tables.createRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await createRoomRow(payload);
       hasRow = true;
     } else {
-      await tables.updateRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      await updateRoomRow(payload);
     }
+    if(HOST && isHost) st('運営モード');
   }catch(e){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('already exists') || msg.includes('409')){
       hasRow = true;
-      await tables.updateRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
+      try{
+        await updateRoomRow(payload);
+        if(HOST && isHost) st('運営モード');
+      }catch(e2){
+        st('🔴 送信失敗');
+        console.error(e2);
+      }
     } else if(msg.includes('not found') || msg.includes('404')){
-      await tables.createRow({
-        databaseId: APPWRITE_CFG.databaseId,
-        tableId: APPWRITE_CFG.tableId,
-        rowId: APPWRITE_CFG.roomId,
-        data: payload
-      });
-      hasRow = true;
+      try{
+        await createRoomRow(payload);
+        hasRow = true;
+        if(HOST && isHost) st('運営モード');
+      }catch(e3){
+        st('🔴 送信失敗');
+        console.error(e3);
+      }
     } else {
       st('🔴 送信失敗');
       console.error(e);
@@ -674,7 +750,7 @@ function done(){
 }
 
 async function draw(){
-  if(busy || !isHost) return;
+  if(busy || !HOST || !isHost) return;
   const rem = B.filter(b => !drawn.includes(b));
   if(!rem.length) return;
   const a = new Uint32Array(1); crypto.getRandomValues(a);
@@ -759,19 +835,17 @@ function celebrate(instant = false){
 function closeParty(){ $('#party').classList.remove('on'); clearInterval(partyT); clearTimeout(partyX); }
 
 async function refreshRoomOnce(){
-  if(!tables) return;
+  if(!store) return;
   try{
-    const row = await tables.getRow({
-      databaseId: APPWRITE_CFG.databaseId,
-      tableId: APPWRITE_CFG.tableId,
-      rowId: APPWRITE_CFG.roomId
-    });
+    const row = await readRoomRow();
     applyRow(row);
+    if(!HOST) st('同期中');
   }catch(e){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('404') || msg.includes('not found')){
       hasRow = false;
       if(first){ first = false; restore({}); }
+      if(!HOST) st('同期中');
     } else {
       st('🔴 接続エラー');
       console.error(e);
@@ -791,7 +865,7 @@ async function startCloud(){
   for (const u of urls) {
     try {
       const m = await import(u);
-      if (m?.Client && m?.Account && m?.TablesDB) {
+      if (m?.Client && m?.Account && (m?.TablesDB || m?.Databases)) {
         mod = m;
         break;
       }
@@ -799,21 +873,30 @@ async function startCloud(){
       console.warn('SDK import failed for:', u, e);
     }
   }
-  if (!mod?.Client || !mod?.Account || !mod?.TablesDB) {
+  if (!mod?.Client || !mod?.Account || (!mod?.TablesDB && !mod?.Databases)) {
     st('🔴 SDK読込失敗');
     return;
   }
 
-  const { Client, Account, TablesDB } = mod;
+  const { Client, Account, TablesDB, Databases } = mod;
 
   client = new Client()
     .setEndpoint(APPWRITE_CFG.endpoint)
     .setProject(APPWRITE_CFG.projectId);
   account = new Account(client);
-  tables = new TablesDB(client);
+
+  if(TablesDB){
+    store = new TablesDB(client);
+    useTables = true;
+  } else {
+    store = new Databases(client);
+    useTables = false;
+  }
 
   try{
-    const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
+    const channel = useTables
+      ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`
+      : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
     client.subscribe(channel, res => {
       if(res?.payload) applyRow(res.payload);
     });
@@ -825,9 +908,9 @@ async function startCloud(){
     const checkSession = async () => {
       try{
         const u = await account.get();
-        isHost = !!u && u.email === APPWRITE_CFG.hostEmail;
+        setAuthed(!!u && u.email === APPWRITE_CFG.hostEmail);
       }catch(_){
-        isHost = false;
+        setAuthed(false);
       }
       $('#login').classList.toggle('open', !isHost);
       st(isHost ? '運営モード' : '未ログイン');
@@ -838,11 +921,17 @@ async function startCloud(){
       const pw = $('#pw').value;
       if(!pw){ $('#loginMsg').textContent = 'パスワードを入力してください'; return; }
       try{
-        try{ await account.deleteSession({ sessionId: 'current' }); }catch(_){}
-        await account.createEmailPasswordSession({
-          email: APPWRITE_CFG.hostEmail,
-          password: pw
-        });
+        try{ await account.deleteSession('current'); }catch(_){
+          try{ await account.deleteSession({ sessionId: 'current' }); }catch(__){}
+        }
+        try{
+          await account.createEmailPasswordSession(APPWRITE_CFG.hostEmail, pw);
+        }catch(_){
+          await account.createEmailPasswordSession({
+            email: APPWRITE_CFG.hostEmail,
+            password: pw
+          });
+        }
         $('#pw').value = '';
         await checkSession();
         await refreshRoomOnce();
@@ -858,6 +947,7 @@ async function startCloud(){
     await checkSession();
     await refreshRoomOnce();
   } else {
+    setAuthed(false);
     st('同期中');
     await refreshRoomOnce();
     setInterval(refreshRoomOnce, 3000);
@@ -879,17 +969,21 @@ function bindUI(){
   $('#tot').textContent = B.length;
   $('#board').innerHTML = D.map((d,k) => `<div class="pn" style="--c:${d[2]};--bg-soft:${d[4]}"><h3><span>${d[0]}</span><span>${B.filter(b=>b.k===k).length}</span></h3><div class="chips">${B.filter(b=>b.k===k).map(b=>`<i data-id="${b.id}" title="${b.n}">${I[b.n]}</i>`).join('')}</div></div>`).join('');
   $('#go').onclick = draw;
-  $('#gear').onclick = () => $('#ov').classList.add('open');
+  $('#gear').onclick = () => { if(HOST && isHost) $('#ov').classList.add('open'); };
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
   $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
   $('#modes').onclick = e => {
+    if(!HOST || !isHost) return;
     const t = e.target.closest('button'); if(!t) return;
     mode = t.dataset.m;
     document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
   };
-  $('#skipAnim').onchange = e => { skipMode = !!e.target.checked; };
+  $('#skipAnim').onchange = e => {
+    if(!HOST || !isHost) return;
+    skipMode = !!e.target.checked;
+  };
   $('#reset').onclick = () => {
-    if(busy || !isHost || !drawn.length) return;
+    if(busy || !HOST || !isHost || !drawn.length) return;
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
     push({drawn:[], seq, ball:null, anim:null, skip:false});
@@ -897,7 +991,7 @@ function bindUI(){
     render(); done();
   };
   $('#cg').onclick = () => {
-    if(!isHost) return;
+    if(!HOST || !isHost) return;
     cg++;
     push({cg:{n:cg, skip:skipMode}});
     celebrate(skipMode);

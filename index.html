@@ -289,6 +289,7 @@ body.host .viewer-only{display:none}
 /* モーダル・設定 */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(2px)}
 .ov.open{display:flex}
+#login{z-index:120}
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
 .sheet h2{font-size:1.05rem;margin-bottom:4px;font-weight:900}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
@@ -419,6 +420,10 @@ window.__dismissStartScreen = function() {
     s.classList.add('hide');
     s.style.display = 'none';
   }
+  if (window.location.hash === '#host' && !document.body.classList.contains('authed')) {
+    const l = document.getElementById('login');
+    if (l) l.classList.add('open');
+  }
 };
 (function bindImmediateStart(){
   const btn = document.getElementById('startBtn');
@@ -431,7 +436,8 @@ window.__dismissStartScreen = function() {
 <script type="module">
 import APPWRITE_CFG from './config.js';
 
-const HOST = location.hash === '#host';
+const HOST = window.location.hash.includes('host');
+document.body.classList.remove('host', 'viewer');
 document.body.classList.add(HOST ? 'host' : 'viewer');
 
 const D = [
@@ -579,8 +585,9 @@ let client = null, account = null, store = null, useTables = false, hasRow = fal
 const st = t => { if ($('#st')) $('#st').textContent = t };
 
 function setAuthed(ok){
-  isHost = !!ok;
-  document.body.classList.toggle('authed', HOST && isHost);
+  isHost = HOST && !!ok;
+  document.body.classList.toggle('authed', isHost);
+  if($('#login')) $('#login').classList.toggle('open', HOST && !isHost);
   if(!isHost && $('#ov')) $('#ov').classList.remove('open');
 }
 
@@ -676,7 +683,7 @@ async function updateRoomRow(payload){
 }
 
 async function writeRoomState(nextObj){
-  if(!store) return;
+  if(!store || !HOST || !isHost) return;
   const payload = {
     data: JSON.stringify(nextObj),
     updatedAt: new Date().toISOString()
@@ -688,14 +695,14 @@ async function writeRoomState(nextObj){
     } else {
       await updateRoomRow(payload);
     }
-    if(HOST && isHost) st('運営モード');
+    st('運営モード');
   }catch(e){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('already exists') || msg.includes('409')){
       hasRow = true;
       try{
         await updateRoomRow(payload);
-        if(HOST && isHost) st('運営モード');
+        st('運営モード');
       }catch(e2){
         st('🔴 送信失敗');
         console.error(e2);
@@ -704,7 +711,7 @@ async function writeRoomState(nextObj){
       try{
         await createRoomRow(payload);
         hasRow = true;
-        if(HOST && isHost) st('運営モード');
+        st('運営モード');
       }catch(e3){
         st('🔴 送信失敗');
         console.error(e3);
@@ -717,6 +724,7 @@ async function writeRoomState(nextObj){
 }
 
 function push(partial){
+  if(!HOST || !isHost) return;
   const merged = normalizeState({
     drawn: drawn.map(x => x.id),
     seq,
@@ -854,13 +862,19 @@ async function refreshRoomOnce(){
 }
 
 async function startCloud(){
-  st('SDK読込中...');
+  if(HOST){
+    setAuthed(false);
+    st('未ログイン');
+  } else {
+    st('同期中');
+  }
+
   let mod = null;
   const urls = [
-    "https://esm.sh/appwrite?bundle",
-    "https://cdn.jsdelivr.net/npm/appwrite/+esm",
+    "https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm",
     "https://esm.sh/appwrite@16.0.2?bundle",
-    "https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm"
+    "https://cdn.jsdelivr.net/npm/appwrite/+esm",
+    "https://esm.sh/appwrite?bundle"
   ];
   for (const u of urls) {
     try {
@@ -912,7 +926,6 @@ async function startCloud(){
       }catch(_){
         setAuthed(false);
       }
-      $('#login').classList.toggle('open', !isHost);
       st(isHost ? '運営モード' : '未ログイン');
     };
 

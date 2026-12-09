@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NINJA BINGO 抽選機</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🥷</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%231b2a4a%22 stroke=%22%23f59e0b%22 stroke-width=%226%22/><path d=%22M50 14L58 42L86 50L58 58L50 86L42 58L14 50L42 42Z%22 fill=%22%23fde047%22/></svg>">
 <style>
 :root{
   --bg:#fcfaf5;
@@ -202,7 +202,7 @@ body{
   flex:1.15;height:56px;
   border:2.5px solid #1e293b;border-radius:16px;
   background:var(--panel);
-  color:var(--ink);font-size:1.6rem;
+  color:var(--ink);font-size:.95rem;letter-spacing:.04em;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
@@ -258,7 +258,7 @@ body{
 #gear{
   width:52px;height:56px;flex-shrink:0;
   border-radius:16px;border:2.5px solid #1e293b;
-  background:var(--panel);font-size:1.25rem;
+  background:var(--panel);color:var(--ink);font-size:.78rem;
   box-shadow:0 3px 0 rgba(30,41,59,.2);
 }
 #gear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(30,41,59,.2)}
@@ -416,20 +416,18 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 #party{
   position:fixed;inset:0;z-index:90;
   background:
-    radial-gradient(circle at 50% 42%, rgba(251,191,36,.22), transparent 55%),
-    linear-gradient(180deg, #1b2a4a 0%, #0b1120 100%);
+    radial-gradient(circle at 50% 45%, rgba(250,204,21,.18), transparent 60%),
+    linear-gradient(180deg, #0f172a 0%, #060b16 100%);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer;
 }
 #party.on{display:flex}
-.treasure-chest-hero{
-  margin-bottom:8px;
-  animation:chestPop .8s ease-in-out infinite alternate;
-  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55));
-}
-@keyframes chestPop{
-  from{transform:scale(.96) rotate(-2deg)}
-  to{transform:scale(1.05) rotate(2deg)}
+.party-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.party-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%}
+.party-pat-tag{
+  font-size:.76rem;font-weight:900;letter-spacing:.14em;
+  color:#fde68a;background:rgba(15,23,42,.72);border:1.5px solid rgba(251,191,36,.55);
+  padding:3px 12px;border-radius:999px;margin-bottom:8px;
 }
 #party .bn{
   font-size:clamp(2.8rem,15vw,6rem);font-weight:900;letter-spacing:.08em;
@@ -438,13 +436,27 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 }
 @keyframes bn{from{transform:scale(.95) rotate(-2deg)}to{transform:scale(1.05) rotate(2deg)}}
 #party .sub{
-  font-size:1.1rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.06em;
+  font-size:1.18rem;font-weight:900;color:#fef08a;margin-top:6px;letter-spacing:.06em;
+  text-shadow:0 2px 10px rgba(0,0,0,.75);
 }
-#party .ns{display:flex;align-items:flex-end;gap:12px;margin-top:20px}
-#party .ns svg{animation:jmp .6s ease-in-out infinite alternate}
-#party .ns svg:nth-child(2){animation-delay:.15s}#party .ns svg:nth-child(3){animation-delay:.3s}#party .ns svg:nth-child(4){animation-delay:.45s}
-@keyframes jmp{to{transform:translateY(-24px) rotate(6deg)}}
-#party small{margin-top:24px;opacity:.75;font-size:.78rem}
+.quad-ninjas{
+  display:grid;grid-template-columns:repeat(2,minmax(125px,1fr));gap:10px;
+  margin-top:16px;width:100%;max-width:420px;
+}
+.quad-ninja-card{
+  background:rgba(15,23,42,.72);border:2px solid rgba(251,191,36,.45);
+  border-radius:14px;padding:8px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  animation:jmp .65s ease-in-out infinite alternate;
+}
+.quad-ninja-card:nth-child(2){animation-delay:.12s}
+.quad-ninja-card:nth-child(3){animation-delay:.24s}
+.quad-ninja-card:nth-child(4){animation-delay:.36s}
+.quad-jutsu-label{
+  font-size:.76rem;font-weight:900;letter-spacing:.06em;color:#f8fafc;
+}
+@keyframes jmp{to{transform:translateY(-10px)}}
+#party small{margin-top:20px;opacity:.75;font-size:.78rem;position:relative;z-index:3}
 
 #debugBar{
   position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
@@ -453,7 +465,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   box-shadow:0 4px 12px rgba(0,0,0,.35);
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,#party .ns svg,#party .bn,.treasure-chest-hero{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,.quad-ninja-card,#party .bn{animation:none}}
 </style>
 </head>
 <body>
@@ -483,7 +495,7 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="start-box">
     <div class="start-ninjas" id="startNinjas"></div>
     <div class="start-title">NINJA BINGO</div>
-    <div class="start-sub">大学 × 国籍の忍者を集めてビンゴを目指そう！</div>
+    <div class="start-sub">大学 × 国籍の忍者を集めてビンゴを目指そう</div>
     <button type="button" id="startBtn" onclick="window.__dismissStartScreen && window.__dismissStartScreen()">Let's Bingo!</button>
   </div>
 </div>
@@ -500,12 +512,12 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="ctrl">
   <div class="row host-only">
-    <button type="button" id="go" aria-label="抽選" title="抽選">🥷</button>
+    <button type="button" id="go" aria-label="抽選" title="抽選">抽選</button>
     <div class="prize-monitor" id="prizeMonitor" aria-label="商品残数モニター">
       <div class="prize-mon-head">商品残数</div>
       <div class="prize-mon-list" id="prizeMonitorList"></div>
     </div>
-    <button type="button" id="cg" aria-label="ビンゴお祝い（縦小判）" title="ビンゴお祝い">
+    <button type="button" id="cg" aria-label="ビンゴお祝い（縦小判・残数減算）" title="ビンゴお祝い（残数-1）">
       <svg width="24" height="34" viewBox="0 0 34 48" aria-hidden="true">
         <path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/>
         <path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/>
@@ -513,7 +525,7 @@ window.addEventListener('unhandledrejection', function(e){
         <path d="M17 11V14M17 34V37" stroke="#78350f" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </button>
-    <button type="button" id="gear" aria-label="設定" title="設定">⚙️</button>
+    <button type="button" id="gear" aria-label="設定" title="設定">設定</button>
     <button type="button" id="reset" aria-label="リセット（巻物）" title="リセット">
       <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true">
         <rect x="9" y="8" width="18" height="20" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="2.4"/>
@@ -535,19 +547,19 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="ov" id="ov">
   <div class="sheet">
-    <h2>⚙️ 設定</h2>
+    <h2>設定</h2>
     <p>抽選カラーの指定・商品残数の登録・演出の切り替えができます。</p>
 
-    <div class="sec-label">🎯 抽選カラー指定（偏り調整用）</div>
+    <div class="sec-label">抽選カラー指定（偏り調整用）</div>
     <div class="color-modes" id="colorModes">
-      <button type="button" data-c="all" class="on">🎲 おまかせ（全色ランダム）</button>
-      <button type="button" data-c="0">🔴 赤：南山</button>
-      <button type="button" data-c="1">🔵 青：名工大</button>
-      <button type="button" data-c="2">🟢 緑：名大</button>
-      <button type="button" data-c="3">🟡 黄：岐阜＆豊橋</button>
+      <button type="button" data-c="all" class="on">おまかせ（全色ランダム）</button>
+      <button type="button" data-c="0">赤：南山</button>
+      <button type="button" data-c="1">青：名工大</button>
+      <button type="button" data-c="2">緑：名大</button>
+      <button type="button" data-c="3">黄：岐阜＆豊橋</button>
     </div>
 
-    <div class="sec-label">🏺 商品・残数登録</div>
+    <div class="sec-label">商品・残数登録</div>
     <div class="prize-editor">
       <form class="prize-form" id="prizeForm" onsubmit="return false;">
         <input type="text" id="prizeNameInput" placeholder="商品名（例：手裏剣キーホルダー）" maxlength="24">
@@ -557,22 +569,22 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="prize-list" id="prizeList"></div>
     </div>
 
-    <div class="sec-label">✨ 抽選演出</div>
+    <div class="sec-label">抽選演出</div>
     <div class="modes" id="modes">
-      <button type="button" data-m="rand" class="on">🎲 おまかせ（毎回ランダム）</button>
-      <button type="button" data-m="star">🌀 手裏剣を投げる</button>
-      <button type="button" data-m="chest">🎁 宝箱を開ける</button>
-      <button type="button" data-m="smoke">💨 巻物と煙</button>
-      <button type="button" data-m="fight">⚔️ 忍者バトル</button>
-      <button type="button" data-m="fire">🔥 火遁の術</button>
-      <button type="button" data-m="thunder">⚡ 稲妻</button>
-      <button type="button" data-m="drum">🥁 和太鼓</button>
-      <button type="button" data-m="clone">👥 分身の術</button>
+      <button type="button" data-m="rand" class="on">おまかせ（毎回ランダム）</button>
+      <button type="button" data-m="star">手裏剣を投げる</button>
+      <button type="button" data-m="chest">宝箱を開ける</button>
+      <button type="button" data-m="smoke">巻物と煙</button>
+      <button type="button" data-m="fight">忍者バトル</button>
+      <button type="button" data-m="fire">火遁の術</button>
+      <button type="button" data-m="thunder">稲妻</button>
+      <button type="button" data-m="drum">和太鼓</button>
+      <button type="button" data-m="clone">分身の術</button>
     </div>
 
     <div class="skip-box">
       <label for="skipAnim" class="skip-label">
-        ⚡ 抽選・お祝い演出をスキップ
+        抽選・お祝い演出をスキップ
         <span class="skip-sub">オンにすると演出を飛ばして即座に表示します</span>
       </label>
       <input type="checkbox" id="skipAnim">
@@ -583,7 +595,7 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="ov" id="login">
   <form class="sheet" id="loginForm" onsubmit="return false;">
-    <h2>🔒 運営ログイン</h2>
+    <h2>運営ログイン</h2>
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
@@ -674,22 +686,14 @@ window.addEventListener('unhandledrejection', function(e){
 </script>
 
 <div id="party">
-  <div class="treasure-chest-hero" aria-hidden="true">
-    <svg width="118" height="92" viewBox="0 0 120 94">
-      <path d="M12 38C12 12 32 6 60 6C88 6 108 12 108 38Z" fill="#b45309" stroke="#451a03" stroke-width="4"/>
-      <rect x="28" y="8" width="12" height="30" fill="#facc15" stroke="#451a03" stroke-width="3"/>
-      <rect x="80" y="8" width="12" height="30" fill="#facc15" stroke="#451a03" stroke-width="3"/>
-      <rect x="10" y="38" width="100" height="46" rx="8" fill="#92400e" stroke="#451a03" stroke-width="4"/>
-      <rect x="28" y="38" width="12" height="46" fill="#facc15" stroke="#451a03" stroke-width="3"/>
-      <rect x="80" y="38" width="12" height="46" fill="#facc15" stroke="#451a03" stroke-width="3"/>
-      <rect x="50" y="32" width="20" height="24" rx="5" fill="#fde047" stroke="#451a03" stroke-width="3"/>
-      <circle cx="60" cy="43" r="3.5" fill="#451a03"/>
-    </svg>
+  <div class="party-fx-layer" id="partyFx" aria-hidden="true"></div>
+  <div class="party-content">
+    <div class="party-pat-tag" id="partyPatTag">四属性忍術花火 壱</div>
+    <div class="bn">BINGO!!</div>
+    <div class="sub" id="partySub">ビンゴおめでとうございます</div>
+    <div class="quad-ninjas" id="ns"></div>
+    <small>タップで閉じる</small>
   </div>
-  <div class="bn">BINGO!!</div>
-  <div class="sub">秘宝を手にいれよ！</div>
-  <div class="ns" id="ns"></div>
-  <small>タップで閉じる</small>
 </div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -744,10 +748,10 @@ const D = [
 ];
 const COLOR_LABELS = {
   all: '色: おまかせ',
-  '0': '色: 🔴 赤（南山）',
-  '1': '色: 🔵 青（名工大）',
-  '2': '色: 🟢 緑（名大）',
-  '3': '色: 🟡 黄（岐阜＆豊橋）'
+  '0': '色: 赤（南山）',
+  '1': '色: 青（名工大）',
+  '2': '色: 緑（名大）',
+  '3': '色: 黄（岐阜＆豊橋）'
 };
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, mode = 'rand', colorMode = 'all', skipMode = false, prizes = [];
@@ -801,6 +805,13 @@ const star=(c='#cbd5e1',s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 
 const verticalKoban=(s=34)=>`<svg width="${Math.round(s*0.72)}" height="${s}" viewBox="0 0 34 48"><path d="M17 4C26 4 30 12 30 24C30 36 26 44 17 44C8 44 4 36 4 24C4 12 8 4 17 4Z" fill="#facc15" stroke="#451a03" stroke-width="2.6"/><path d="M13 8C9 12 9 36 13 40" fill="none" stroke="#fef9c3" stroke-width="2" stroke-linecap="round"/><ellipse cx="17" cy="24" rx="4.5" ry="6.5" fill="#eab308" stroke="#78350f" stroke-width="1.6"/></svg>`;
 const miniScroll=(s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 36 36"><rect x="9" y="8" width="18" height="20" rx="2" fill="#fef3c7" stroke="#1e293b" stroke-width="2.4"/><rect x="6.5" y="5.5" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/><rect x="6.5" y="26" width="23" height="4.5" rx="2.2" fill="#d97706" stroke="#1e293b" stroke-width="2.2"/></svg>`;
 
+const jutsuBadgeSvg = {
+  water: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 4C16 4 7 15 7 21C7 26 11 29 16 29C21 29 25 26 25 21C25 15 16 4 16 4Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2.2"/><path d="M12 21C12 23.5 14 25 16 25" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/></svg>`,
+  fire: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M17 3C17 3 25 11 25 19C25 24.5 21 29 16 29C10.5 29 7 24.8 7 19.5C7 15.5 9.5 12.5 11.5 10.5C11.5 13 13 14.5 14.5 14.5C13 10.5 14.5 6 17 3Z" fill="#f97316" stroke="#451a03" stroke-width="2.2"/><path d="M16 17C16 17 19.5 20.5 19.5 23.5C19.5 25.8 17.9 27.5 16 27.5C14.1 27.5 12.5 25.8 12.5 23.5C12.5 21 16 17 16 17Z" fill="#fde047"/></svg>`,
+  thunder: `<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="19,3 7,18 15,18 12,29 25,13 17,13" fill="#fde047" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/></svg>`,
+  leaf: `<svg width="28" height="28" viewBox="0 0 32 32"><path d="M6 25C6 12 15 5 27 5C27 17 20 26 7 26Z" fill="#22c55e" stroke="#052e16" stroke-width="2.2"/><path d="M7 25L23 9" stroke="#dcfce7" stroke-width="2" stroke-linecap="round"/></svg>`
+};
+
 function put(html,css){const d=document.createElement('div');d.className='abs';d.style.cssText=css||'';d.innerHTML=html;fx.appendChild(d);return d}
 function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-12deg)',opacity:0},{transform:'scale(1.3) rotate(-6deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-6deg)',opacity:1}],{duration:380,fill:'forwards'});return b}
 const dist=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[q.left+q.width/2-p.left-p.width/2,q.top+q.height/2-p.top-p.height/2]};
@@ -844,7 +855,7 @@ async fight(b){
   await wait(500);l.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-120px) rotate(-30deg)',opacity:0}],{duration:400,fill:'forwards'});await wait(550);
 },
 async fire(b){
-  for(let i=0;i<16;i++){const f=put('🔥',`left:${4+Math.random()*88}%;bottom:-40px;font-size:${28+Math.random()*34}px;z-index:2`);f.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${120+Math.random()*120}px) scale(1.3)`,opacity:0}],{duration:900+Math.random()*500,delay:i*50,fill:'forwards',easing:'ease-out'})}
+  for(let i=0;i<16;i++){const f=put(jutsuBadgeSvg.fire,`left:${4+Math.random()*88}%;bottom:-40px;z-index:2`);f.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${120+Math.random()*120}px) scale(1.3)`,opacity:0}],{duration:900+Math.random()*500,delay:i*50,fill:'forwards',easing:'ease-out'})}
   boom('火遁！','40%','18%');await wait(1300);
 },
 async thunder(b){
@@ -878,7 +889,7 @@ function reveal(b,quiet){
   }
 }
 function confetti(){
-  const items = [verticalKoban(26), miniScroll(24), star('#fde047', 24)];
+  const items = [verticalKoban(26), miniScroll(24), star('#fde047', 24), jutsuBadgeSvg.leaf];
   for(let i=0;i<18;i++){
     const p=document.createElement('div');p.className='abs';p.innerHTML=items[i%items.length];
     p.style.cssText=`left:${Math.random()*92}%;top:-26px;z-index:7`;fx.appendChild(p);
@@ -903,6 +914,14 @@ function normalizePrizes(list){
     .filter(item => item.name.length > 0);
 }
 
+function decrementPrizeQty(){
+  if(!Array.isArray(prizes) || !prizes.length) return null;
+  const target = prizes.find(p => (Number(p.qty) || 0) > 0);
+  if(!target) return null;
+  target.qty = Math.max(0, (Number(target.qty) || 0) - 1);
+  return target;
+}
+
 function renderPrizes(){
   const monList = $('#prizeMonitorList');
   if(monList){
@@ -924,10 +943,10 @@ function renderPrizes(){
         `<div class="prize-row" data-idx="${i}">
           <span class="prize-row-name">${escapeHtml(p.name)}</span>
           <div class="prize-row-ctrl">
-            <button type="button" class="p-dec" aria-label="減らす">－</button>
+            <button type="button" class="p-dec" aria-label="減らす">-</button>
             <span class="prize-row-cnt">${p.qty}</span>
-            <button type="button" class="p-inc" aria-label="増やす">＋</button>
-            <button type="button" class="p-del prize-row-del" aria-label="削除">✕</button>
+            <button type="button" class="p-inc" aria-label="増やす">+</button>
+            <button type="button" class="p-del prize-row-del" aria-label="削除">削除</button>
           </div>
         </div>`
       ).join('');
@@ -1177,7 +1196,7 @@ async function play(b, m, instant = false){
 function done(){
   const f = drawn.length >= B.length;
   $('#go').disabled = f || (HOST && !isHost);
-  $('#go').textContent = f ? '✨' : '🥷';
+  $('#go').textContent = f ? '完了' : '抽選';
   if(pending){ const d = pending; pending = null; handle(d); }
 }
 
@@ -1267,42 +1286,110 @@ function applyRow(row){
   }
 }
 
+const CELEBRATION_PATTERNS = [
+  { name: 'パターン1：四属性一斉連発', sub: '水遁・火遁・雷・葉っぱの四忍術花火でおめでとう！', order: ['water','fire','thunder','leaf'], burstCount: 16, interval: 380 },
+  { name: 'パターン2：水遁の波紋と大輪花火', sub: '水遁の術が夜空を照らす！ビンゴおめでとう！', order: ['water','leaf','fire','thunder'], burstCount: 15, interval: 400 },
+  { name: 'パターン3：火遁の業火と黄金花火', sub: '火遁の術で祝砲を上げよ！おめでとうございます！', order: ['fire','thunder','water','leaf'], burstCount: 17, interval: 360 },
+  { name: 'パターン4：雷鳴の閃光と連打花火', sub: '雷の術とともに祝祭の火花が炸裂！おめでとう！', order: ['thunder','fire','leaf','water'], burstCount: 16, interval: 350 },
+  { name: 'パターン5：葉っぱの疾風と花吹雪花火', sub: '葉っぱの術が舞い踊る！ビンゴおめでとうございます！', order: ['leaf','water','thunder','fire'], burstCount: 15, interval: 410 },
+  { name: 'パターン6：赤忍＆青忍の双龍花火', sub: '赤と青の忍者が競演！盛大におめでとう！', order: ['fire','water','thunder','leaf'], burstCount: 18, interval: 340 },
+  { name: 'パターン7：緑忍＆黄忍の旋風花火', sub: '緑と黄の忍者が乱舞！おめでとうございます！', order: ['leaf','thunder','fire','water'], burstCount: 16, interval: 390 },
+  { name: 'パターン8：天を貫く雷火の祝砲', sub: '雷と火遁の連撃花火！ビンゴおめでとう！', order: ['thunder','fire','water','leaf'], burstCount: 18, interval: 330 },
+  { name: 'パターン9：水と葉の清風大花火', sub: '水遁と葉っぱが織りなす祝賀花火！おめでとう！', order: ['water','leaf','fire','thunder'], burstCount: 15, interval: 400 },
+  { name: 'パターン10：奥義・四色忍術大花火祭', sub: '四色の忍者が総出演！最高のビンゴおめでとう！', order: ['fire','water','thunder','leaf'], burstCount: 20, interval: 320 }
+];
+
+function spawnFireworkBurst(layer, patIdx){
+  const colors = ['#fde047','#f97316','#38bdf8','#4ade80','#f472b6','#ef4444'];
+  const cx = 14 + Math.random() * 72;
+  const cy = 12 + Math.random() * 44;
+  const baseColor = colors[(patIdx + Math.floor(Math.random()*colors.length)) % colors.length];
+
+  const core = document.createElement('div');
+  core.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px ${baseColor}`;
+  layer.appendChild(core);
+  core.animate([
+    {transform:'scale(.2)',opacity:1},
+    {transform:'scale(2.2)',opacity:0}
+  ],{duration:520,fill:'forwards'}).onfinish = () => core.remove();
+
+  const rays = 20;
+  for(let i = 0; i < rays; i++){
+    const spark = document.createElement('i');
+    const c = i % 2 === 0 ? baseColor : colors[(i + patIdx) % colors.length];
+    spark.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:8px;height:8px;border-radius:50%;background:${c};box-shadow:0 0 8px ${c}`;
+    layer.appendChild(spark);
+    const angle = (i / rays) * Math.PI * 2;
+    const distPx = 65 + Math.random() * 85;
+    spark.animate([
+      {transform:'translate(0,0) scale(1)',opacity:1},
+      {transform:`translate(${Math.cos(angle)*distPx}px,${Math.sin(angle)*distPx + 24}px) scale(.3)`,opacity:0}
+    ],{duration:950 + Math.random()*350,easing:'cubic-bezier(.16,.84,.3,1)',fill:'forwards'}).onfinish = () => spark.remove();
+  }
+
+  const jutsuKeys = ['water','fire','thunder','leaf'];
+  for(let j = 0; j < 2; j++){
+    const jk = jutsuKeys[(patIdx + j) % jutsuKeys.length];
+    const badge = document.createElement('div');
+    badge.innerHTML = jutsuBadgeSvg[jk];
+    badge.style.cssText = `position:absolute;left:${8 + Math.random()*84}%;top:-36px;opacity:.95`;
+    layer.appendChild(badge);
+    badge.animate([
+      {transform:'translateY(0) rotate(0) scale(.85)',opacity:1},
+      {transform:`translateY(${innerHeight + 60}px) rotate(${(Math.random()-.5)*540}deg) scale(1.1)`,opacity:.85}
+    ],{duration:2000 + Math.random()*900,fill:'forwards'}).onfinish = () => badge.remove();
+  }
+}
+
 function celebrate(instant = false){
   if(instant) return;
   const p = $('#party');
-  $('#ns').innerHTML = D.map(d => ninja(d[2], 62)).join('');
+  const layer = $('#partyFx');
+  const patIdx = Math.floor(Math.random() * CELEBRATION_PATTERNS.length);
+  const pat = CELEBRATION_PATTERNS[patIdx];
+
+  $('#partyPatTag').textContent = pat.name;
+  $('#partySub').textContent = pat.sub;
+
+  const jutsuNames = {
+    water: '水遁の術',
+    fire: '火遁の術',
+    thunder: '雷の術',
+    leaf: '葉っぱの術'
+  };
+
+  $('#ns').innerHTML = D.map((d, idx) => {
+    const jKey = pat.order[idx % pat.order.length];
+    return `<div class="quad-ninja-card" style="border-color:${d[2]}">
+      ${ninja(d[2], 56)}
+      <div style="display:flex;align-items:center;gap:4px">
+        ${jutsuBadgeSvg[jKey]}
+        <span class="quad-jutsu-label">${d[0]}：${jutsuNames[jKey]}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  if(layer) layer.innerHTML = '';
   p.classList.add('on');
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
   clearInterval(partyT); clearTimeout(partyX);
+
   let n = 0;
-  const treasureSvg = [
-    verticalKoban(36),
-    miniScroll(34),
-    star('#fde047', 34),
-    '<svg width="34" height="28" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="6" fill="#92400e" stroke="#451a03" stroke-width="4"/><path d="M10 34 Q10 6 50 6 Q90 6 90 34Z" fill="#d97706" stroke="#451a03" stroke-width="4"/><rect x="44" y="30" width="12" height="14" rx="2" fill="#fde047" stroke="#451a03" stroke-width="2.5"/></svg>'
-  ];
-  const burst = () => {
-    const x = 12+Math.random()*76, y = 14+Math.random()*48, c = ['#fde047','#facc15','#fb923c','#38bdf8','#f87171'][n%5];
-    for(let i=0;i<14;i++){
-      const d=document.createElement('i');
-      d.style.cssText=`position:absolute;left:${x}%;top:${y}%;width:9px;height:9px;border-radius:50%;background:${c}`;
-      p.appendChild(d);
-      const a=i/14*6.28, r=55+Math.random()*65;
-      d.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px)`,opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>d.remove();
-    }
-    for(let i=0;i<3;i++){
-      const e=document.createElement('div');
-      e.innerHTML=treasureSvg[(n+i)%treasureSvg.length];
-      e.style.cssText=`position:absolute;top:-40px;left:${Math.random()*90}%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))`;
-      p.appendChild(e);
-      e.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${innerHeight+60}px) rotate(${(Math.random()-.5)*480}deg)`,opacity:.95}],{duration:2200+Math.random()*1100,fill:'forwards'}).onfinish=()=>e.remove();
-    }
-  };
-  burst();
-  partyT = setInterval(()=>{ burst(); if(++n>14) clearInterval(partyT); }, 450);
+  if(layer){
+    spawnFireworkBurst(layer, patIdx);
+    spawnFireworkBurst(layer, patIdx + 1);
+    partyT = setInterval(() => {
+      spawnFireworkBurst(layer, patIdx + n);
+      if(++n >= pat.burstCount) clearInterval(partyT);
+    }, pat.interval);
+  }
   partyX = setTimeout(closeParty, 10000);
 }
-function closeParty(){ $('#party').classList.remove('on'); clearInterval(partyT); clearTimeout(partyX); }
+function closeParty(){
+  $('#party').classList.remove('on');
+  clearInterval(partyT); clearTimeout(partyX);
+  if($('#partyFx')) $('#partyFx').innerHTML = '';
+}
 
 async function refreshRoomOnce(){
   if(!store) return;
@@ -1523,8 +1610,10 @@ function bindUI(){
   };
   $('#cg').onclick = () => {
     if(!HOST || !isHost) return;
+    decrementPrizeQty();
+    renderPrizes();
     cg++;
-    push({cg:{n:cg, skip:skipMode}});
+    push({cg:{n:cg, skip:skipMode}, prizes});
     celebrate(skipMode);
   };
   $('#party').onclick = closeParty;

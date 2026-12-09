@@ -62,7 +62,6 @@ body{
     radial-gradient(circle at 15% 88%, rgba(244,114,182,.12) 0 15px, transparent 16px);
 }
 
-/* スタート画面（一般参加者向け） */
 #startScreen{
   position:fixed;
   inset:0;
@@ -135,7 +134,6 @@ body{
 }
 #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e293b}
 
-/* 巻物タイトル */
 .scroll-wrap{padding:0 12px;margin-top:2px}
 .title{
   background:linear-gradient(180deg,#253963 0%,#162340 100%);
@@ -158,7 +156,6 @@ body{
 .title h1{font-size:clamp(1.45rem,6.5vw,2.25rem);letter-spacing:.1em;font-weight:900;line-height:1.1}
 .title small{display:block;color:#fde68a;font-weight:800;font-size:.65rem;letter-spacing:.2em;margin-bottom:2px}
 
-/* ステージ */
 .stage{
   margin-top:10px;
   position:relative;
@@ -198,7 +195,6 @@ body{
 .card .en{font-size:.68rem;color:var(--mut);line-height:1.25;font-weight:700}
 .card .nat{font-size:clamp(1.35rem,6.2vw,1.95rem);font-weight:900;line-height:1.15;margin-top:3px}
 
-/* シンプル操作エリア */
 .ctrl{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .row{display:flex;gap:8px;align-items:stretch;justify-content:center}
 .row button{min-width:0;cursor:pointer;font-weight:900;touch-action:manipulation}
@@ -242,7 +238,6 @@ body{
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat-line b{color:#fbbf24;background:rgba(251,191,36,.15)}}
 
-/* 4大学パネル */
 .board{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (min-width:600px){.board{grid-template-columns:repeat(4,1fr)}}
 .pn{
@@ -286,11 +281,9 @@ body.host .viewer-only{display:none}
   border-radius:12px;box-shadow:0 3px 0 rgba(30,41,59,.15);
 }
 
-/* モーダル・設定 */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.open{display:flex!important;pointer-events:auto!important}
 
-/* 運営（#host）未ログイン時はスタート画面を完全非表示＆ログイン画面を直接表示 */
 body.host #startScreen{display:none!important;pointer-events:none!important}
 body.host:not(.authed) #login{
   display:flex!important;
@@ -316,7 +309,9 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   touch-action:manipulation!important;
 }
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
-.sheet h2{font-size:1.05rem;margin-bottom:4px;font-weight:900}
+.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.sheet h2{font-size:1.05rem;font-weight:900}
+.ver-badge{font-size:.7rem;font-weight:900;background:#fde68a;color:#1e293b;padding:2px 7px;border-radius:999px}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
 .modes{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
 .modes button{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.86rem;cursor:pointer}
@@ -335,7 +330,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-/* お祝い演出 */
 #party{position:fixed;inset:0;z-index:90;background:radial-gradient(circle,rgba(36,59,107,.95),rgba(11,18,36,.98));display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer}
 #party.on{display:flex}
 #party .bn{font-size:clamp(3.2rem,18vw,7.2rem);font-weight:900;color:#fde047;-webkit-text-stroke:3px #b45309;paint-order:stroke fill;animation:bn 1s ease-in-out infinite alternate}
@@ -347,7 +341,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 @keyframes jmp{to{transform:translateY(-28px) rotate(8deg)}}
 #party small{margin-top:24px;opacity:.75;font-size:.78rem}
 
-/* エラー表示バー */
 #debugBar{
   position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
   background:#111827;color:#fde047;font-size:12px;font-weight:700;
@@ -443,15 +436,18 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div class="ov" id="login">
-  <div class="sheet">
-    <h2>🔒 運営ログイン</h2>
+  <form class="sheet" id="loginForm" onsubmit="return false;">
+    <div class="sheet-top">
+      <h2>🔒 運営ログイン</h2>
+      <span class="ver-badge">v3</span>
+    </div>
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
     <div class="row2">
-      <button type="button" id="loginGo" class="x">ログイン</button>
+      <button type="submit" id="loginGo" class="x">ログイン</button>
     </div>
-  </div>
+  </form>
 </div>
 
 <script>
@@ -462,20 +458,27 @@ window.addEventListener('unhandledrejection', function(e){
     if(window.__showErr){ window.__showErr(msg); }
   }
 
-  window.__doHostLogin = async function(){
+  var running = false;
+  window.__doHostLogin = async function(e){
+    if(e && e.preventDefault) e.preventDefault();
+    if(running) return;
+    running = true;
+
     var pwEl = document.getElementById('pw');
     var btnEl = document.getElementById('loginGo');
     var pw = pwEl ? pwEl.value : '';
-    setStatusText('処理開始（入力文字数: ' + pw.length + '）');
+    setStatusText('押されました / 文字数:' + pw.length);
 
     if(!pw){
       setStatusText('パスワードを入力してください');
+      running = false;
       return;
     }
 
     var cfg = window.__APPWRITE_CFG;
     if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
       setStatusText('設定（config.js）が読み込まれていません');
+      running = false;
       return;
     }
 
@@ -503,34 +506,21 @@ window.addEventListener('unhandledrejection', function(e){
       setStatusText('');
       if(window.__showErr) window.__showErr('');
     }catch(err){
-      setStatusText('ログインエラー: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
+      setStatusText('ログイン失敗: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
     }finally{
+      running = false;
       if(btnEl){ btnEl.disabled = false; btnEl.textContent = 'ログイン'; }
     }
   };
 
-  var pwInput = document.getElementById('pw');
-  if(pwInput){
-    pwInput.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.keyCode === 13){
-        e.preventDefault();
-        window.__doHostLogin();
-      }
-    });
+  var form = document.getElementById('loginForm');
+  if(form){
+    form.addEventListener('submit', window.__doHostLogin);
   }
-
   var loginBtn = document.getElementById('loginGo');
   if(loginBtn){
-    var triggerLogin = function(e){
-      if(e){ e.preventDefault(); e.stopPropagation(); }
-      if(typeof window.__doHostLogin === 'function'){
-        window.__doHostLogin();
-      } else {
-        setStatusText('ログイン関数が未定義です');
-      }
-    };
-    loginBtn.addEventListener('click', triggerLogin);
-    loginBtn.addEventListener('touchend', triggerLogin, { passive: false });
+    loginBtn.addEventListener('click', window.__doHostLogin);
+    loginBtn.addEventListener('pointerup', window.__doHostLogin);
   }
 })();
 </script>

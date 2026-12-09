@@ -175,25 +175,26 @@ body.started .scroll-wrap{display:none!important}
   white-space:nowrap;
 }
 
-/* 抽選結果カード */
+/* 抽選結果カード：常時ステージ中央＆全体バランス調整 */
 .card{
-  position:absolute;z-index:9;width:min(92%,385px);
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  z-index:9;width:min(90%,360px);
   background:var(--panel);color:var(--ink);
   border:3px solid #ffffff;
   box-shadow:
     0 0 0 2.5px var(--c,#fbbf24),
     0 0 20px var(--c,rgba(251,191,36,.65)),
     0 10px 22px rgba(15,23,42,.25);
-  border-radius:22px;padding:11px 14px;display:none;align-items:center;gap:12px;
+  border-radius:22px;padding:12px 14px;display:none;align-items:center;gap:12px;
 }
-.card .tsum-wrap{width:72px;flex-shrink:0}
+.card .tsum-wrap{width:64px;flex-shrink:0}
 .card .uni{
-  font-weight:900;font-size:1.15rem;color:var(--c);
+  font-weight:900;font-size:1.12rem;color:var(--c);
   text-shadow:0 0 10px var(--c);
 }
-.card .en{font-size:.65rem;color:var(--mut);line-height:1.2;font-weight:800}
+.card .en{font-size:.64rem;color:var(--mut);line-height:1.2;font-weight:800}
 .card .nat{
-  font-size:clamp(1.15rem,5vw,1.58rem);font-weight:900;line-height:1.15;margin-top:4px;
+  font-size:clamp(1.12rem,4.6vw,1.48rem);font-weight:900;line-height:1.15;margin-top:4px;
   display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
   padding:2px 9px;border-radius:12px;
   background:var(--bg-soft, rgba(254,240,138,.25));
@@ -215,17 +216,6 @@ body.started .scroll-wrap{display:none!important}
   display:grid;place-items:center;
   transition:transform .12s, box-shadow .12s;
 }
-
-/* 抽選ボタン（文字なし・手裏剣マークのみ） */
-#go{
-  width:46px;height:46px;flex-shrink:0;
-  border:2.5px solid #ffffff;border-radius:16px;
-  background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);
-  color:#451a03;
-  box-shadow:0 0 0 2px rgba(245,158,11,.45), 0 3px 0 #d97706;
-}
-#go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d97706}
-#go:disabled{opacity:.48}
 
 /* 商品残数表示（運営・参加者どちらも見えるよう調整） */
 .prize-monitor{
@@ -265,8 +255,8 @@ body.started .scroll-wrap{display:none!important}
 .prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
 .prize-mon-empty{font-size:.7rem;font-weight:800;color:var(--mut);text-align:center}
 
-/* 絵文字/アイコン1個分のコンパクトボタン */
-#cg,#gear,#reset,#viewerGear{
+/* 全操作ボタンの背景色を統一（手裏剣・💣・🔑・↺・参加者🔑） */
+#go,#cg,#gear,#reset,#viewerGear{
   width:46px;height:46px;flex-shrink:0;
   border:2.5px solid #ffffff;border-radius:16px;
   background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);
@@ -274,8 +264,10 @@ body.started .scroll-wrap{display:none!important}
   box-shadow:0 0 0 2px rgba(56,189,248,.35), 0 3px 0 rgba(2,132,199,.18);
   cursor:pointer;font-weight:900;touch-action:manipulation;
   display:grid;place-items:center;
+  transition:transform .12s, box-shadow .12s;
 }
 @media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) #go,
   :root:not([data-theme="light"]) #cg,
   :root:not([data-theme="light"]) #gear,
   :root:not([data-theme="light"]) #reset,
@@ -284,19 +276,21 @@ body.started .scroll-wrap{display:none!important}
     border-color:#60a5fa;
   }
 }
-#cg:active,#gear:active,#reset:active,#viewerGear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
+#go:active:not(:disabled),#cg:active,#gear:active,#reset:active,#viewerGear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
+#go:disabled{opacity:.48}
 
 .viewer-bar{
   display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;width:100%;
 }
 .vnote{
-  width:118px;flex-shrink:0;
+  flex-shrink:0;width:auto;
+  white-space:nowrap;
   display:flex;align-items:center;justify-content:center;
   text-align:center;font-size:.72rem;font-weight:900;color:#0369a1;
-  background:rgba(255,255,255,.9);padding:5px 8px;border:2px solid #ffffff;
+  background:rgba(255,255,255,.9);padding:5px 10px;border:2px solid #ffffff;
   box-shadow:0 0 0 2px rgba(56,189,248,.35);
   border-radius:16px;
-  line-height:1.2;
+  line-height:1.15;
 }
 
 .stat-line{
@@ -535,7 +529,7 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="reset" aria-label="リセット" title="リセット">↺</button>
   </div>
 
-  <!-- 参加者側 1列（リアルタイム同期中・商品残数・🔑。同期中の重複文言なし） -->
+  <!-- 参加者側 1列（リアルタイム同期中・商品残数・🔑） -->
   <div class="viewer-bar viewer-only">
     <div class="vnote">リアルタイム同期中</div>
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
@@ -888,7 +882,7 @@ VN:R(0,0,30,20,'#da251d')+S(15,10.5,6.5,'#ff0'),
 NL:Hs('#ae1c28','#fff','#21468b'),
 KZ:R(0,0,30,20,'#00afca')+Ci(15,8,3.6,'#fec50c')+P('M7 14Q15 11 23 14Q15 17 7 14Z','#fec50c'),
 IT:Vs('#009246','#fff','#ce2b37')};
-const flag=(n,w=28)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" style="vertical-align:middle;border-radius:4px;border:1.5px solid rgba(0,0,0,.18)">${FL[I[n]]||''}</svg>`;
+const flag=(n,w=26)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" style="vertical-align:middle;border-radius:4px;border:1.5px solid rgba(0,0,0,.18)">${FL[I[n]]||''}</svg>`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ツムツム風ぷっくり忍者 */
@@ -957,12 +951,8 @@ function heartPoints(count){
   return pts;
 }
 
-/*
-  全43種類の固有パフォーマンス（onlyColor: 0=赤, 1=水色, 2=黄, 3=緑, null=全色対応）
-  一度使ったIDは43種すべて出るまで繰り返さない！
-*/
+/* 全43種類の固有パフォーマンス */
 const PATTERNS = [
-  // 火遁（赤 k=0 専用：5種）
   { id:'P01', onlyColor:0, label:'火遁・恋ハート火玉', async run(b){
     SFX.fire(); const c = put(ninja('#fb7185',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     heartPoints(12).forEach((p,i)=>{ const o = put(heartOrb(i%2?'#fb7185':'#fde047',24),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
@@ -994,7 +984,6 @@ const PATTERNS = [
     boom('火遁・ぬくもり！','28%','10%'); await wait(820); c.remove();
   }},
 
-  // 水遁（水色 k=1 専用：5種）
   { id:'P06', onlyColor:1, label:'水遁・ハート水滴', async run(b){
     SFX.water(); const c = put(ninja('#38bdf8',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     heartPoints(10).forEach((p,i)=>{ const o=put(heartOrb('#38bdf8',22+(i%2)*6),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
@@ -1027,7 +1016,6 @@ const PATTERNS = [
     boom('水遁・虹しぶき！','28%','10%'); await wait(820); c.remove();
   }},
 
-  // 雷遁（黄色 k=2 専用：5種）
   { id:'P11', onlyColor:2, label:'雷遁・二連スパーク', async run(b){
     SFX.thunder(); const c = put(ninja('#facc15',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     const fl = put('','inset:0;background:#fef9c3;opacity:0;z-index:4');
@@ -1042,7 +1030,7 @@ const PATTERNS = [
       s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*84}px,${Math.sin(a)*56}px) rotate(240deg) scale(1.15)`,opacity:0}],{duration:740,fill:'forwards'}); }
     boom('雷遁・星電！','30%','10%'); await wait(760); c.remove();
   }},
-  { id:'P13', onlyColor:2, label:'雷遁・ハートピカチュウ風閃光', async run(b){
+  { id:'P13', onlyColor:2, label:'雷遁・ハート閃光', async run(b){
     SFX.thunder(); const c = put(ninja('#facc15',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     heartPoints(10).forEach((p,i)=>{ const o=put(star('#fde047',20),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
       o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(.4)',opacity:0}],{duration:780,delay:i*35,fill:'forwards'}); });
@@ -1061,8 +1049,7 @@ const PATTERNS = [
     boom('雷遁・三閃！','32%','12%'); await wait(760); c.remove();
   }},
 
-  // 風遁（緑 k=3 専用：5種）
-  { id:'P16', onlyColor:3, label:'風遁・右向き疾風＆花びら', async run(b){
+  { id:'P16', onlyColor:3, label:'風遁・右向き疾風', async run(b){
     SFX.wind(); const c = put(ninja('#34d399',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     for(let i=0;i<8;i++){ const g=put(`<div style="width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,transparent,#34d399,#fff)"></div>`,`left:-120px;top:${16+i*9}%;z-index:3`);
       g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(240px)',opacity:.95,offset:.5},{transform:'translateX(500px)',opacity:0}],{duration:580+i*35,delay:i*40,fill:'forwards'}); }
@@ -1093,7 +1080,6 @@ const PATTERNS = [
     boom('風遁・葉舞！','32%','10%'); await wait(840); c.remove();
   }},
 
-  // 友情・協力・交流パフォーマンス（10種）
   { id:'P21', onlyColor:null, label:'友情ハイタッチ協力', async run(b){
     SFX.cheer(); const col = D[b.k][2]; const buddy = D[(b.k+1)%4][2];
     const l = put(ninja(col,72,3),'left:14%;top:32%;z-index:4');
@@ -1113,38 +1099,38 @@ const PATTERNS = [
   }},
   { id:'P23', onlyColor:null, label:'手裏剣パス連携リレー', async run(b){
     SFX.shuriken(); const col = D[b.k][2]; const buddy = D[(b.k+2)%4][2];
-    const n1 = put(ninja(col,68,3),'left:10%;top:34%;z-index:4');
-    const n2 = put(ninja(buddy,68,0),'right:10%;top:34%;z-index:4');
+    put(ninja(col,68,3),'left:10%;top:34%;z-index:4');
+    put(ninja(buddy,68,0),'right:10%;top:34%;z-index:4');
     const s = put(star('#fde047',34),'left:24%;top:40%;z-index:5');
     await s.animate([{transform:'translateX(0) rotate(0)'},{transform:'translateX(185px) translateY(-22px) rotate(540deg)'}],{duration:520,fill:'forwards'}).finished;
     boom('連携パス！','30%','9%'); await wait(560);
   }},
   { id:'P24', onlyColor:null, label:'おすそ分け金小判プレゼント', async run(b){
-    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,72,1),'left:20%;top:32%;z-index:4');
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,72,1),'left:20%;top:32%;z-index:4');
     for(let i=0;i<5;i++){ const kEl=put(verticalKoban(30),`left:${44+i*7}%;top:34%;z-index:5`);
       kEl.animate([{transform:'scale(.4)',opacity:0},{transform:'translateY(-22px) scale(1.1)',opacity:1,offset:.5},{transform:'translateY(18px) scale(.9)',opacity:0}],{duration:720,delay:i*75,fill:'forwards'}); }
     boom('おすそ分け！','28%','9%'); await wait(760);
   }},
   { id:'P25', onlyColor:null, label:'応援エールぽんぽん', async run(b){
-    SFX.cheer(); const col = D[b.k][2]; const n = put(ninja(col,74,2),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,74,2),'left:50%;top:30%;margin-left:-37px;z-index:4');
     for(let i=0;i<6;i++){ const s=put(star(i%2?'#fde047':'#fbcfe8',24),`left:${18+i*12}%;top:${18+(i%2)*14}%;z-index:3`);
       s.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25) rotate(90deg)',opacity:1,offset:.5},{transform:'scale(.5)',opacity:0}],{duration:720,delay:i*50,fill:'forwards'}); }
     boom('応援エール！','30%','8%'); await wait(760);
   }},
   { id:'P26', onlyColor:null, label:'お団子シェアお茶目タイム', async run(b){
-    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
     const dango = put('<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="width:18px;height:18px;border-radius:50%;background:#fbcfe8;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#fef9c3;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#bbf7d0;border:2px solid #fff"></span></div>','right:20%;top:32%;z-index:5');
     dango.animate([{transform:'scale(.4) rotate(-12deg)',opacity:0},{transform:'scale(1.15) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:520,fill:'forwards'});
     boom('もぐもぐ交流！','26%','8%'); await wait(720);
   }},
   { id:'P27', onlyColor:null, label:'合体ポーズ・ハート結成', async run(b){
-    SFX.cheer(); const col = D[b.k][2]; const n = put(ninja(col,74,3),'left:50%;top:32%;margin-left:-37px;z-index:4');
+    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,74,3),'left:50%;top:32%;margin-left:-37px;z-index:4');
     const h = put(heartOrb('#fb7185',46),'left:50%;top:10%;margin-left:-23px;z-index:5');
     h.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:560,fill:'forwards'});
     boom('ハッピー交流！','26%','7%'); await wait(740);
   }},
   { id:'P28', onlyColor:null, label:'花道エスコート登場', async run(b){
-    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
     for(let i=0;i<10;i++){ const p=put(sakuraPetal(20),`left:${12+i*8}%;top:${14+(i%3)*12}%;z-index:3`);
       p.animate([{transform:'translateY(-10px) rotate(0)',opacity:0},{transform:'translateY(36px) rotate(220deg)',opacity:1,offset:.5},{transform:'translateY(75px) rotate(420deg)',opacity:0}],{duration:820,delay:i*45,fill:'forwards'}); }
     boom('ようこそ！','32%','8%'); await wait(780);
@@ -1165,7 +1151,6 @@ const PATTERNS = [
     boom('わーい！','34%','7%'); await wait(860);
   }},
 
-  // 忍び道具・変化・変わり身・お茶目・バトル・連続技・必殺技（13種）
   { id:'P31', onlyColor:null, label:'忍びバトル・一騎打ち', async run(b){
     SFX.shuriken(); const col = D[b.k][2];
     const l = put(ninja('#94a3b8',74,2),'left:-80px;top:33%;z-index:3');
@@ -1185,7 +1170,7 @@ const PATTERNS = [
     boom('クナイ三連！','30%','10%'); await wait(760); n.remove();
   }},
   { id:'P33', onlyColor:null, label:'煙玉ドロン出現', async run(b){
-    SFX.smokeBomb(); const col = D[b.k][2];
+    SFX.smokeBomb();
     const bomb = put('<div style="width:26px;height:26px;border-radius:50%;background:#334155;border:2.5px solid #fff"></div>','left:50%;top:36%;margin-left:-13px;z-index:4');
     await bomb.animate([{transform:'translateY(-24px)'},{transform:'translateY(20px) scale(1.1)'}],{duration:300,fill:'forwards'}).finished;
     bomb.remove();
@@ -1242,7 +1227,7 @@ const PATTERNS = [
     boom('3段バウンド！','28%','8%'); await wait(460);
   }},
   { id:'P40', onlyColor:null, label:'必殺技・黄金スターバースト', async run(b){
-    SFX.reveal(); const col = D[b.k][2]; const n = put(ninja(col,76,3),'left:50%;top:30%;margin-left:-38px;z-index:5');
+    SFX.reveal(); const col = D[b.k][2]; put(ninja(col,76,3),'left:50%;top:30%;margin-left:-38px;z-index:5');
     for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2; const s=put(star('#fde047',24),'left:50%;top:42%;margin-left:-12px;margin-top:-12px;z-index:4');
       s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*96}px,${Math.sin(a)*64}px) rotate(360deg) scale(1.2)`,opacity:0}],{duration:820,fill:'forwards'}); }
     boom('必殺・星乱舞！','25%','8%'); await wait(780);
@@ -1272,12 +1257,10 @@ const PATTERNS = [
 
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
 
-/* 43パターンすべて1つも被らないように選択（色専用技は対象色のみ） */
 function pickUniquePatternForColor(k){
   const eligible = PATTERNS.filter(p => p.onlyColor === null || p.onlyColor === k);
   let unused = eligible.filter(p => !usedPatternIds.includes(p.id));
   if(!unused.length){
-    // 全43パターンを出し切ったら履歴をリセットして再スタート
     usedPatternIds = [];
     unused = eligible;
   }
@@ -1291,15 +1274,15 @@ function reveal(b,quiet){
   card.style.setProperty('--c', d[2]);
   card.style.setProperty('--bg-soft', d[4]);
   card.style.setProperty('--neon', d[5]);
-  card.innerHTML = `${ninja(d[2], 70, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 28)} <span>${b.n}</span></div></div>`;
+  card.innerHTML = `${ninja(d[2], 64, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 26)} <span>${b.n}</span></div></div>`;
   card.style.display = 'flex';
   if(!quiet){
     SFX.reveal();
     card.animate([
-      {transform:'scale(.22) rotate(-5deg)',opacity:0},
-      {transform:'scale(1.08) rotate(1.5deg)',opacity:1,offset:.6},
-      {transform:'scale(1) rotate(0)',opacity:1}
-    ],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)'});
+      {transform:'translate(-50%,-50%) scale(.22) rotate(-5deg)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.06) rotate(1.5deg)',opacity:1,offset:.6},
+      {transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1}
+    ],{duration:380,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'});
     confetti();
   }
 }
@@ -2017,6 +2000,12 @@ function bindUI(){
     colorMode = t.dataset.c;
     document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
     updateColorBadge();
+  };
+  $('#modes').onclick = e => {
+    if(!HOST || !isHost) return;
+    const t = e.target.closest('button'); if(!t) return;
+    usedPatternIds = [];
+    document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
   };
   $('#skipAnim').onchange = e => {
     if(!HOST || !isHost) return;

@@ -62,7 +62,7 @@ body{
     radial-gradient(circle at 15% 88%, rgba(244,114,182,.12) 0 15px, transparent 16px);
 }
 
-/* スタート画面 */
+/* スタート画面（一般参加者向け） */
 #startScreen{
   position:fixed;
   inset:0;
@@ -289,13 +289,19 @@ body.host .viewer-only{display:none}
 /* モーダル・設定 */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.open{display:flex!important;pointer-events:auto!important}
-#login{
+
+/* 運営（#host）未ログイン時はスタート画面を完全非表示＆ログイン画面を直接表示 */
+body.host #startScreen{display:none!important;pointer-events:none!important}
+body.host:not(.authed) #login{
+  display:flex!important;
   position:fixed!important;
   inset:0!important;
   z-index:2147483647!important;
   background:#0f172a!important;
   pointer-events:auto!important;
 }
+body.host.authed #login{display:none!important;pointer-events:none!important}
+
 #login .sheet{
   position:relative!important;
   z-index:2147483647!important;
@@ -356,6 +362,9 @@ body.host .viewer-only{display:none}
 
 <div id="debugBar"></div>
 <script>
+if (window.location.hash.includes('host')) {
+  document.body.classList.add('host');
+}
 window.__showErr = function(msg){
   const el = document.getElementById('debugBar');
   if(!el) return;
@@ -440,7 +449,7 @@ window.addEventListener('unhandledrejection', function(e){
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
     <div class="row2">
-      <button type="button" id="loginGo" class="x" onclick="window.__doHostLogin && window.__doHostLogin()">ログイン</button>
+      <button type="button" id="loginGo" class="x">ログイン</button>
     </div>
   </div>
 </div>
@@ -508,6 +517,20 @@ window.addEventListener('unhandledrejection', function(e){
         window.__doHostLogin();
       }
     });
+  }
+
+  var loginBtn = document.getElementById('loginGo');
+  if(loginBtn){
+    var triggerLogin = function(e){
+      if(e){ e.preventDefault(); e.stopPropagation(); }
+      if(typeof window.__doHostLogin === 'function'){
+        window.__doHostLogin();
+      } else {
+        setStatusText('ログイン関数が未定義です');
+      }
+    };
+    loginBtn.addEventListener('click', triggerLogin);
+    loginBtn.addEventListener('touchend', triggerLogin, { passive: false });
   }
 })();
 </script>

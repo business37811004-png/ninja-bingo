@@ -287,10 +287,28 @@ body.host .viewer-only{display:none}
 }
 
 /* モーダル・設定 */
-.ov{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(2px)}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.open{display:flex!important;pointer-events:auto!important}
-#login{z-index:9999!important}
-#login .sheet{position:relative;z-index:10000!important;pointer-events:auto!important}
+#login{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  background:#0f172a!important;
+  pointer-events:auto!important;
+}
+#login .sheet{
+  position:relative!important;
+  z-index:2147483647!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+#login input,
+#login button{
+  position:relative!important;
+  z-index:2147483647!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
 .sheet h2{font-size:1.05rem;margin-bottom:4px;font-weight:900}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
@@ -325,7 +343,7 @@ body.host .viewer-only{display:none}
 
 /* エラー表示バー */
 #debugBar{
-  position:fixed;left:8px;right:8px;bottom:8px;z-index:100000;
+  position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
   background:#111827;color:#fde047;font-size:12px;font-weight:700;
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
   box-shadow:0 4px 12px rgba(0,0,0,.35);
@@ -421,9 +439,78 @@ window.addEventListener('unhandledrejection', function(e){
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
-    <div class="row2"><button type="button" id="loginGo" class="x" onclick="window.__doHostLogin && window.__doHostLogin()">ログイン</button></div>
+    <div class="row2">
+      <button type="button" id="loginGo" class="x" onclick="window.__doHostLogin && window.__doHostLogin()">ログイン</button>
+    </div>
   </div>
 </div>
+
+<script>
+(function(){
+  function setStatusText(msg){
+    var m = document.getElementById('loginMsg');
+    if(m){ m.style.display = 'block'; m.style.color = '#dc2626'; m.textContent = msg; }
+    if(window.__showErr){ window.__showErr(msg); }
+  }
+
+  window.__doHostLogin = async function(){
+    var pwEl = document.getElementById('pw');
+    var btnEl = document.getElementById('loginGo');
+    var pw = pwEl ? pwEl.value : '';
+    setStatusText('処理開始（入力文字数: ' + pw.length + '）');
+
+    if(!pw){
+      setStatusText('パスワードを入力してください');
+      return;
+    }
+
+    var cfg = window.__APPWRITE_CFG;
+    if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
+      setStatusText('設定（config.js）が読み込まれていません');
+      return;
+    }
+
+    try{
+      if(btnEl){ btnEl.disabled = true; btnEl.textContent = 'ログイン中...'; }
+      setStatusText('Appwrite SDK 読み込み中...');
+      var appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+      var client = new appwrite.Client()
+        .setEndpoint(cfg.endpoint)
+        .setProject(cfg.projectId);
+      var account = new appwrite.Account(client);
+
+      setStatusText('セッション作成中...');
+      try{ await account.deleteSession('current'); }catch(_){}
+      await account.createEmailPasswordSession(cfg.hostEmail, pw);
+
+      if(pwEl) pwEl.value = '';
+      if(window.__onHostLoginSuccess){
+        await window.__onHostLoginSuccess(client, account, appwrite);
+      } else {
+        document.body.classList.add('authed');
+        var loginOv = document.getElementById('login');
+        if(loginOv) loginOv.classList.remove('open');
+      }
+      setStatusText('');
+      if(window.__showErr) window.__showErr('');
+    }catch(err){
+      setStatusText('ログインエラー: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
+    }finally{
+      if(btnEl){ btnEl.disabled = false; btnEl.textContent = 'ログイン'; }
+    }
+  };
+
+  var pwInput = document.getElementById('pw');
+  if(pwInput){
+    pwInput.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.keyCode === 13){
+        e.preventDefault();
+        window.__doHostLogin();
+      }
+    });
+  }
+})();
+</script>
 
 <div id="party">
   <div class="bn">BINGO!!</div>
@@ -452,7 +539,7 @@ window.__dismissStartScreen = function() {
   if (window.location.hash.includes('host') && !document.body.classList.contains('authed')) {
     const l = document.getElementById('login');
     if (l) {
-      l.style.zIndex = '9999';
+      l.style.zIndex = '2147483647';
       l.style.pointerEvents = 'auto';
       l.classList.add('open');
       const pw = document.getElementById('pw');
@@ -470,6 +557,7 @@ window.__dismissStartScreen = function() {
 
 <script type="module">
 import APPWRITE_CFG from './config.js';
+window.__APPWRITE_CFG = APPWRITE_CFG;
 
 const HOST = window.location.hash.includes('host');
 document.body.classList.remove('host', 'viewer');
@@ -653,7 +741,7 @@ function loadLocalState(){
 function showLoginModal(){
   const loginEl = $('#login');
   if(!HOST || isHost || !loginEl) return;
-  loginEl.style.zIndex = '9999';
+  loginEl.style.zIndex = '2147483647';
   loginEl.style.pointerEvents = 'auto';
   loginEl.classList.add('open');
 }
@@ -1002,73 +1090,17 @@ async function ensureAuthClient(){
   return { client: null, account: null, error: lastErr };
 }
 
-let loginSubmitting = false;
-window.__doHostLogin = async function() {
-  if (loginSubmitting) return;
-  loginSubmitting = true;
-  const msgEl = document.getElementById('loginMsg');
-  const pwEl = document.getElementById('pw');
-  const btnEl = document.getElementById('loginGo');
-  const say = (t) => {
-    if (msgEl) {
-      msgEl.style.display = 'block';
-      msgEl.style.color = '#dc2626';
-      msgEl.textContent = t;
-    }
-    if (window.__showErr) window.__showErr(t);
-  };
-
-  const pw = pwEl ? pwEl.value : '';
-  say('クリック検知 / pw長:' + pw.length);
-  if (!pw) {
-    say('パスワードを入力してください');
-    loginSubmitting = false;
-    return;
+window.__onHostLoginSuccess = async function(c, acc, mod) {
+  client = c;
+  account = acc;
+  if (!store && mod) {
+    if (mod.TablesDB) { store = new mod.TablesDB(c); useTables = true; }
+    else if (mod.Databases) { store = new mod.Databases(c); useTables = false; }
   }
-
-  try {
-    if (btnEl) {
-      btnEl.disabled = true;
-      btnEl.textContent = 'ログイン中...';
-    }
-
-    say('Appwrite SDK読込中...');
-    const { account: acc, error } = await ensureAuthClient();
-    if (!acc) {
-      throw new Error(error?.message || 'Appwrite SDK (Account) の初期化に失敗しました');
-    }
-
-    say('セッション作成中...');
-    try { await acc.deleteSession('current'); } catch (_) {
-      try { await acc.deleteSession({ sessionId: 'current' }); } catch (__) {}
-    }
-
-    try {
-      await acc.createEmailPasswordSession(APPWRITE_CFG.hostEmail, pw);
-    } catch (_) {
-      await acc.createEmailPasswordSession({
-        email: APPWRITE_CFG.hostEmail,
-        password: pw
-      });
-    }
-
-    if (pwEl) pwEl.value = '';
-    setAuthed(true);
-    done();
-    st('運営モード');
-    say('');
-    if (store) {
-      await refreshRoomOnce();
-    }
-  } catch (e) {
-    say('ログイン失敗: ' + (e?.message || e?.type || e?.code || String(e)));
-  } finally {
-    loginSubmitting = false;
-    if (btnEl) {
-      btnEl.disabled = false;
-      btnEl.textContent = 'ログイン';
-    }
-  }
+  setAuthed(true);
+  done();
+  st('運営モード');
+  if (store) await refreshRoomOnce();
 };
 
 async function startCloud(){
@@ -1171,15 +1203,6 @@ function bindUI(){
     push({cg:{n:cg, skip:skipMode}});
     celebrate(skipMode);
   };
-  const pwInput = $('#pw');
-  if (pwInput) {
-    pwInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (window.__doHostLogin) window.__doHostLogin();
-      }
-    });
-  }
   $('#party').onclick = closeParty;
 }
 

@@ -62,18 +62,6 @@ body{
     radial-gradient(circle at 15% 88%, rgba(244,114,182,.12) 0 15px, transparent 16px);
 }
 
-#topPing{
-  position:fixed;
-  top:0;left:0;right:0;
-  z-index:2147483647;
-  background:#dc2626;
-  color:#fff;
-  font-size:12px;
-  font-weight:900;
-  text-align:center;
-  padding:4px 8px;
-}
-
 #startScreen{
   position:fixed;
   inset:0;
@@ -146,7 +134,7 @@ body{
 }
 #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e293b}
 
-.scroll-wrap{padding:0 12px;margin-top:24px}
+.scroll-wrap{padding:0 12px;margin-top:2px}
 .title{
   background:linear-gradient(180deg,#253963 0%,#162340 100%);
   border:3px solid #0f172a;
@@ -321,9 +309,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   touch-action:manipulation!important;
 }
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
-.sheet-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
-.sheet h2{font-size:1.05rem;font-weight:900}
-.ver-badge{font-size:.7rem;font-weight:900;background:#fde68a;color:#1e293b;padding:2px 7px;border-radius:999px}
+.sheet h2{font-size:1.05rem;font-weight:900;margin-bottom:4px}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
 .modes{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
 .modes button{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.86rem;cursor:pointer}
@@ -365,7 +351,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 </head>
 <body>
 
-<div id="topPing">変更反映テストOK</div>
 <div id="debugBar"></div>
 <script>
 if (window.location.hash.includes('host')) {
@@ -450,10 +435,7 @@ window.addEventListener('unhandledrejection', function(e){
 
 <div class="ov" id="login">
   <form class="sheet" id="loginForm" onsubmit="return false;">
-    <div class="sheet-top">
-      <h2>🔒 運営ログイン</h2>
-      <span class="ver-badge">v4</span>
-    </div>
+    <h2>🔒 運営ログイン</h2>
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
@@ -480,7 +462,7 @@ window.addEventListener('unhandledrejection', function(e){
     var pwEl = document.getElementById('pw');
     var btnEl = document.getElementById('loginGo');
     var pw = pwEl ? pwEl.value : '';
-    setStatusText('押されました / 文字数:' + pw.length);
+    setStatusText('ログイン処理中...');
 
     if(!pw){
       setStatusText('パスワードを入力してください');
@@ -497,14 +479,12 @@ window.addEventListener('unhandledrejection', function(e){
 
     try{
       if(btnEl){ btnEl.disabled = true; btnEl.textContent = 'ログイン中...'; }
-      setStatusText('Appwrite SDK 読み込み中...');
       var appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
       var client = new appwrite.Client()
         .setEndpoint(cfg.endpoint)
         .setProject(cfg.projectId);
       var account = new appwrite.Account(client);
 
-      setStatusText('セッション作成中...');
       try{ await account.deleteSession('current'); }catch(_){}
       await account.createEmailPasswordSession(cfg.hostEmail, pw);
 

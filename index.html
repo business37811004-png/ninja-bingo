@@ -229,7 +229,7 @@ body{
 }
 
 .stat-line{
-  display:flex;justify-content:space-between;align-items:center;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
   font-size:.8rem;color:var(--mut);font-weight:800;padding:0 2px;
 }
 .stat-line b{
@@ -308,12 +308,15 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   pointer-events:auto!important;
   touch-action:manipulation!important;
 }
-.sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
+.sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px;max-height:88dvh;overflow-y:auto}
 .sheet h2{font-size:1.05rem;font-weight:900;margin-bottom:4px}
-.sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
-.modes{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto}
-.modes button{text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.86rem;cursor:pointer}
-.modes button.on{border-color:var(--gold);background:rgba(251,191,36,.2)}
+.sheet p{font-size:.78rem;color:var(--mut);margin-bottom:10px}
+.sec-label{font-size:.78rem;font-weight:900;color:var(--mut);margin:12px 0 6px}
+.modes{display:flex;flex-direction:column;gap:6px;max-height:28vh;overflow-y:auto}
+.modes button,.color-modes button{text-align:left;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.84rem;cursor:pointer}
+.modes button.on,.color-modes button.on{border-color:var(--gold);background:rgba(251,191,36,.2)}
+.color-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.color-modes button[data-c="all"]{grid-column:1 / -1}
 .skip-box{
   margin-top:12px;padding:10px 12px;border-radius:12px;
   border:2px solid var(--line);background:rgba(251,191,36,.08);
@@ -400,7 +403,7 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
   <div class="vnote viewer-only">運営の抽選とパネルがリアルタイムで同期されます</div>
   <div class="stat-line">
-    <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span></span>
+    <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
     <span id="st">初期化中...</span>
   </div>
 </div>
@@ -410,7 +413,18 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ov" id="ov">
   <div class="sheet">
     <h2>⚙️ 設定</h2>
-    <p>抽選演出の選択と、演出スキップの切り替えができます。</p>
+    <p>抽選カラーの指定や、演出の切り替えができます。</p>
+
+    <div class="sec-label">🎯 抽選カラー指定（偏り調整用）</div>
+    <div class="color-modes" id="colorModes">
+      <button type="button" data-c="all" class="on">🎲 おまかせ（全色ランダム）</button>
+      <button type="button" data-c="0">🔴 赤：南山</button>
+      <button type="button" data-c="1">🔵 青：名工大</button>
+      <button type="button" data-c="2">🟢 緑：名大</button>
+      <button type="button" data-c="3">🟡 黄：岐阜＆豊橋</button>
+    </div>
+
+    <div class="sec-label">✨ 抽選演出</div>
     <div class="modes" id="modes">
       <button type="button" data-m="rand" class="on">🎲 おまかせ（毎回ランダム）</button>
       <button type="button" data-m="star">🌀 手裏剣を投げる</button>
@@ -422,6 +436,7 @@ window.addEventListener('unhandledrejection', function(e){
       <button type="button" data-m="drum">🥁 和太鼓</button>
       <button type="button" data-m="clone">👥 分身の術</button>
     </div>
+
     <div class="skip-box">
       <label for="skipAnim" class="skip-label">
         ⚡ 抽選・お祝い演出をスキップ
@@ -575,8 +590,15 @@ const D = [
   ['名大','Nagoya University','#16a34a','China,Bangladesh,Poland,China,Philippines,South Korea,USA,Germany,Indonesia,South Korea,Pakistan,Uzbekistan,Mongolia,Indonesia,Vietnam,USA,Holland,Kazakhstan,Mongolia,Italy,China','rgba(34,197,94,.11)'],
   ['岐阜＆豊橋','Gifu Univ. & Toyohashi Univ. of Technology','#d97706','Ghana,Philippines,India,Tanzania,Indonesia,Indonesia,Indonesia,China,Timor Leste,Bangladesh,China,Bangladesh,Ethiopia,Malaysia','rgba(234,179,8,.14)']
 ];
+const COLOR_LABELS = {
+  all: '色: おまかせ',
+  '0': '色: 🔴 赤（南山）',
+  '1': '色: 🔵 青（名工大）',
+  '2': '色: 🟢 緑（名大）',
+  '3': '色: 🟡 黄（岐阜＆豊橋）'
+};
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
-let drawn = [], busy = false, mode = 'rand', skipMode = false;
+let drawn = [], busy = false, mode = 'rand', colorMode = 'all', skipMode = false;
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
 const I = {China:'CN',Cambodia:'KH','South Africa':'ZA',Japan:'JP',Nigeria:'NG',Pakistan:'PK',Bangladesh:'BD',Indonesia:'ID',Gambia:'GM',Uganda:'UG',Morocco:'MA',Malaysia:'MY',France:'FR',Brazil:'BR',USA:'US',Peru:'PE',Ghana:'GH',Philippines:'PH',India:'IN',Tanzania:'TZ','Timor Leste':'TL',Ethiopia:'ET',Poland:'PL','South Korea':'KR',Germany:'DE',Uzbekistan:'UZ',Mongolia:'MN',Vietnam:'VN',Holland:'NL',Kazakhstan:'KZ',Italy:'IT'};
@@ -713,6 +735,18 @@ const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
 let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
 let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
 const st = t => { if ($('#st')) $('#st').textContent = t };
+
+function updateColorBadge(){
+  const badge = $('#colorBadge');
+  if(!badge) return;
+  if(colorMode === 'all'){
+    badge.textContent = '';
+    badge.style.display = 'none';
+    return;
+  }
+  badge.style.display = 'inline-block';
+  badge.textContent = COLOR_LABELS[colorMode] || '';
+}
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false } };
@@ -930,8 +964,10 @@ async function draw(){
   if(busy || !HOST || !isHost) return;
   const rem = B.filter(b => !drawn.includes(b));
   if(!rem.length) return;
+  const coloredRem = colorMode === 'all' ? rem : rem.filter(b => String(b.k) === colorMode);
+  const pool = coloredRem.length ? coloredRem : rem;
   const a = new Uint32Array(1); crypto.getRandomValues(a);
-  const b = rem[a[0] % rem.length];
+  const b = pool[a[0] % pool.length];
   const m = mode === 'rand' ? Object.keys(A)[Math.floor(Math.random()*Object.keys(A).length)] : mode;
   seq++;
   const nextObj = normalizeState({
@@ -1105,6 +1141,7 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
   }
   setAuthed(true);
   done();
+  updateColorBadge();
   st('運営モード');
   if (store) await refreshRoomOnce();
 };
@@ -1155,6 +1192,7 @@ async function startCloud(){
       showLoginModal();
     }
     done();
+    updateColorBadge();
     st(isHost ? '運営モード' : '未ログイン');
     await refreshRoomOnce();
   } else {
@@ -1167,6 +1205,7 @@ async function startCloud(){
 
 function render(){
   $('#cnt').textContent = drawn.length;
+  updateColorBadge();
   const last = drawn[drawn.length-1];
   document.querySelectorAll('.chips i').forEach(i => {
     i.classList.toggle('d', drawn.some(b => b.id === i.dataset.id));
@@ -1183,6 +1222,13 @@ function bindUI(){
   $('#gear').onclick = () => { if(HOST && isHost) $('#ov').classList.add('open'); };
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
   $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
+  $('#colorModes').onclick = e => {
+    if(!HOST || !isHost) return;
+    const t = e.target.closest('button'); if(!t) return;
+    colorMode = t.dataset.c;
+    document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
+    updateColorBadge();
+  };
   $('#modes').onclick = e => {
     if(!HOST || !isHost) return;
     const t = e.target.closest('button'); if(!t) return;

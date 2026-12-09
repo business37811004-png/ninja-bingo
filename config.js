@@ -62,6 +62,18 @@ body{
     radial-gradient(circle at 15% 88%, rgba(244,114,182,.12) 0 15px, transparent 16px);
 }
 
+#topPing{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:2147483647;
+  background:#dc2626;
+  color:#fff;
+  font-size:12px;
+  font-weight:900;
+  text-align:center;
+  padding:4px 8px;
+}
+
 #startScreen{
   position:fixed;
   inset:0;
@@ -134,7 +146,7 @@ body{
 }
 #startBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #1e293b}
 
-.scroll-wrap{padding:0 12px;margin-top:2px}
+.scroll-wrap{padding:0 12px;margin-top:24px}
 .title{
   background:linear-gradient(180deg,#253963 0%,#162340 100%);
   border:3px solid #0f172a;
@@ -289,7 +301,7 @@ body.host:not(.authed) #login{
   display:flex!important;
   position:fixed!important;
   inset:0!important;
-  z-index:2147483647!important;
+  z-index:2147483646!important;
   background:#0f172a!important;
   pointer-events:auto!important;
 }
@@ -353,6 +365,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 </head>
 <body>
 
+<div id="topPing">変更反映テストOK</div>
 <div id="debugBar"></div>
 <script>
 if (window.location.hash.includes('host')) {
@@ -439,7 +452,7 @@ window.addEventListener('unhandledrejection', function(e){
   <form class="sheet" id="loginForm" onsubmit="return false;">
     <div class="sheet-top">
       <h2>🔒 運営ログイン</h2>
-      <span class="ver-badge">v3</span>
+      <span class="ver-badge">v4</span>
     </div>
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
@@ -754,7 +767,7 @@ function loadLocalState(){
 function showLoginModal(){
   const loginEl = $('#login');
   if(!HOST || isHost || !loginEl) return;
-  loginEl.style.zIndex = '2147483647';
+  loginEl.style.zIndex = '2147483646';
   loginEl.style.pointerEvents = 'auto';
   loginEl.classList.add('open');
 }

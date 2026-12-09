@@ -309,7 +309,7 @@ body.host .viewer-only{display:none}
 .sheet .x:active{transform:translateY(2px);box-shadow:0 1px 0 #1e293b}
 .ov input{width:100%;height:48px;border-radius:12px;border:2px solid #1e293b;padding:0 12px;font-size:1rem;background:var(--bg);color:var(--ink);touch-action:manipulation}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
-#loginMsg{color:#dc2626;font-size:.8rem;font-weight:700;min-height:1.2em;margin-top:6px}
+#loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
 /* お祝い演出 */
 #party{position:fixed;inset:0;z-index:90;background:radial-gradient(circle,rgba(36,59,107,.95),rgba(11,18,36,.98));display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;overflow:hidden;padding:16px;cursor:pointer}
@@ -949,6 +949,7 @@ async function ensureAuthClient(){
     "https://cdn.jsdelivr.net/npm/appwrite/+esm",
     "https://esm.sh/appwrite?bundle"
   ];
+  let lastErr = null;
   for (const u of urls) {
     try {
       const m = await import(u);
@@ -968,9 +969,11 @@ async function ensureAuthClient(){
         }
         return { client, account };
       }
-    } catch (_) {}
+    } catch (e) {
+      lastErr = e;
+    }
   }
-  return { client: null, account: null };
+  return { client: null, account: null, error: lastErr };
 }
 
 let loginSubmitting = false;
@@ -980,26 +983,47 @@ async function submitHostLogin(){
   const msgEl = $('#loginMsg');
   const pwEl = $('#pw');
   const btnEl = $('#loginGo');
-  if (msgEl) msgEl.textContent = '';
+  const setMsg = (t) => {
+    if (msgEl) {
+      msgEl.textContent = t;
+      msgEl.style.color = '#dc2626';
+      msgEl.style.display = 'block';
+    }
+  };
+
+  setMsg('ログイン処理を開始しています...');
   const pw = pwEl ? pwEl.value : '';
   if (!pw) {
-    if (msgEl) msgEl.textContent = 'パスワードを入力してください';
+    setMsg('エラー: パスワードを入力してください');
     loginSubmitting = false;
     return;
   }
+
   try {
     if (btnEl) {
       btnEl.disabled = true;
       btnEl.textContent = 'ログイン中...';
     }
-    const { account: acc } = await ensureAuthClient();
+
+    let acc = account;
     if (!acc) {
-      if (msgEl) msgEl.textContent = '通信モジュールの読み込みに失敗しました';
-      return;
+      setMsg('Appwrite SDKを読み込み中...');
+      const res = await ensureAuthClient();
+      acc = res?.account || null;
+      if (!acc && res?.error) {
+        throw new Error('SDK読込失敗: ' + (res.error?.message || String(res.error)));
+      }
     }
+
+    if (!acc) {
+      throw new Error('Appwrite SDK (Account) の初期化に失敗しました');
+    }
+
+    setMsg('セッションを確認・作成中...');
     try { await acc.deleteSession('current'); } catch (_) {
       try { await acc.deleteSession({ sessionId: 'current' }); } catch (__) {}
     }
+
     try {
       await acc.createEmailPasswordSession(APPWRITE_CFG.hostEmail, pw);
     } catch (_) {
@@ -1008,14 +1032,17 @@ async function submitHostLogin(){
         password: pw
       });
     }
+
     if (pwEl) pwEl.value = '';
     let ok = false;
     try {
       const u = await acc.get();
       ok = !!u && u.email === APPWRITE_CFG.hostEmail;
-    } catch (_) {
+    } catch (getErr) {
+      setMsg('セッション確認エラー: ' + (getErr?.message || String(getErr)));
       ok = true;
     }
+
     setAuthed(ok);
     done();
     st(isHost ? '運営モード' : '未ログイン');
@@ -1023,8 +1050,9 @@ async function submitHostLogin(){
       await refreshRoomOnce();
     }
   } catch (e) {
-    if (msgEl) msgEl.textContent = 'メールアドレスまたはパスワードが違います';
-    console.error(e);
+    const detail = e?.message || e?.type || e?.code || String(e);
+    setMsg('ログイン失敗: ' + detail);
+    console.error('Host login error:', e);
   } finally {
     loginSubmitting = false;
     if (btnEl) {
@@ -1042,10 +1070,16 @@ async function startCloud(){
     st('同期中');
   }
 
-  const { client: c, account: acc } = await ensureAuthClient();
+  const { client: c, account: acc, error } = await ensureAuthClient();
   if (!c || !acc) {
     st(HOST ? '未ログイン' : '同期中');
-    if(HOST) showLoginModal();
+    if(HOST){
+      showLoginModal();
+      const msgEl = $('#loginMsg');
+      if(msgEl && error){
+        msgEl.textContent = 'SDK読込エラー: ' + (error?.message || String(error));
+      }
+    }
     return;
   }
 
@@ -1132,11 +1166,16 @@ function bindUI(){
   const loginBtn = $('#loginGo');
   const pwInput = $('#pw');
   if (loginBtn) {
-    loginBtn.addEventListener('click', e => {
+    loginBtn.style.position = 'relative';
+    loginBtn.style.zIndex = '10005';
+    loginBtn.style.pointerEvents = 'auto';
+    const triggerLogin = (e) => {
       e.preventDefault();
       e.stopPropagation();
       submitHostLogin();
-    });
+    };
+    loginBtn.onclick = triggerLogin;
+    loginBtn.addEventListener('pointerup', triggerLogin);
   }
   if (pwInput) {
     pwInput.addEventListener('keydown', e => {

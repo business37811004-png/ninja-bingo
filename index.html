@@ -353,7 +353,7 @@ body.host .viewer-only{display:none}
   <div class="vnote viewer-only">運営の抽選とパネルがリアルタイムで同期されます</div>
   <div class="stat-line">
     <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span></span>
-    <span id="st"></span>
+    <span id="st">初期化中...</span>
   </div>
 </div>
 
@@ -780,12 +780,28 @@ async function refreshRoomOnce(){
 }
 
 async function startCloud(){
-  let Client, Account, TablesDB;
-  try{
-    ({ Client, Account, TablesDB } = await import("https://cdn.jsdelivr.net/npm/appwrite@17.0.2/+esm"));
-  }catch(e){
+  st('SDK読込中...');
+  let mod;
+  const urls = [
+    "https://esm.sh/appwrite@17.0.2",
+    "https://cdn.jsdelivr.net/npm/appwrite@17.0.2/+esm"
+  ];
+  for (const u of urls) {
+    try {
+      mod = await import(u);
+      if (mod?.Client && mod?.Account) break;
+    } catch (e) {
+      console.warn('SDK import failed for:', u, e);
+    }
+  }
+  if (!mod?.Client || !mod?.Account) {
     st('🔴 SDK読込失敗');
-    console.error('Appwrite SDK load error:', e);
+    return;
+  }
+
+  const { Client, Account, TablesDB } = mod;
+  if (!TablesDB) {
+    st('🔴 TablesDB未対応');
     return;
   }
 

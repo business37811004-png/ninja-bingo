@@ -52,7 +52,7 @@ body{
   font-family:"Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
   max-width:760px;
   margin:0 auto;
-  padding:10px 12px 28px;
+  padding:10px 12px 48px;
   min-height:100dvh;
   background-image:
     radial-gradient(circle at 12% 8%, rgba(244,114,182,.14) 0 18px, transparent 19px),
@@ -323,10 +323,36 @@ body.host .viewer-only{display:none}
 @keyframes jmp{to{transform:translateY(-28px) rotate(8deg)}}
 #party small{margin-top:24px;opacity:.75;font-size:.78rem}
 
+/* エラー表示バー */
+#debugBar{
+  position:fixed;left:8px;right:8px;bottom:8px;z-index:100000;
+  background:#111827;color:#fde047;font-size:12px;font-weight:700;
+  padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
+}
+
 @media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas svg,#party .ns svg,#party .bn{animation:none}}
 </style>
 </head>
 <body>
+
+<div id="debugBar"></div>
+<script>
+window.__showErr = function(msg){
+  const el = document.getElementById('debugBar');
+  if(!el) return;
+  if(!msg){ el.style.display = 'none'; el.textContent = ''; return; }
+  el.style.display = 'block';
+  el.textContent = msg;
+};
+window.addEventListener('error', function(e){
+  window.__showErr('JS Error: ' + (e.message || '') + ' @' + (e.lineno || ''));
+});
+window.addEventListener('unhandledrejection', function(e){
+  const r = e.reason;
+  window.__showErr('Promise Error: ' + (r?.message || String(r)));
+});
+</script>
 
 <div id="startScreen">
   <div class="start-box">
@@ -395,7 +421,7 @@ body.host .viewer-only{display:none}
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
-    <div class="row2"><button type="button" id="loginGo" class="x">ログイン</button></div>
+    <div class="row2"><button type="button" id="loginGo" class="x" onclick="window.__doHostLogin && window.__doHostLogin()">ログイン</button></div>
   </div>
 </div>
 
@@ -977,24 +1003,25 @@ async function ensureAuthClient(){
 }
 
 let loginSubmitting = false;
-async function submitHostLogin(){
+window.__doHostLogin = async function() {
   if (loginSubmitting) return;
   loginSubmitting = true;
-  const msgEl = $('#loginMsg');
-  const pwEl = $('#pw');
-  const btnEl = $('#loginGo');
-  const setMsg = (t) => {
+  const msgEl = document.getElementById('loginMsg');
+  const pwEl = document.getElementById('pw');
+  const btnEl = document.getElementById('loginGo');
+  const say = (t) => {
     if (msgEl) {
-      msgEl.textContent = t;
-      msgEl.style.color = '#dc2626';
       msgEl.style.display = 'block';
+      msgEl.style.color = '#dc2626';
+      msgEl.textContent = t;
     }
+    if (window.__showErr) window.__showErr(t);
   };
 
-  setMsg('ログイン処理を開始しています...');
   const pw = pwEl ? pwEl.value : '';
+  say('クリック検知 / pw長:' + pw.length);
   if (!pw) {
-    setMsg('エラー: パスワードを入力してください');
+    say('パスワードを入力してください');
     loginSubmitting = false;
     return;
   }
@@ -1005,21 +1032,13 @@ async function submitHostLogin(){
       btnEl.textContent = 'ログイン中...';
     }
 
-    let acc = account;
+    say('Appwrite SDK読込中...');
+    const { account: acc, error } = await ensureAuthClient();
     if (!acc) {
-      setMsg('Appwrite SDKを読み込み中...');
-      const res = await ensureAuthClient();
-      acc = res?.account || null;
-      if (!acc && res?.error) {
-        throw new Error('SDK読込失敗: ' + (res.error?.message || String(res.error)));
-      }
+      throw new Error(error?.message || 'Appwrite SDK (Account) の初期化に失敗しました');
     }
 
-    if (!acc) {
-      throw new Error('Appwrite SDK (Account) の初期化に失敗しました');
-    }
-
-    setMsg('セッションを確認・作成中...');
+    say('セッション作成中...');
     try { await acc.deleteSession('current'); } catch (_) {
       try { await acc.deleteSession({ sessionId: 'current' }); } catch (__) {}
     }
@@ -1034,25 +1053,15 @@ async function submitHostLogin(){
     }
 
     if (pwEl) pwEl.value = '';
-    let ok = false;
-    try {
-      const u = await acc.get();
-      ok = !!u && u.email === APPWRITE_CFG.hostEmail;
-    } catch (getErr) {
-      setMsg('セッション確認エラー: ' + (getErr?.message || String(getErr)));
-      ok = true;
-    }
-
-    setAuthed(ok);
+    setAuthed(true);
     done();
-    st(isHost ? '運営モード' : '未ログイン');
+    st('運営モード');
+    say('');
     if (store) {
       await refreshRoomOnce();
     }
   } catch (e) {
-    const detail = e?.message || e?.type || e?.code || String(e);
-    setMsg('ログイン失敗: ' + detail);
-    console.error('Host login error:', e);
+    say('ログイン失敗: ' + (e?.message || e?.type || e?.code || String(e)));
   } finally {
     loginSubmitting = false;
     if (btnEl) {
@@ -1060,7 +1069,7 @@ async function submitHostLogin(){
       btnEl.textContent = 'ログイン';
     }
   }
-}
+};
 
 async function startCloud(){
   if(HOST){
@@ -1075,9 +1084,8 @@ async function startCloud(){
     st(HOST ? '未ログイン' : '同期中');
     if(HOST){
       showLoginModal();
-      const msgEl = $('#loginMsg');
-      if(msgEl && error){
-        msgEl.textContent = 'SDK読込エラー: ' + (error?.message || String(error));
+      if(error && window.__showErr){
+        window.__showErr('SDK読込エラー: ' + (error?.message || String(error)));
       }
     }
     return;
@@ -1163,25 +1171,12 @@ function bindUI(){
     push({cg:{n:cg, skip:skipMode}});
     celebrate(skipMode);
   };
-  const loginBtn = $('#loginGo');
   const pwInput = $('#pw');
-  if (loginBtn) {
-    loginBtn.style.position = 'relative';
-    loginBtn.style.zIndex = '10005';
-    loginBtn.style.pointerEvents = 'auto';
-    const triggerLogin = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      submitHostLogin();
-    };
-    loginBtn.onclick = triggerLogin;
-    loginBtn.addEventListener('pointerup', triggerLogin);
-  }
   if (pwInput) {
     pwInput.addEventListener('keydown', e => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        submitHostLogin();
+        if (window.__doHostLogin) window.__doHostLogin();
       }
     });
   }

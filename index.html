@@ -138,8 +138,8 @@ body.started .scroll-wrap{display:none!important}
 /* ステージ */
 .stage{
   flex:1 1 auto;
-  min-height:230px;
-  height:clamp(235px,36dvh,340px);
+  min-height:245px;
+  height:clamp(250px,38dvh,355px);
   position:relative;
   border-radius:24px;
   overflow:hidden;
@@ -168,11 +168,36 @@ body.started .scroll-wrap{display:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 .abs{position:absolute}
 .boom{
-  position:absolute;font-weight:900;font-size:1.58rem;letter-spacing:.03em;
+  position:absolute;font-weight:900;font-size:1.52rem;letter-spacing:.03em;
   color:#fef08a;-webkit-text-stroke:1.8px #0284c7;paint-order:stroke fill;
   text-shadow:0 3px 8px rgba(2,132,199,.35);
   pointer-events:none;z-index:8;
   white-space:nowrap;
+}
+
+/* スリル＆ドキドキの数字ルーレット */
+.roulette-box{
+  position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
+  z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:14px 22px;border-radius:24px;
+  background:rgba(15,23,42,.82);
+  border:3px solid #ffffff;
+  box-shadow:0 0 0 3px rgba(250,204,21,.75), 0 12px 28px rgba(15,23,42,.42);
+  color:#ffffff;
+  min-width:210px;
+}
+.roulette-tag{
+  font-size:.72rem;font-weight:900;letter-spacing:.12em;
+  color:#fde047;text-transform:uppercase;
+}
+.roulette-num{
+  font-size:clamp(2.2rem,8vw,3.1rem);font-weight:900;line-height:1.05;
+  color:#ffffff;text-shadow:0 0 16px rgba(250,204,21,.85);
+  letter-spacing:.04em;
+}
+.roulette-sub{
+  font-size:.82rem;font-weight:800;color:#e0f2fe;
 }
 
 /* 抽選結果カード：常時ステージ中央＆全体バランス調整 */
@@ -217,7 +242,7 @@ body.started .scroll-wrap{display:none!important}
   transition:transform .12s, box-shadow .12s;
 }
 
-/* 商品残数表示（運営・参加者どちらも見えるよう調整） */
+/* 商品残数表示 */
 .prize-monitor{
   flex:1 1 auto;
   min-width:0;
@@ -255,7 +280,7 @@ body.started .scroll-wrap{display:none!important}
 .prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
 .prize-mon-empty{font-size:.7rem;font-weight:800;color:var(--mut);text-align:center}
 
-/* 全操作ボタンの背景色を統一（手裏剣・💣・🔑・↺・参加者🔑） */
+/* 全操作ボタンの背景色を統一 */
 #go,#cg,#gear,#reset,#viewerGear{
   width:46px;height:46px;flex-shrink:0;
   border:2.5px solid #ffffff;border-radius:16px;
@@ -418,50 +443,44 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-/* お祝い画面 */
+/* お祝い画面（4人連携・合体・10パターン対応） */
 #party{
   position:fixed;inset:0;z-index:90;
   background:
-    radial-gradient(circle at 50% 38%, rgba(254,240,138,.25), transparent 60%),
-    linear-gradient(180deg, #0f172a 0%, #1e1b4b 58%, #312e81 100%);
+    radial-gradient(circle at 50% 42%, rgba(254,240,138,.28), transparent 62%),
+    linear-gradient(180deg, #090d1e 0%, #17153b 55%, #2e236c 100%);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;color:#ffffff;overflow:hidden;padding:16px;cursor:pointer;
 }
 #party.on{display:flex}
 .party-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.party-combo-stage{
+  position:relative;width:100%;max-width:520px;height:190px;
+  display:flex;align-items:center;justify-content:center;
+  margin-top:8px;z-index:3;
+}
 .party-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%}
 #party .bn{
-  font-size:clamp(3rem,15vw,6rem);font-weight:900;letter-spacing:.06em;
+  font-size:clamp(2.8rem,14vw,5.4rem);font-weight:900;letter-spacing:.06em;
   color:#fef08a;-webkit-text-stroke:3px #ffffff;paint-order:stroke fill;
-  text-shadow:0 0 24px rgba(254,240,138,.85), 0 6px 18px rgba(0,0,0,.45);
+  text-shadow:0 0 26px rgba(254,240,138,.9), 0 6px 18px rgba(0,0,0,.5);
   animation:tsumBounce .85s ease-in-out infinite alternate;
 }
 #party .sub{
-  font-size:1.15rem;font-weight:900;color:#ffffff;margin-top:6px;letter-spacing:.06em;
+  font-size:1.05rem;font-weight:900;color:#ffffff;margin-top:4px;letter-spacing:.05em;
   background:rgba(255,255,255,.18);backdrop-filter:blur(4px);
   padding:4px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);
 }
-.quad-ninjas{
-  display:flex;align-items:flex-end;justify-content:center;gap:10px;flex-wrap:wrap;
-  margin-top:16px;
-}
-.quad-ninja-item{
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  animation:tsumBounce .68s ease-in-out infinite alternate;
-}
-.quad-ninja-item:nth-child(2){animation-delay:.12s}
-.quad-ninja-item:nth-child(3){animation-delay:.24s}
-.quad-ninja-item:nth-child(4){animation-delay:.36s}
-.quad-ninja-name{
-  font-size:.76rem;font-weight:900;color:#ffffff;
-  background:rgba(255,255,255,.22);border:1.5px solid #ffffff;
-  padding:2px 10px;border-radius:999px;
+.party-pattern-badge{
+  margin-top:6px;font-size:.82rem;font-weight:900;color:#fde047;
+  background:rgba(15,23,42,.55);padding:3px 12px;border-radius:999px;
+  border:1.5px solid rgba(253,224,71,.65);
 }
 @keyframes tsumBounce{
   from{transform:translateY(0) scaleX(1.03) scaleY(.97)}
   to{transform:translateY(-14px) scaleX(.97) scaleY(1.04)}
 }
-#party small{margin-top:18px;opacity:.9;font-size:.8rem;position:relative;z-index:3;font-weight:800}
+#party small{margin-top:12px;opacity:.9;font-size:.8rem;position:relative;z-index:3;font-weight:800}
 
 #debugBar{
   position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
@@ -469,7 +488,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,.quad-ninja-item,#party .bn,.chips i.l{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l{animation:none}}
 </style>
 </head>
 <body>
@@ -529,7 +548,7 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="reset" aria-label="リセット" title="リセット">↺</button>
   </div>
 
-  <!-- 参加者側 1列（リアルタイム同期中・商品残数・🔑） -->
+  <!-- 参加者側 1列 -->
   <div class="viewer-bar viewer-only">
     <div class="vnote">リアルタイム同期中</div>
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
@@ -571,9 +590,9 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="prize-list" id="prizeList"></div>
     </div>
 
-    <div class="sec-label">43種パフォーマンス（全43通り重複なし・毎回別演出）</div>
+    <div class="sec-label">抽選演出（ルーレット溜め＋43種重複なし）</div>
     <div class="modes" id="modes">
-      <button type="button" data-m="auto43" class="on">43種すべて重複なし（自動進行）</button>
+      <button type="button" data-m="auto43" class="on">スリル抽選＋43種重複なし</button>
     </div>
 
     <div class="toggle-box">
@@ -589,7 +608,7 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
-<!-- 参加者用シンプル設定シート（2点のみ：音ON/OFF・演出なし） -->
+<!-- 参加者用シンプル設定シート -->
 <div class="ov" id="viewerOv">
   <div class="sheet">
     <h2>🔑</h2>
@@ -702,7 +721,8 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="party-content">
     <div class="bn">BINGO!!</div>
     <div class="sub" id="partySub">おめでとうございます</div>
-    <div class="quad-ninjas" id="ns"></div>
+    <div class="party-pattern-badge" id="partyPatternTitle"></div>
+    <div class="party-combo-stage" id="ns"></div>
     <small>タップで閉じる</small>
   </div>
 </div>
@@ -778,6 +798,7 @@ const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id
 let drawn = [], busy = false, colorMode = 'all', skipMode = false, prizes = [];
 let soundEnabled = true;
 let usedPatternIds = [];
+let usedPartyIds = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
 /* Web Audio 効果音 */
@@ -816,6 +837,8 @@ function playTone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.12, en
 }
 
 const SFX = {
+  tick(pitch = 680){ playTone(pitch, 'triangle', 0.055, 0, 0.085, pitch * 1.15); },
+  lock(){ playTone(440, 'sawtooth', 0.12, 0, 0.12, 880); playTone(880, 'triangle', 0.18, 0.08, 0.12, 1174); },
   shuriken(){ playTone(920, 'triangle', 0.12, 0, 0.11, 340); playTone(1240, 'sine', 0.09, 0.05, 0.08, 520); },
   kunai(){ playTone(1380, 'sawtooth', 0.08, 0, 0.08, 460); playTone(1620, 'triangle', 0.07, 0.06, 0.07, 620); },
   smokeBomb(){ playTone(220, 'sine', 0.24, 0, 0.12, 95); },
@@ -829,6 +852,11 @@ const SFX = {
   drum(){ playTone(130, 'sine', 0.18, 0, 0.18, 52); },
   reveal(){ playTone(523.25, 'triangle', 0.12, 0, 0.11); playTone(659.25, 'triangle', 0.12, 0.08, 0.11); playTone(783.99, 'triangle', 0.22, 0.16, 0.12); },
   firework(){ playTone(240, 'sine', 0.2, 0, 0.11, 920); playTone(880, 'triangle', 0.28, 0.18, 0.12, 220); },
+  comboFanfare(){
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => {
+      playTone(n, 'triangle', 0.2, idx * 0.09, 0.14);
+    });
+  },
   bingo(){
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((n, idx) => playTone(n, 'triangle', 0.18, idx * 0.1, 0.13));
@@ -885,7 +913,6 @@ IT:Vs('#009246','#fff','#ce2b37')};
 const flag=(n,w=26)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" style="vertical-align:middle;border-radius:4px;border:1.5px solid rgba(0,0,0,.18)">${FL[I[n]]||''}</svg>`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-/* ツムツム風ぷっくり忍者 */
 function ninja(c, s = 74, pose = 0) {
   const shadeMap = {
     '#fb7185': '#e11d48',
@@ -940,15 +967,58 @@ function put(html,css){const d=document.createElement('div');d.className='abs';d
 function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.22) rotate(-3deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-3deg)',opacity:1}],{duration:360,fill:'forwards'});return b}
 const dist=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[q.left+q.width/2-p.left-p.width/2,q.top+q.height/2-p.top-p.height/2]};
 
-function heartPoints(count){
+function heartPoints(count, cx = 50, cy = 44, sx = 2.1, sy = 2.2){
   const pts = [];
   for(let i = 0; i < count; i++){
     const t = (i / count) * Math.PI * 2;
     const hx = 16 * Math.pow(Math.sin(t), 3);
     const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-    pts.push({ x: 50 + hx * 2.1, y: 44 + hy * 2.2 });
+    pts.push({ x: cx + hx * sx, y: cy + hy * sy });
   }
   return pts;
+}
+
+/* スリル＆ドキドキの「数字ルーレット＋溜め」演出 */
+async function runSuspenseRoulette(targetB){
+  const box = document.createElement('div');
+  box.className = 'roulette-box';
+  box.innerHTML = `<div class="roulette-tag">ROULETTE</div><div class="roulette-num" id="rlNum">01</div><div class="roulette-sub" id="rlSub">運命の番号を抽選中…</div>`;
+  fx.appendChild(box);
+  const numEl = box.querySelector('#rlNum');
+  const subEl = box.querySelector('#rlSub');
+
+  const steps = [
+    { d: 65, p: 640, t: 'ぐるぐる回転中…' },
+    { d: 75, p: 710, t: 'ぐるぐる回転中…' },
+    { d: 85, p: 760, t: 'だんだん減速…！' },
+    { d: 105, p: 820, t: 'だんだん減速…！' },
+    { d: 130, p: 880, t: 'どこで止まる！？' },
+    { d: 165, p: 940, t: 'どこで止まる！？' },
+    { d: 215, p: 1020, t: 'ドキドキ…！' },
+    { d: 280, p: 1120, t: 'もうすぐ決定…！' }
+  ];
+
+  for(let i = 0; i < steps.length; i++){
+    const stp = steps[i];
+    const randItem = B[Math.floor(Math.random() * B.length)];
+    const dispNum = String(((i * 7 + Math.floor(Math.random() * 19)) % 99) + 1).padStart(2, '0');
+    if(numEl) numEl.textContent = `${dispNum} ・ ${I[randItem.n] || randItem.n}`;
+    if(subEl) subEl.textContent = stp.t;
+    SFX.tick(stp.p);
+    box.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.07)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:stp.d});
+    await wait(stp.d);
+  }
+
+  // 決定直前の溜め
+  if(numEl){
+    numEl.textContent = `★ ${I[targetB.n] || targetB.n} ★`;
+    numEl.style.color = '#fde047';
+  }
+  if(subEl) subEl.textContent = 'ピタッ！！忍びの技発動！';
+  SFX.lock();
+  box.animate([{transform:'translate(-50%,-50%) scale(1.22)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:360,fill:'forwards'});
+  await wait(440);
+  box.remove();
 }
 
 /* 全43種類の固有パフォーマンス */
@@ -1257,6 +1327,159 @@ const PATTERNS = [
 
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
 
+/* お祝い画面（💣）10パターンの4人連携・合体・造形演出 */
+const PARTY_PATTERNS = [
+  { id:'C01', title:'① 四属性同時連携「クアッド・ハート造形」', run(stageEl, layerEl){
+    SFX.comboFanfare();
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:4px;animation:tsumBounce .55s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],62,i)}</div>`).join('');
+    heartPoints(16, 50, 42, 1.85, 1.85).forEach((p,idx)=>{
+      const el = document.createElement('div');
+      el.innerHTML = heartOrb(D[idx%4][2], 24);
+      el.style.cssText = `position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%)`;
+      layerEl.appendChild(el);
+      el.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1)',opacity:.95}],{duration:1200,delay:idx*40,fill:'forwards'});
+    });
+  }},
+  { id:'C02', title:'② 4人連続バトンコンボ＆光波フィニッシュ', run(stageEl, layerEl){
+    SFX.comboFanfare();
+    stageEl.innerHTML = D.map((d,i)=>`<div id="relayN${i}" style="position:absolute;left:${10+i*25}%;bottom:8px">${ninja(d[2],64,i)}</div>`).join('');
+    [0,1,2,3].forEach((i)=>{
+      setTimeout(()=>{
+        const nEl = stageEl.querySelector(`#relayN${i}`);
+        if(nEl) nEl.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-26px) scale(1.22)'},{transform:'translateY(0) scale(1)'}],{duration:460});
+        const orb = document.createElement('div');
+        orb.innerHTML = star(D[i][2], 32);
+        orb.style.cssText = `position:absolute;left:${16+i*24}%;top:48%`;
+        layerEl.appendChild(orb);
+        orb.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:'translate(0,-95px) rotate(360deg) scale(1.35)',opacity:0}],{duration:720,fill:'forwards'}).onfinish = () => orb.remove();
+      }, i * 240);
+    });
+  }},
+  { id:'C03', title:'③ 火遁（赤）× 風遁（緑）「炎風オーロラ渦巻合体」', run(stageEl, layerEl){
+    SFX.fire(); SFX.wind();
+    stageEl.innerHTML = `<div style="position:absolute;left:18%;bottom:8px">${ninja('#fb7185',68,2)}</div><div style="position:absolute;right:18%;bottom:8px">${ninja('#34d399',68,0)}</div>`;
+    for(let i=0;i<18;i++){
+      const ang = (i/18)*Math.PI*4;
+      const rad = 18 + i*5.2;
+      const dot = document.createElement('div');
+      const isFire = i%2===0;
+      dot.style.cssText = `position:absolute;left:50%;top:42%;width:${isFire?18:14}px;height:${isFire?18:14}px;border-radius:50%;background:${isFire?'radial-gradient(#fef08a,#fb7185)':'radial-gradient(#bbf7d0,#34d399)'};border:2px solid #fff`;
+      layerEl.appendChild(dot);
+      dot.animate([
+        {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
+        {transform:`translate(calc(-50% + ${Math.cos(ang)*rad}px),calc(-50% + ${Math.sin(ang)*rad*.75}px)) scale(1.2)`,opacity:1,offset:.6},
+        {transform:`translate(calc(-50% + ${Math.cos(ang+1)*rad*1.25}px),calc(-50% + ${Math.sin(ang+1)*rad}px)) scale(.3)`,opacity:0}
+      ],{duration:1350,delay:i*45,fill:'forwards'}).onfinish = () => dot.remove();
+    }
+  }},
+  { id:'C04', title:'④ 水遁（水色）× 雷遁（黄）「雷雨プリズムリング合体」', run(stageEl, layerEl){
+    SFX.water(); SFX.thunder();
+    stageEl.innerHTML = `<div style="position:absolute;left:18%;bottom:8px">${ninja('#38bdf8',68,1)}</div><div style="position:absolute;right:18%;bottom:8px">${ninja('#facc15',68,3)}</div>`;
+    for(let r=0;r<4;r++){
+      const ring = document.createElement('div');
+      ring.style.cssText = `position:absolute;left:50%;top:42%;width:84px;height:84px;margin-left:-42px;margin-top:-42px;border-radius:50%;border:4px solid ${r%2===0?'#38bdf8':'#fde047'};box-shadow:0 0 18px #ffffff`;
+      layerEl.appendChild(ring);
+      ring.animate([{transform:'scale(.25)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:950,delay:r*180,fill:'forwards'}).onfinish = () => ring.remove();
+    }
+  }},
+  { id:'C05', title:'⑤ 4人合体・四神エネルギー円陣＆黄金星', run(stageEl, layerEl){
+    SFX.comboFanfare();
+    const positions = [
+      {left:'24%', top:'14%'},
+      {right:'24%', top:'14%'},
+      {left:'24%', bottom:'10%'},
+      {right:'24%', bottom:'10%'}
+    ];
+    stageEl.innerHTML = D.map((d,i)=>{
+      const p = positions[i];
+      const css = Object.entries(p).map(([k,v])=>`${k}:${v}`).join(';');
+      return `<div style="position:absolute;${css}">${ninja(d[2],60,i)}</div>`;
+    }).join('');
+    const core = document.createElement('div');
+    core.innerHTML = star('#fde047', 68);
+    core.style.cssText = 'position:absolute;left:50%;top:44%;margin-left:-34px;margin-top:-34px';
+    layerEl.appendChild(core);
+    core.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1.35) rotate(180deg)',opacity:1,offset:.55},{transform:'scale(1.1) rotate(360deg)',opacity:1}],{duration:1100,fill:'forwards'});
+  }},
+  { id:'C06', title:'⑥ 4方向クロス手裏剣＆クナイ結晶フォーメーション', run(stageEl, layerEl){
+    SFX.shuriken(); SFX.kunai();
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:6px">${ninja(d[2],58,i)}</div>`).join('');
+    for(let i=0;i<8;i++){
+      const ang = (i/8)*Math.PI*2;
+      const el = document.createElement('div');
+      el.innerHTML = i%2===0 ? star(D[i%4][2], 32) : kunaiSvg(30);
+      el.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-16px;margin-top:-16px';
+      layerEl.appendChild(el);
+      el.animate([
+        {transform:`translate(${Math.cos(ang)*140}px,${Math.sin(ang)*95}px) rotate(0)`,opacity:0},
+        {transform:'translate(0,0) rotate(540deg) scale(1.2)',opacity:1,offset:.65},
+        {transform:`translate(${Math.cos(ang)*55}px,${Math.sin(ang)*38}px) rotate(720deg) scale(.8)`,opacity:0}
+      ],{duration:1150,delay:i*50,fill:'forwards'}).onfinish = () => el.remove();
+    }
+  }},
+  { id:'C07', title:'⑦ 4人シンクロウェーブ＆桜吹雪アーチ', run(stageEl, layerEl){
+    SFX.wind(); SFX.cheer();
+    stageEl.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-end">${D.map((d,i)=>`<div style="animation:tsumBounce .42s ease-in-out ${i*.13}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('')}</div>`;
+    for(let i=0;i<14;i++){
+      const t = i/13;
+      const p = document.createElement('div');
+      p.innerHTML = sakuraPetal(24);
+      p.style.cssText = `position:absolute;left:${14+t*72}%;top:${52-Math.sin(t*Math.PI)*34}%`;
+      layerEl.appendChild(p);
+      p.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1.25) rotate(240deg)',opacity:1,offset:.5},{transform:'translateY(-24px) scale(.8)',opacity:0}],{duration:1100,delay:i*55,fill:'forwards'}).onfinish = () => p.remove();
+    }
+  }},
+  { id:'C08', title:'⑧ 4人一斉ドドン太鼓＆黄金小判シャワー', run(stageEl, layerEl){
+    SFX.drum();
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${11+i*25}%;bottom:8px;animation:tsumBounce .36s ease-in-out ${i*.09}s infinite alternate">${ninja(d[2],60,i)}</div>`).join('');
+    for(let i=0;i<12;i++){
+      const k = document.createElement('div');
+      k.innerHTML = verticalKoban(34);
+      k.style.cssText = `position:absolute;left:${15+i*6}%;top:22%`;
+      layerEl.appendChild(k);
+      k.animate([{transform:'translateY(-30px) rotate(0) scale(.5)',opacity:0},{transform:'translateY(10px) rotate(180deg) scale(1.15)',opacity:1,offset:.5},{transform:'translateY(70px) rotate(360deg) scale(.8)',opacity:0}],{duration:1100,delay:i*50,fill:'forwards'}).onfinish = () => k.remove();
+    }
+  }},
+  { id:'C09', title:'⑨ 4色トライアングル＆ダブルハート結界', run(stageEl, layerEl){
+    SFX.comboFanfare();
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:6px">${ninja(d[2],60,i)}</div>`).join('');
+    heartPoints(12, 50, 40, 1.4, 1.4).forEach((pt, idx)=>{
+      const h = document.createElement('div');
+      h.innerHTML = heartOrb(idx%2?'#fb7185':'#fbcfe8', 22);
+      h.style.cssText = `position:absolute;left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%)`;
+      layerEl.appendChild(h);
+      h.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:1100,delay:idx*45,fill:'forwards'});
+    });
+  }},
+  { id:'C10', title:'⑩ グランド・クアッド・フィナーレ（四属性全開）', run(stageEl, layerEl){
+    SFX.comboFanfare(); SFX.firework();
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${10+i*25}%;bottom:6px;animation:tsumBounce .4s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('');
+    for(let i=0;i<16;i++){
+      const ang = (i/16)*Math.PI*2;
+      const s = document.createElement('div');
+      s.innerHTML = i%2===0 ? star(D[i%4][2], 28) : verticalKoban(28);
+      s.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-14px;margin-top:-14px';
+      layerEl.appendChild(s);
+      s.animate([
+        {transform:'translate(0,0) scale(.2)',opacity:0},
+        {transform:`translate(${Math.cos(ang)*115}px,${Math.sin(ang)*75}px) rotate(360deg) scale(1.25)`,opacity:1,offset:.6},
+        {transform:`translate(${Math.cos(ang)*155}px,${Math.sin(ang)*105}px) rotate(540deg) scale(.4)`,opacity:0}
+      ],{duration:1250,delay:i*35,fill:'forwards'}).onfinish = () => s.remove();
+    }
+  }}
+];
+
+function pickNextPartyPattern(){
+  let unused = PARTY_PATTERNS.filter(p => !usedPartyIds.includes(p.id));
+  if(!unused.length){
+    usedPartyIds = [];
+    unused = PARTY_PATTERNS;
+  }
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  usedPartyIds.push(chosen.id);
+  return chosen;
+}
+
 function pickUniquePatternForColor(k){
   const eligible = PATTERNS.filter(p => p.onlyColor === null || p.onlyColor === k);
   let unused = eligible.filter(p => !usedPatternIds.includes(p.id));
@@ -1371,12 +1594,13 @@ function syncPrizesState(){
     ball: drawn.length ? drawn[drawn.length - 1].id : null,
     anim: null,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode },
+    cg: { n: cg, skip: skipMode, pId: null },
     prizes,
-    usedPatterns: usedPatternIds
+    usedPatterns: usedPatternIds,
+    usedParty: usedPartyIds
   });
   if(HOST && isHost){
-    push({ prizes, usedPatterns: usedPatternIds });
+    push({ prizes, usedPatterns: usedPatternIds, usedParty: usedPartyIds });
   }
 }
 
@@ -1393,7 +1617,7 @@ function updateColorBadge(){
 }
 
 function normalizeState(raw){
-  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false }, prizes:[], usedPatterns:[] };
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, prizes:[], usedPatterns:[], usedParty:[] };
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -1402,10 +1626,12 @@ function normalizeState(raw){
     skip: !!raw.skip,
     cg: {
       n: Number(raw.cg?.n) || 0,
-      skip: !!raw.cg?.skip
+      skip: !!raw.cg?.skip,
+      pId: raw.cg?.pId || null
     },
     prizes: normalizePrizes(raw.prizes),
-    usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : []
+    usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : [],
+    usedParty: Array.isArray(raw.usedParty) ? raw.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id)) : []
   };
 }
 
@@ -1561,11 +1787,12 @@ function push(partial){
     ball: drawn.length ? drawn[drawn.length - 1].id : null,
     anim: null,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode },
+    cg: { n: cg, skip: skipMode, pId: null },
     prizes,
     usedPatterns: usedPatternIds,
+    usedParty: usedPartyIds,
     ...partial,
-    cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip } : { n: cg, skip: skipMode }
+    cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null } : { n: cg, skip: skipMode, pId: null }
   });
   writeRoomState(merged);
 }
@@ -1577,8 +1804,11 @@ async function play(b, patternId, instant = false){
   if(!pat || (pat.onlyColor !== null && pat.onlyColor !== b.k)){
     pat = pickUniquePatternForColor(b.k);
   }
-  if(!noAnim && pat){
-    try{ await pat.run(b) }catch(e){}
+  if(!noAnim){
+    try{
+      await runSuspenseRoulette(b);
+      if(pat) await pat.run(b);
+    }catch(e){}
   }
   drawn.push(b);
   saveLocalState({
@@ -1587,9 +1817,10 @@ async function play(b, patternId, instant = false){
     ball: b.id,
     anim: pat.id,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode },
+    cg: { n: cg, skip: skipMode, pId: null },
     prizes,
-    usedPatterns: usedPatternIds
+    usedPatterns: usedPatternIds,
+    usedParty: usedPartyIds
   });
   reveal(b, noAnim);
   render();
@@ -1620,9 +1851,10 @@ async function draw(){
     ball: b.id,
     anim: pat.id,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode },
+    cg: { n: cg, skip: skipMode, pId: null },
     prizes,
-    usedPatterns: usedPatternIds
+    usedPatterns: usedPatternIds,
+    usedParty: usedPartyIds
   });
   saveLocalState(nextObj);
   writeRoomState(nextObj);
@@ -1637,6 +1869,7 @@ function restore(d){
   cg = norm.cg?.n || 0;
   prizes = norm.prizes || [];
   usedPatternIds = norm.usedPatterns || [];
+  usedPartyIds = norm.usedParty || [];
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
   else { card.style.display='none'; idle.style.display='flex'; }
@@ -1648,6 +1881,7 @@ function handle(d){
   const ids = d.drawn || [];
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
+  if(Array.isArray(d.usedParty)) usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
   if(d.ball && ids.length === drawn.length+1 && ids[ids.length-1] === d.ball && !drawn.some(x=>x.id===d.ball)){
     seq = d.seq;
     play(byId[d.ball], d.anim||'P01', !!d.skip || isNoAnimActive());
@@ -1677,8 +1911,11 @@ function onRemote(d){
   if(Array.isArray(d.usedPatterns)){
     usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   }
+  if(Array.isArray(d.usedParty)){
+    usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
+  }
   const c = d.cg?.n || 0;
-  if(c > cg){ cg = c; celebrate(!!d.cg?.skip || isNoAnimActive()); }
+  if(c > cg){ cg = c; celebrate(!!d.cg?.skip || isNoAnimActive(), d.cg?.pId || null); }
   if((d.seq||0) === seq) return;
   if(busy){ pending = d; return; }
   handle(d);
@@ -1696,7 +1933,6 @@ function applyRow(row){
   }
 }
 
-/* 打ち上げ花火＋小判演出 */
 function launchFireworkBurst(layer){
   const palette = ['#fb7185','#38bdf8','#facc15','#34d399','#f472b6','#c084fc','#ffffff'];
   const color = palette[Math.floor(Math.random() * palette.length)];
@@ -1753,21 +1989,29 @@ function spawnKobanAndSparkles(layer){
   }
 }
 
-function celebrate(instant = false){
+function celebrate(instant = false, forcedPartyId = null){
   if(instant || isNoAnimActive()) return;
   SFX.bingo();
   const p = $('#party');
   const layer = $('#partyFx');
+  const stageEl = $('#ns');
+  const titleEl = $('#partyPatternTitle');
+
+  const pat = forcedPartyId
+    ? (PARTY_PATTERNS.find(x => x.id === forcedPartyId) || pickNextPartyPattern())
+    : pickNextPartyPattern();
 
   $('#partySub').textContent = 'おめでとうございます';
-  $('#ns').innerHTML = D.map((d, idx) =>
-    `<div class="quad-ninja-item">${ninja(d[2], 76, idx)}<span class="quad-ninja-name">${d[0]}</span></div>`
-  ).join('');
-
+  if(titleEl) titleEl.textContent = pat.title;
+  if(stageEl) stageEl.innerHTML = '';
   if(layer) layer.innerHTML = '';
   p.classList.add('on');
   if(navigator.vibrate) navigator.vibrate([200,100,200]);
   clearInterval(partyT); clearTimeout(partyX);
+
+  if(stageEl && layer){
+    pat.run(stageEl, layer);
+  }
 
   let ticks = 0;
   if(layer){
@@ -1776,15 +2020,16 @@ function celebrate(instant = false){
     partyT = setInterval(() => {
       SFX.firework();
       spawnKobanAndSparkles(layer);
-      if(++ticks >= 20) clearInterval(partyT);
+      if(++ticks >= 22) clearInterval(partyT);
     }, 450);
   }
-  partyX = setTimeout(closeParty, 10000);
+  partyX = setTimeout(closeParty, 11000);
 }
 function closeParty(){
   $('#party').classList.remove('on');
   clearInterval(partyT); clearTimeout(partyX);
   if($('#partyFx')) $('#partyFx').innerHTML = '';
+  if($('#ns')) $('#ns').innerHTML = '';
 }
 
 async function refreshRoomOnce(){
@@ -1941,7 +2186,6 @@ function bindUI(){
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
   $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
 
-  /* 参加者用 🔑 設定（音ON/OFF・演出なしの2点のみ） */
   $('#viewerGear').onclick = () => {
     ensureAudio();
     $('#viewerOv').classList.add('open');
@@ -2016,7 +2260,8 @@ function bindUI(){
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
     usedPatternIds = [];
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false }, prizes, usedPatterns:[]});
+    usedPartyIds = [];
+    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, prizes, usedPatterns:[], usedParty:[]});
     saveLocalState(resetObj);
     writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
@@ -2027,9 +2272,10 @@ function bindUI(){
     ensureAudio();
     decrementPrizeQty();
     renderPrizes();
+    const chosenParty = pickNextPartyPattern();
     cg++;
-    push({cg:{n:cg, skip:skipMode}, prizes, usedPatterns:usedPatternIds});
-    celebrate(skipMode);
+    push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, usedPatterns:usedPatternIds, usedParty:usedPartyIds});
+    celebrate(skipMode, chosenParty.id);
   };
   $('#party').onclick = closeParty;
 }

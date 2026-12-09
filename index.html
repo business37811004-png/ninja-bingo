@@ -781,15 +781,20 @@ async function refreshRoomOnce(){
 
 async function startCloud(){
   st('SDK読込中...');
-  let mod;
+  let mod = null;
   const urls = [
-    "https://esm.sh/appwrite@17.0.2",
-    "https://cdn.jsdelivr.net/npm/appwrite@17.0.2/+esm"
+    "https://esm.sh/appwrite?bundle",
+    "https://cdn.jsdelivr.net/npm/appwrite/+esm",
+    "https://esm.sh/appwrite@16.0.2?bundle",
+    "https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm"
   ];
   for (const u of urls) {
     try {
-      mod = await import(u);
-      if (mod?.Client && mod?.Account && mod?.TablesDB) break;
+      const m = await import(u);
+      if (m?.Client && m?.Account && m?.TablesDB) {
+        mod = m;
+        break;
+      }
     } catch (e) {
       console.warn('SDK import failed for:', u, e);
     }

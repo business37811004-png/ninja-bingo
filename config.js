@@ -66,7 +66,7 @@ body{
 #startScreen{
   position:fixed;
   inset:0;
-  z-index:100;
+  z-index:500;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -79,10 +79,10 @@ body{
     radial-gradient(circle at 20% 85%, rgba(56,189,248,.18) 0 22px, transparent 23px),
     var(--bg);
 }
-#startScreen.hide{display:none!important}
+#startScreen.hide{display:none!important;pointer-events:none!important}
 .start-box{
   position:relative;
-  z-index:101;
+  z-index:501;
   width:100%;
   max-width:420px;
   background:var(--panel);
@@ -118,7 +118,7 @@ body{
 }
 #startBtn{
   position:relative;
-  z-index:102;
+  z-index:502;
   margin-top:20px;
   width:100%;
   height:60px;
@@ -288,8 +288,9 @@ body.host .viewer-only{display:none}
 
 /* モーダル・設定 */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(2px)}
-.ov.open{display:flex!important}
-#login{z-index:300}
+.ov.open{display:flex!important;pointer-events:auto!important}
+#login{z-index:9999!important}
+#login .sheet{position:relative;z-index:10000!important;pointer-events:auto!important}
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
 .sheet h2{font-size:1.05rem;margin-bottom:4px;font-weight:900}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
@@ -304,8 +305,9 @@ body.host .viewer-only{display:none}
 .skip-label{font-size:.84rem;font-weight:900;line-height:1.3}
 .skip-sub{display:block;font-size:.7rem;font-weight:700;color:var(--mut)}
 .skip-box input[type="checkbox"]{width:22px;height:22px;accent-color:#f59e0b;cursor:pointer;flex-shrink:0}
-.sheet .x{margin-top:12px;width:100%;height:44px;border:2.5px solid #1e293b;border-radius:12px;background:#fbbf24;color:#1e293b;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #1e293b}
-.ov input{width:100%;height:46px;border-radius:12px;border:2px solid #1e293b;padding:0 12px;font-size:1rem;background:var(--bg);color:var(--ink)}
+.sheet .x{margin-top:12px;width:100%;height:48px;border:2.5px solid #1e293b;border-radius:12px;background:#fbbf24;color:#1e293b;font-weight:900;font-size:1rem;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #1e293b}
+.sheet .x:active{transform:translateY(2px);box-shadow:0 1px 0 #1e293b}
+.ov input{width:100%;height:48px;border-radius:12px;border:2px solid #1e293b;padding:0 12px;font-size:1rem;background:var(--bg);color:var(--ink);touch-action:manipulation}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.8rem;font-weight:700;min-height:1.2em;margin-top:6px}
 
@@ -393,7 +395,7 @@ body.host .viewer-only{display:none}
     <p>運営用パスワードを入力してください（host@ninja-bingo.example）。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
-    <div class="row2"><button type="button" class="x" id="loginGo">ログイン</button></div>
+    <div class="row2"><button type="button" id="loginGo" class="x">ログイン</button></div>
   </div>
 </div>
 
@@ -419,11 +421,13 @@ window.__dismissStartScreen = function() {
   if (s) {
     s.classList.add('hide');
     s.style.display = 'none';
+    s.style.pointerEvents = 'none';
   }
   if (window.location.hash.includes('host') && !document.body.classList.contains('authed')) {
     const l = document.getElementById('login');
     if (l) {
-      l.style.zIndex = '300';
+      l.style.zIndex = '9999';
+      l.style.pointerEvents = 'auto';
       l.classList.add('open');
       const pw = document.getElementById('pw');
       if (pw) setTimeout(() => pw.focus(), 60);
@@ -623,7 +627,8 @@ function loadLocalState(){
 function showLoginModal(){
   const loginEl = $('#login');
   if(!HOST || isHost || !loginEl) return;
-  loginEl.style.zIndex = '300';
+  loginEl.style.zIndex = '9999';
+  loginEl.style.pointerEvents = 'auto';
   loginEl.classList.add('open');
 }
 
@@ -634,6 +639,7 @@ function setAuthed(ok){
   if(loginEl){
     if(isHost){
       loginEl.classList.remove('open');
+      loginEl.style.pointerEvents = 'none';
     } else if(HOST){
       showLoginModal();
     } else {
@@ -967,16 +973,25 @@ async function ensureAuthClient(){
   return { client: null, account: null };
 }
 
+let loginSubmitting = false;
 async function submitHostLogin(){
+  if (loginSubmitting) return;
+  loginSubmitting = true;
   const msgEl = $('#loginMsg');
   const pwEl = $('#pw');
+  const btnEl = $('#loginGo');
   if (msgEl) msgEl.textContent = '';
   const pw = pwEl ? pwEl.value : '';
   if (!pw) {
     if (msgEl) msgEl.textContent = 'パスワードを入力してください';
+    loginSubmitting = false;
     return;
   }
   try {
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'ログイン中...';
+    }
     const { account: acc } = await ensureAuthClient();
     if (!acc) {
       if (msgEl) msgEl.textContent = '通信モジュールの読み込みに失敗しました';
@@ -1010,6 +1025,12 @@ async function submitHostLogin(){
   } catch (e) {
     if (msgEl) msgEl.textContent = 'メールアドレスまたはパスワードが違います';
     console.error(e);
+  } finally {
+    loginSubmitting = false;
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = 'ログイン';
+    }
   }
 }
 
@@ -1110,8 +1131,21 @@ function bindUI(){
   };
   const loginBtn = $('#loginGo');
   const pwInput = $('#pw');
-  if (loginBtn) loginBtn.onclick = submitHostLogin;
-  if (pwInput) pwInput.onkeydown = e => { if(e.key === 'Enter') submitHostLogin(); };
+  if (loginBtn) {
+    loginBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      submitHostLogin();
+    });
+  }
+  if (pwInput) {
+    pwInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitHostLogin();
+      }
+    });
+  }
   $('#party').onclick = closeParty;
 }
 

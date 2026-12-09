@@ -289,7 +289,7 @@ body.host .viewer-only{display:none}
 /* モーダル・設定 */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(2px)}
 .ov.open{display:flex}
-#login{z-index:120}
+#login{z-index:200}
 .sheet{background:var(--panel);color:var(--ink);border:3px solid #1e293b;box-shadow:0 0 0 3px var(--gold),0 16px 32px rgba(0,0,0,.3);border-radius:20px;padding:18px;width:100%;max-width:380px}
 .sheet h2{font-size:1.05rem;margin-bottom:4px;font-weight:900}
 .sheet p{font-size:.78rem;color:var(--mut);margin-bottom:12px}
@@ -420,9 +420,12 @@ window.__dismissStartScreen = function() {
     s.classList.add('hide');
     s.style.display = 'none';
   }
-  if (window.location.hash === '#host' && !document.body.classList.contains('authed')) {
+  if (window.location.hash.includes('host') && !document.body.classList.contains('authed')) {
     const l = document.getElementById('login');
-    if (l) l.classList.add('open');
+    if (l) {
+      l.style.zIndex = '200';
+      l.classList.add('open');
+    }
   }
 };
 (function bindImmediateStart(){
@@ -925,6 +928,12 @@ async function startCloud(){
         setAuthed(!!u && u.email === APPWRITE_CFG.hostEmail);
       }catch(_){
         setAuthed(false);
+      }
+      const typingPw = document.activeElement?.id === 'pw' || ($('#pw')?.value || '').length > 0;
+      if(!isHost && !typingPw){
+        $('#login').classList.add('open');
+      } else if(isHost){
+        $('#login').classList.remove('open');
       }
       st(isHost ? '運営モード' : '未ログイン');
     };

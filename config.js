@@ -935,15 +935,8 @@ async function refreshRoomOnce(){
   }
 }
 
-async function startCloud(){
-  if(HOST){
-    setAuthed(false);
-    st('未ログイン');
-  } else {
-    st('同期中');
-  }
-
-  let mod = null;
+async function ensureAuthClient(){
+  if(client && account) return { client, account };
   const urls = [
     "https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm",
     "https://esm.sh/appwrite@16.0.2?bundle",
@@ -953,92 +946,115 @@ async function startCloud(){
   for (const u of urls) {
     try {
       const m = await import(u);
-      if (m?.Client && m?.Account && (m?.TablesDB || m?.Databases)) {
-        mod = m;
-        break;
+      if (m?.Client && m?.Account) {
+        client = new m.Client()
+          .setEndpoint(APPWRITE_CFG.endpoint)
+          .setProject(APPWRITE_CFG.projectId);
+        account = new m.Account(client);
+        if (!store) {
+          if (m.TablesDB) {
+            store = new m.TablesDB(client);
+            useTables = true;
+          } else if (m.Databases) {
+            store = new m.Databases(client);
+            useTables = false;
+          }
+        }
+        return { client, account };
       }
-    } catch (e) {
-      console.warn('SDK import failed for:', u, e);
-    }
+    } catch (_) {}
   }
-  if (!mod?.Client || !mod?.Account || (!mod?.TablesDB && !mod?.Databases)) {
+  return { client: null, account: null };
+}
+
+async function submitHostLogin(){
+  const msgEl = $('#loginMsg');
+  const pwEl = $('#pw');
+  if (msgEl) msgEl.textContent = '';
+  const pw = pwEl ? pwEl.value : '';
+  if (!pw) {
+    if (msgEl) msgEl.textContent = 'パスワードを入力してください';
+    return;
+  }
+  try {
+    const { account: acc } = await ensureAuthClient();
+    if (!acc) {
+      if (msgEl) msgEl.textContent = '通信モジュールの読み込みに失敗しました';
+      return;
+    }
+    try { await acc.deleteSession('current'); } catch (_) {
+      try { await acc.deleteSession({ sessionId: 'current' }); } catch (__) {}
+    }
+    try {
+      await acc.createEmailPasswordSession(APPWRITE_CFG.hostEmail, pw);
+    } catch (_) {
+      await acc.createEmailPasswordSession({
+        email: APPWRITE_CFG.hostEmail,
+        password: pw
+      });
+    }
+    if (pwEl) pwEl.value = '';
+    let ok = false;
+    try {
+      const u = await acc.get();
+      ok = !!u && u.email === APPWRITE_CFG.hostEmail;
+    } catch (_) {
+      ok = true;
+    }
+    setAuthed(ok);
+    done();
+    st(isHost ? '運営モード' : '未ログイン');
+    if (store) {
+      await refreshRoomOnce();
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = 'メールアドレスまたはパスワードが違います';
+    console.error(e);
+  }
+}
+
+async function startCloud(){
+  if(HOST){
+    setAuthed(false);
+    st('未ログイン');
+  } else {
+    st('同期中');
+  }
+
+  const { client: c, account: acc } = await ensureAuthClient();
+  if (!c || !acc) {
     st(HOST ? '未ログイン' : '同期中');
     if(HOST) showLoginModal();
     return;
   }
 
-  const { Client, Account, TablesDB, Databases } = mod;
-
-  client = new Client()
-    .setEndpoint(APPWRITE_CFG.endpoint)
-    .setProject(APPWRITE_CFG.projectId);
-  account = new Account(client);
-
-  if(TablesDB){
-    store = new TablesDB(client);
-    useTables = true;
-  } else {
-    store = new Databases(client);
-    useTables = false;
-  }
-
   try{
-    const channel = useTables
-      ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`
-      : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
-    client.subscribe(channel, res => {
-      if(res?.payload) applyRow(res.payload);
-    });
+    if(store){
+      const channel = useTables
+        ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`
+        : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
+      c.subscribe(channel, res => {
+        if(res?.payload) applyRow(res.payload);
+      });
+    }
   }catch(e){
     console.error('Realtime subscribe error:', e);
   }
 
   if(HOST){
-    const checkSession = async () => {
-      let ok = false;
-      try{
-        const u = await account.get();
-        ok = !!u && u.email === APPWRITE_CFG.hostEmail;
-      }catch(_){
-        ok = false;
-      }
-      setAuthed(ok);
-      if(!isHost){
-        showLoginModal();
-      }
-      done();
-      st(isHost ? '運営モード' : '未ログイン');
-    };
-
-    const doLogin = async () => {
-      $('#loginMsg').textContent = '';
-      const pw = $('#pw').value;
-      if(!pw){ $('#loginMsg').textContent = 'パスワードを入力してください'; return; }
-      try{
-        try{ await account.deleteSession('current'); }catch(_){
-          try{ await account.deleteSession({ sessionId: 'current' }); }catch(__){}
-        }
-        try{
-          await account.createEmailPasswordSession(APPWRITE_CFG.hostEmail, pw);
-        }catch(_){
-          await account.createEmailPasswordSession({
-            email: APPWRITE_CFG.hostEmail,
-            password: pw
-          });
-        }
-        $('#pw').value = '';
-        await checkSession();
-        await refreshRoomOnce();
-      }catch(e){
-        $('#loginMsg').textContent = 'メールアドレスまたはパスワードが違います';
-        console.error(e);
-      }
-    };
-
-    $('#loginGo').onclick = doLogin;
-    $('#pw').onkeydown = e => { if(e.key === 'Enter') doLogin(); };
-
-    await checkSession();
+    let ok = false;
+    try{
+      const u = await acc.get();
+      ok = !!u && u.email === APPWRITE_CFG.hostEmail;
+    }catch(_){
+      ok = false;
+    }
+    setAuthed(ok);
+    if(!isHost){
+      showLoginModal();
+    }
+    done();
+    st(isHost ? '運営モード' : '未ログイン');
     await refreshRoomOnce();
   } else {
     setAuthed(false);
@@ -1092,6 +1108,10 @@ function bindUI(){
     push({cg:{n:cg, skip:skipMode}});
     celebrate(skipMode);
   };
+  const loginBtn = $('#loginGo');
+  const pwInput = $('#pw');
+  if (loginBtn) loginBtn.onclick = submitHostLogin;
+  if (pwInput) pwInput.onkeydown = e => { if(e.key === 'Enter') submitHostLogin(); };
   $('#party').onclick = closeParty;
 }
 

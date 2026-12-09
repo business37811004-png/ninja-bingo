@@ -132,11 +132,10 @@ body{
 }
 #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d97706}
 
-/* スタートボタン押下後は上部タイトルを非表示 */
 .scroll-wrap{display:none}
 body.started .scroll-wrap{display:none!important}
 
-/* ステージ：1列化した分さらに大きく確保 */
+/* ステージ */
 .stage{
   flex:1 1 auto;
   min-height:230px;
@@ -169,10 +168,11 @@ body.started .scroll-wrap{display:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 .abs{position:absolute}
 .boom{
-  position:absolute;font-weight:900;font-size:1.7rem;letter-spacing:.04em;
+  position:absolute;font-weight:900;font-size:1.58rem;letter-spacing:.03em;
   color:#fef08a;-webkit-text-stroke:1.8px #0284c7;paint-order:stroke fill;
   text-shadow:0 3px 8px rgba(2,132,199,.35);
   pointer-events:none;z-index:8;
+  white-space:nowrap;
 }
 
 /* 抽選結果カード */
@@ -227,7 +227,7 @@ body.started .scroll-wrap{display:none!important}
 #go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d97706}
 #go:disabled{opacity:.48}
 
-/* 商品ボタン：文字なし・商品名が全部見える大きめサイズ（1列内に収まるflex調整） */
+/* 商品残数表示（運営・参加者どちらも見えるよう調整） */
 .prize-monitor{
   flex:1 1 auto;
   min-width:0;
@@ -265,13 +265,15 @@ body.started .scroll-wrap{display:none!important}
 .prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
 .prize-mon-empty{font-size:.7rem;font-weight:800;color:var(--mut);text-align:center}
 
-/* 絵文字/アイコン1個分のコンパクトボタン（1列固定） */
+/* 絵文字/アイコン1個分のコンパクトボタン */
 #cg,#gear,#reset,#viewerGear{
   width:46px;height:46px;flex-shrink:0;
   border:2.5px solid #ffffff;border-radius:16px;
   background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);
   color:var(--ink);font-size:1.25rem;
   box-shadow:0 0 0 2px rgba(56,189,248,.35), 0 3px 0 rgba(2,132,199,.18);
+  cursor:pointer;font-weight:900;touch-action:manipulation;
+  display:grid;place-items:center;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) #cg,
@@ -285,15 +287,16 @@ body.started .scroll-wrap{display:none!important}
 #cg:active,#gear:active,#reset:active,#viewerGear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
 
 .viewer-bar{
-  display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;width:100%;
+  display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;width:100%;
 }
 .vnote{
-  flex:1 1 auto;min-width:0;
+  width:118px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  text-align:center;font-size:.76rem;font-weight:900;color:#0369a1;
-  background:rgba(255,255,255,.9);padding:6px 10px;border:2px solid #ffffff;
+  text-align:center;font-size:.72rem;font-weight:900;color:#0369a1;
+  background:rgba(255,255,255,.9);padding:5px 8px;border:2px solid #ffffff;
   box-shadow:0 0 0 2px rgba(56,189,248,.35);
   border-radius:16px;
+  line-height:1.2;
 }
 
 .stat-line{
@@ -421,7 +424,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-/* お祝い画面（打ち上げ花火＋小判＋4色忍者） */
+/* お祝い画面 */
 #party{
   position:fixed;inset:0;z-index:90;
   background:
@@ -517,7 +520,7 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div class="ctrl">
-  <!-- 1列固定ボタン群（運営） -->
+  <!-- 運営側 1列 -->
   <div class="row host-only">
     <button type="button" id="go" aria-label="抽選" title="抽選">
       <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
@@ -532,15 +535,18 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="reset" aria-label="リセット" title="リセット">↺</button>
   </div>
 
-  <!-- 1列固定ボタン群（参加者） -->
+  <!-- 参加者側 1列（リアルタイム同期中・商品残数・🔑。同期中の重複文言なし） -->
   <div class="viewer-bar viewer-only">
     <div class="vnote">リアルタイム同期中</div>
+    <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
+      <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
+    </div>
     <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
   </div>
 
   <div class="stat-line">
     <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
-    <span id="st">初期化中...</span>
+    <span class="host-only" id="st">初期化中...</span>
   </div>
 </div>
 
@@ -571,24 +577,9 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="prize-list" id="prizeList"></div>
     </div>
 
-    <div class="sec-label">抽選演出</div>
+    <div class="sec-label">43種パフォーマンス（全43通り重複なし・毎回別演出）</div>
     <div class="modes" id="modes">
-      <button type="button" data-m="rand" class="on">おまかせ（毎回ランダム・重複回避）</button>
-      <button type="button" data-m="fire">火遁の術（赤忍者専用・数/大小/ハート変化）</button>
-      <button type="button" data-m="water">水遁の術（水色忍者専用・波紋/滴/ハート変化）</button>
-      <button type="button" data-m="thunder">雷遁の術（黄忍者専用・落雷変化）</button>
-      <button type="button" data-m="wind">風遁の術（緑忍者専用・旋風/舞変化）</button>
-      <button type="button" data-m="fight">忍びバトル</button>
-      <button type="button" data-m="kunai">忍び道具：クナイ乱舞</button>
-      <button type="button" data-m="smokeBomb">忍び道具：煙玉パフッ</button>
-      <button type="button" data-m="henshin">へんげの術</button>
-      <button type="button" data-m="kawari">変わり身の術</button>
-      <button type="button" data-m="trip">つまずきドジっ子</button>
-      <button type="button" data-m="dance">みんなで整列ダンス</button>
-      <button type="button" data-m="star">手裏剣を投げる</button>
-      <button type="button" data-m="chest">宝箱を開ける</button>
-      <button type="button" data-m="drum">和太鼓</button>
-      <button type="button" data-m="clone">分身の術</button>
+      <button type="button" data-m="auto43" class="on">43種すべて重複なし（自動進行）</button>
     </div>
 
     <div class="toggle-box">
@@ -789,17 +780,10 @@ const COLOR_LABELS = {
   '3': '色: 緑（岐阜＆豊橋）'
 };
 
-const ELEMENT_BY_COLOR = {
-  0: 'fire',    // 赤忍者 → 火遁専用
-  1: 'water',   // 水色忍者 → 水遁専用
-  2: 'thunder', // 黄色忍者 → 雷遁専用
-  3: 'wind'     // 緑忍者 → 風遁専用
-};
-
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
-let drawn = [], busy = false, mode = 'rand', colorMode = 'all', skipMode = false, prizes = [];
+let drawn = [], busy = false, colorMode = 'all', skipMode = false, prizes = [];
 let soundEnabled = true;
-let recentModes = [];
+let usedPatternIds = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
 /* Web Audio 効果音 */
@@ -846,6 +830,7 @@ const SFX = {
   thunder(){ playTone(140, 'sawtooth', 0.09, 0, 0.16, 55); playTone(1180, 'square', 0.14, 0.04, 0.09, 260); },
   wind(){ playTone(380, 'sine', 0.28, 0, 0.11, 740); playTone(620, 'triangle', 0.24, 0.08, 0.08, 310); },
   pop(){ playTone(440, 'sine', 0.1, 0, 0.12, 680); },
+  cheer(){ playTone(587.33, 'triangle', 0.12, 0, 0.11); playTone(880, 'triangle', 0.18, 0.09, 0.12); },
   trip(){ playTone(520, 'triangle', 0.11, 0, 0.11, 210); playTone(260, 'sine', 0.14, 0.12, 0.12, 390); },
   drum(){ playTone(130, 'sine', 0.18, 0, 0.18, 52); },
   reveal(){ playTone(523.25, 'triangle', 0.12, 0, 0.11); playTone(659.25, 'triangle', 0.12, 0.08, 0.11); playTone(783.99, 'triangle', 0.22, 0.16, 0.12); },
@@ -907,7 +892,7 @@ const flag=(n,w=28)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" st
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ツムツム風ぷっくり忍者 */
-function ninja(c, s = 76, pose = 0) {
+function ninja(c, s = 74, pose = 0) {
   const shadeMap = {
     '#fb7185': '#e11d48',
     '#38bdf8': '#0284c7',
@@ -958,335 +943,346 @@ const kunaiSvg=(s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><cir
 const heartOrb=(fill='#fb7185',s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 28C16 28 4 20 4 11.5C4 7.5 7.2 4.5 11 4.5C13.4 4.5 15.1 5.8 16 7.5C16.9 5.8 18.6 4.5 21 4.5C24.8 4.5 28 7.5 28 11.5C28 20 16 28 16 28Z" fill="${fill}" stroke="#ffffff" stroke-width="2"/></svg>`;
 
 function put(html,css){const d=document.createElement('div');d.className='abs';d.style.cssText=css||'';d.innerHTML=html;fx.appendChild(d);return d}
-function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.24) rotate(-3deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-3deg)',opacity:1}],{duration:360,fill:'forwards'});return b}
+function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.22) rotate(-3deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-3deg)',opacity:1}],{duration:360,fill:'forwards'});return b}
 const dist=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[q.left+q.width/2-p.left-p.width/2,q.top+q.height/2-p.top-p.height/2]};
 
-/* ハート形座標ヘルパー（0〜1の正規化座標） */
 function heartPoints(count){
   const pts = [];
   for(let i = 0; i < count; i++){
     const t = (i / count) * Math.PI * 2;
     const hx = 16 * Math.pow(Math.sin(t), 3);
     const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-    pts.push({
-      x: 50 + hx * 2.1,
-      y: 44 + hy * 2.2
-    });
+    pts.push({ x: 50 + hx * 2.1, y: 44 + hy * 2.2 });
   }
   return pts;
 }
 
-/* 演出定義：各属性専用＋忍びバトル＋忍び道具＋変化/変わり身/お茶目/群像 */
-const A = {
-  /* 赤忍者（k=0）専用：火遁（毎回、火の玉の数・大小・形/ハート型が変化） */
-  async fire(b){
-    SFX.fire();
-    const caster = put(ninja('#fb7185', 74, 2), 'left:50%;bottom:5%;margin-left:-37px;z-index:4');
-    const pattern = Math.floor(Math.random() * 3);
-    if(pattern === 0){
-      // ハート型火の玉
-      const pts = heartPoints(12);
-      pts.forEach((p, idx) => {
-        const orb = put(heartOrb(idx%2?'#fb7185':'#fde047', 22 + (idx%3)*4), `left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);z-index:3`);
-        orb.animate([
-          {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
-          {transform:'translate(-50%,-50%) scale(1.2)',opacity:1,offset:.55},
-          {transform:'translate(-50%,-68%) scale(.6)',opacity:0}
-        ],{duration:920,delay:idx*35,fill:'forwards'});
-      });
-      boom('火遁・恋火！','32%','8%');
-    } else if(pattern === 1){
-      // 大小ミックス連弾
-      const count = 8 + Math.floor(Math.random() * 11);
-      for(let i=0;i<count;i++){
-        const sz = 16 + Math.floor(Math.random() * 28);
-        const f = put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fef08a,#fb923c 55%,#ef4444);border:2px solid #ffffff;box-shadow:0 0 12px rgba(251,113,133,.85)"></div>`, `left:${8+Math.random()*84}%;bottom:-24px;z-index:3`);
-        f.animate([
-          {transform:'translateY(0) scale(.5)',opacity:1},
-          {transform:`translate(${(Math.random()-.5)*70}px,-${90+Math.random()*110}px) scale(1.2)`,opacity:0}
-        ],{duration:760+Math.random()*420,delay:i*35,fill:'forwards',easing:'ease-out'});
-      }
-      boom(`火遁・${count}連弾！`,'28%','10%');
-    } else {
-      // 大玉＋小玉の二重リング
-      for(let i=0;i<10;i++){
-        const ang = (i/10)*Math.PI*2;
-        const sz = i%2===0 ? 30 : 16;
-        const f = put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fef9c3,#fb7185);border:2px solid #ffffff"></div>`, `left:50%;top:42%;margin-left:-${sz/2}px;margin-top:-${sz/2}px;z-index:3`);
-        f.animate([
-          {transform:'translate(0,0) scale(.3)',opacity:1},
-          {transform:`translate(${Math.cos(ang)*88}px,${Math.sin(ang)*58}px) scale(1.15)`,opacity:0}
-        ],{duration:820,fill:'forwards'});
-      }
-      boom('火遁・輪舞！','33%','10%');
-    }
-    await wait(960);
-    caster.remove();
-  },
+/*
+  全43種類の固有パフォーマンス（onlyColor: 0=赤, 1=水色, 2=黄, 3=緑, null=全色対応）
+  一度使ったIDは43種すべて出るまで繰り返さない！
+*/
+const PATTERNS = [
+  // 火遁（赤 k=0 専用：5種）
+  { id:'P01', onlyColor:0, label:'火遁・恋ハート火玉', async run(b){
+    SFX.fire(); const c = put(ninja('#fb7185',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    heartPoints(12).forEach((p,i)=>{ const o = put(heartOrb(i%2?'#fb7185':'#fde047',24),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
+      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2)',opacity:1,offset:.55},{transform:'translate(-50%,-68%) scale(.6)',opacity:0}],{duration:880,delay:i*32,fill:'forwards'}); });
+    boom('火遁・恋ハート！','26%','8%'); await wait(880); c.remove();
+  }},
+  { id:'P02', onlyColor:0, label:'火遁・大小15連火玉', async run(b){
+    SFX.fire(); const c = put(ninja('#fb7185',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<15;i++){ const sz=14+(i%4)*7; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fef08a,#fb923c 55%,#ef4444);border:2px solid #fff"></div>`,`left:${8+Math.random()*84}%;bottom:-24px;z-index:3`);
+      f.animate([{transform:'translateY(0) scale(.5)',opacity:1},{transform:`translate(${(Math.random()-.5)*70}px,-${95+Math.random()*100}px) scale(1.2)`,opacity:0}],{duration:760+i*25,delay:i*30,fill:'forwards'}); }
+    boom('火遁・15連火玉！','26%','10%'); await wait(880); c.remove();
+  }},
+  { id:'P03', onlyColor:0, label:'火遁・ダブルリング火炎', async run(b){
+    SFX.fire(); const c = put(ninja('#fb7185',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<12;i++){ const ang=(i/12)*Math.PI*2; const sz=i%2===0?28:15; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fff,#fb7185);border:2px solid #fde047"></div>`,`left:50%;top:42%;margin-left:-${sz/2}px;margin-top:-${sz/2}px;z-index:3`);
+      f.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(ang)*92}px,${Math.sin(ang)*58}px) scale(1.15)`,opacity:0}],{duration:820,fill:'forwards'}); }
+    boom('火遁・炎の輪！','28%','10%'); await wait(850); c.remove();
+  }},
+  { id:'P04', onlyColor:0, label:'火遁・上空花火火玉', async run(b){
+    SFX.fire(); const c = put(ninja('#fb7185',72,0),'left:16%;bottom:6%;z-index:4');
+    for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2; const s=put(star('#fde047',24),'left:62%;top:32%;z-index:3');
+      s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*76}px,${Math.sin(a)*54}px) rotate(180deg) scale(1.1)`,opacity:0}],{duration:760,fill:'forwards'}); }
+    boom('火遁・星火！','32%','10%'); await wait(820); c.remove();
+  }},
+  { id:'P05', onlyColor:0, label:'火遁・ぽかぽか焚き火', async run(b){
+    SFX.fire(); const c = put(ninja('#fb7185',74,2),'left:50%;bottom:6%;margin-left:-37px;z-index:4');
+    for(let i=0;i<8;i++){ const f=put(heartOrb('#fb923c',22+(i%3)*5),`left:${30+i*5}%;bottom:24%;z-index:3`);
+      f.animate([{transform:'translateY(0) scale(.7)',opacity:1},{transform:`translate(${(i-3.5)*14}px,-75px) scale(1.15)`,opacity:0}],{duration:780,delay:i*45,fill:'forwards'}); }
+    boom('火遁・ぬくもり！','28%','10%'); await wait(820); c.remove();
+  }},
 
-  /* 水色忍者（k=1）専用：水遁（滴・波紋・ハート水滴など変化） */
-  async water(b){
-    SFX.water();
-    const caster = put(ninja('#38bdf8', 74, 1), 'left:50%;bottom:5%;margin-left:-37px;z-index:4');
-    const pattern = Math.floor(Math.random() * 3);
-    if(pattern === 0){
-      const pts = heartPoints(10);
-      pts.forEach((p, idx) => {
-        const d = put(heartOrb('#38bdf8', 22 + (idx%2)*6), `left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%);z-index:3`);
-        d.animate([
-          {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
-          {transform:'translate(-50%,-50%) scale(1.18)',opacity:1,offset:.5},
-          {transform:'translate(-50%,-30%) scale(.7)',opacity:0}
-        ],{duration:880,delay:idx*40,fill:'forwards'});
-      });
-      boom('水遁・雫ハート！','28%','8%');
-    } else if(pattern === 1){
-      for(let r=0;r<3;r++){
-        const ring = put('','left:50%;top:44%;width:64px;height:64px;margin-left:-32px;margin-top:-32px;border-radius:50%;border:3.5px solid #ffffff;box-shadow:0 0 14px rgba(56,189,248,.9);z-index:3');
-        ring.animate([
-          {transform:'scale(.3)',opacity:1},
-          {transform:'scale(2.5)',opacity:0}
-        ],{duration:780,delay:r*160,fill:'forwards'});
-      }
-      boom('水遁・渦潮！','33%','10%');
-    } else {
-      const count = 10 + Math.floor(Math.random() * 10);
-      for(let i=0;i<count;i++){
-        const w = 14 + Math.floor(Math.random() * 14);
-        const drop = put(`<div style="width:${w}px;height:${Math.round(w*1.3)}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#38bdf8);border:2px solid #ffffff"></div>`, `left:${6+Math.random()*88}%;top:-24px;z-index:3`);
-        drop.animate([
-          {transform:'translate(0,0) scale(.7)',opacity:1},
-          {transform:`translate(${(Math.random()-.5)*85}px,165px) scale(1.15)`,opacity:0}
-        ],{duration:760+Math.random()*360,delay:i*35,fill:'forwards',easing:'ease-in'});
-      }
-      boom('水遁・滝しぶき！','28%','10%');
-    }
-    await wait(940);
-    caster.remove();
-  },
+  // 水遁（水色 k=1 専用：5種）
+  { id:'P06', onlyColor:1, label:'水遁・ハート水滴', async run(b){
+    SFX.water(); const c = put(ninja('#38bdf8',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    heartPoints(10).forEach((p,i)=>{ const o=put(heartOrb('#38bdf8',22+(i%2)*6),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
+      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.18)',opacity:1,offset:.5},{transform:'translate(-50%,-30%) scale(.7)',opacity:0}],{duration:860,delay:i*38,fill:'forwards'}); });
+    boom('水遁・雫ハート！','26%','8%'); await wait(880); c.remove();
+  }},
+  { id:'P07', onlyColor:1, label:'水遁・三重波紋', async run(b){
+    SFX.water(); const c = put(ninja('#38bdf8',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let r=0;r<3;r++){ const ring=put('','left:50%;top:44%;width:62px;height:62px;margin-left:-31px;margin-top:-31px;border-radius:50%;border:3.5px solid #fff;box-shadow:0 0 14px rgba(56,189,248,.9);z-index:3');
+      ring.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(2.5)',opacity:0}],{duration:760,delay:r*150,fill:'forwards'}); }
+    boom('水遁・波紋！','32%','10%'); await wait(860); c.remove();
+  }},
+  { id:'P08', onlyColor:1, label:'水遁・きらきらシャワー', async run(b){
+    SFX.water(); const c = put(ninja('#38bdf8',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<16;i++){ const w=12+(i%3)*6; const d=put(`<div style="width:${w}px;height:${Math.round(w*1.3)}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#38bdf8);border:2px solid #fff"></div>`,`left:${6+Math.random()*88}%;top:-24px;z-index:3`);
+      d.animate([{transform:'translate(0,0) scale(.7)',opacity:1},{transform:`translate(${(Math.random()-.5)*80}px,160px) scale(1.15)`,opacity:0}],{duration:740+i*25,delay:i*30,fill:'forwards'}); }
+    boom('水遁・シャワー！','26%','10%'); await wait(860); c.remove();
+  }},
+  { id:'P09', onlyColor:1, label:'水遁・バブルジャンプ', async run(b){
+    SFX.pop(); const c = put(ninja('#38bdf8',72,2),'left:50%;bottom:6%;margin-left:-36px;z-index:4');
+    for(let i=0;i<9;i++){ const sz=18+(i%3)*10; const bbl=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:rgba(255,255,255,.55);border:2.5px solid #fff"></div>`,`left:${18+i*8}%;bottom:18%;z-index:3`);
+      bbl.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${110+i*8}px) scale(1.15)`,opacity:0}],{duration:800,delay:i*40,fill:'forwards'}); }
+    boom('水遁・泡あわ！','28%','10%'); await wait(820); c.remove();
+  }},
+  { id:'P10', onlyColor:1, label:'水遁・虹しぶきアーチ', async run(b){
+    SFX.water(); const c = put(ninja('#38bdf8',72,1),'left:15%;bottom:6%;z-index:4');
+    for(let i=0;i<11;i++){ const t=i/10; const x=22+t*56; const y=58-Math.sin(t*Math.PI)*34;
+      const d=put(`<div style="width:16px;height:16px;border-radius:50%;background:#e0f2fe;border:2px solid #38bdf8"></div>`,`left:${x}%;top:${y}%;z-index:3`);
+      d.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.5},{transform:'scale(.5)',opacity:0}],{duration:760,delay:i*40,fill:'forwards'}); }
+    boom('水遁・虹しぶき！','28%','10%'); await wait(820); c.remove();
+  }},
 
-  /* 黄色忍者（k=2）専用：雷遁 */
-  async thunder(b){
-    SFX.thunder();
-    const caster = put(ninja('#facc15', 74, 3), 'left:50%;bottom:5%;margin-left:-37px;z-index:4');
-    const strikes = 1 + Math.floor(Math.random() * 3);
+  // 雷遁（黄色 k=2 専用：5種）
+  { id:'P11', onlyColor:2, label:'雷遁・二連スパーク', async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
     const fl = put('','inset:0;background:#fef9c3;opacity:0;z-index:4');
-    for(let i=0;i<strikes;i++){
-      const lx = 22 + ((i * 27 + Math.floor(Math.random()*16)) % 58);
-      const bolt = put('<svg width="78" height="160" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#ffffff" stroke-width="3.5"/></svg>',`left:${lx}%;top:-10px;margin-left:-39px;z-index:5`);
+    for(let i=0;i<2;i++){ const bolt=put('<svg width="74" height="150" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="3.5"/></svg>',`left:${34+i*32}%;top:-8px;margin-left:-37px;z-index:5`);
       fl.animate([{opacity:0},{opacity:.65},{opacity:0}],{duration:150});
-      bolt.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1.1)'},{opacity:0,transform:'scale(.9)'}],{duration:220,fill:'forwards'});
-      await wait(210);
-    }
-    boom(`雷遁・${strikes}閃！`,'32%','12%');
-    await wait(650);
-    caster.remove();
-  },
+      bolt.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:210,fill:'forwards'}); await wait(210); }
+    boom('雷遁・二連閃！','28%','12%'); await wait(620); c.remove();
+  }},
+  { id:'P12', onlyColor:2, label:'雷遁・星電サークル', async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<8;i++){ const a=(i/8)*Math.PI*2; const s=put(star('#fde047',24),'left:50%;top:40%;margin-left:-12px;margin-top:-12px;z-index:4');
+      s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*84}px,${Math.sin(a)*56}px) rotate(240deg) scale(1.15)`,opacity:0}],{duration:740,fill:'forwards'}); }
+    boom('雷遁・星電！','30%','10%'); await wait(760); c.remove();
+  }},
+  { id:'P13', onlyColor:2, label:'雷遁・ハートピカチュウ風閃光', async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    heartPoints(10).forEach((p,i)=>{ const o=put(star('#fde047',20),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
+      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(.4)',opacity:0}],{duration:780,delay:i*35,fill:'forwards'}); });
+    boom('雷遁・ハート閃！','26%','8%'); await wait(780); c.remove();
+  }},
+  { id:'P14', onlyColor:2, label:'雷遁・ジグザグ走る電光', async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',72,1),'left:16%;bottom:6%;z-index:4');
+    const z = put('<svg width="160" height="60" viewBox="0 0 160 60"><polyline points="6,45 36,14 68,46 102,12 136,44 154,18" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>','left:34%;top:26%;z-index:4');
+    z.animate([{strokeDasharray:'0 300',opacity:1},{strokeDasharray:'300 0',opacity:1,offset:.7},{opacity:0}],{duration:720,fill:'forwards'});
+    boom('雷遁・疾走電！','28%','10%'); await wait(740); c.remove();
+  }},
+  { id:'P15', onlyColor:2, label:'雷遁・三連ライトニング', async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    [24,50,76].forEach((lx,idx)=>{ const bEl=put('<svg width="56" height="120" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="3"/></svg>',`left:${lx}%;top:0;margin-left:-28px;z-index:4`);
+      bEl.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'translateY(0)',offset:.4},{opacity:0}],{duration:420,delay:idx*120,fill:'forwards'}); });
+    boom('雷遁・三閃！','32%','12%'); await wait(760); c.remove();
+  }},
 
-  /* 緑忍者（k=3）専用：風遁 */
-  async wind(b){
-    SFX.wind();
-    const caster = put(ninja('#34d399', 74, 0), 'left:50%;bottom:5%;margin-left:-37px;z-index:4');
-    const dir = Math.random() > 0.5 ? 1 : -1;
-    for(let i=0;i<9;i++){
-      const gust = put(`<div style="width:${95 + Math.floor(Math.random()*55)}px;height:9px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(52,211,153,.9),#ffffff)"></div>`, `left:${dir>0?'-130px':'105%'};top:${14+i*9}%;z-index:3`);
-      gust.animate([
-        {transform:'translateX(0) scaleY(.8)',opacity:0},
-        {transform:`translateX(${dir*240}px) scaleY(1.25)`,opacity:.95,offset:.5},
-        {transform:`translateX(${dir*520}px) scaleY(.7)`,opacity:0}
-      ],{duration:600+i*40,delay:i*45,fill:'forwards',easing:'ease-out'});
-    }
-    for(let j=0;j<8;j++){
-      const p = put(sakuraPetal(20 + (j%2)*6), `left:${15+Math.random()*70}%;top:${15+Math.random()*50}%;z-index:4`);
-      p.animate([
-        {transform:'translate(0,0) rotate(0)',opacity:1},
-        {transform:`translate(${dir*140}px,${(Math.random()-.5)*80}px) rotate(360deg)`,opacity:0}
-      ],{duration:820,delay:j*50,fill:'forwards'});
-    }
-    boom('風遁・疾風！','32%','10%');
-    await wait(920);
-    caster.remove();
-  },
+  // 風遁（緑 k=3 専用：5種）
+  { id:'P16', onlyColor:3, label:'風遁・右向き疾風＆花びら', async run(b){
+    SFX.wind(); const c = put(ninja('#34d399',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<8;i++){ const g=put(`<div style="width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,transparent,#34d399,#fff)"></div>`,`left:-120px;top:${16+i*9}%;z-index:3`);
+      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(240px)',opacity:.95,offset:.5},{transform:'translateX(500px)',opacity:0}],{duration:580+i*35,delay:i*40,fill:'forwards'}); }
+    boom('風遁・右疾風！','28%','10%'); await wait(840); c.remove();
+  }},
+  { id:'P17', onlyColor:3, label:'風遁・左向きつむじ風', async run(b){
+    SFX.wind(); const c = put(ninja('#34d399',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<8;i++){ const g=put(`<div style="width:110px;height:8px;border-radius:999px;background:linear-gradient(270deg,transparent,#34d399,#fff)"></div>`,`left:105%;top:${16+i*9}%;z-index:3`);
+      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(-240px)',opacity:.95,offset:.5},{transform:'translateX(-500px)',opacity:0}],{duration:580+i*35,delay:i*40,fill:'forwards'}); }
+    boom('風遁・左旋風！','28%','10%'); await wait(840); c.remove();
+  }},
+  { id:'P18', onlyColor:3, label:'風遁・桜吹雪ハート', async run(b){
+    SFX.wind(); const c = put(ninja('#34d399',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    heartPoints(12).forEach((p,i)=>{ const s=put(sakuraPetal(22),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
+      s.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2) rotate(180deg)',opacity:1,offset:.5},{transform:'translate(60px,-50px) rotate(360deg)',opacity:0}],{duration:880,delay:i*35,fill:'forwards'}); });
+    boom('風遁・桜ハート！','26%','8%'); await wait(880); c.remove();
+  }},
+  { id:'P19', onlyColor:3, label:'風遁・そよ風くるくる', async run(b){
+    SFX.wind(); const c = put(ninja('#34d399',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<7;i++){ const p=put(star('#bbf7d0',22),`left:${15+i*11}%;top:28%;z-index:3`);
+      p.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${i%2?-42:42}px) rotate(540deg)`,opacity:0}],{duration:820,delay:i*55,fill:'forwards'}); }
+    boom('風遁・そよ風！','30%','10%'); await wait(820); c.remove();
+  }},
+  { id:'P20', onlyColor:3, label:'風遁・リーフダンス', async run(b){
+    SFX.wind(); const c = put(ninja('#34d399',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
+    for(let i=0;i<10;i++){ const leaf=put(`<div style="width:16px;height:10px;border-radius:100% 0 100% 0;background:#34d399;border:1.5px solid #fff"></div>`,`left:${10+Math.random()*80}%;top:15%;z-index:3`);
+      leaf.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*140}px,110px) rotate(420deg)`,opacity:0}],{duration:840,delay:i*45,fill:'forwards'}); }
+    boom('風遁・葉舞！','32%','10%'); await wait(840); c.remove();
+  }},
 
-  /* 忍びバトル */
-  async fight(b){
-    SFX.shuriken();
-    const col = D[b.k][2];
-    const l = put(ninja('#94a3b8', 76, 2), 'left:-85px;top:33%;z-index:3');
-    const r = put(ninja(col, 76, 0), 'right:-85px;top:33%;z-index:3');
+  // 友情・協力・交流パフォーマンス（10種）
+  { id:'P21', onlyColor:null, label:'友情ハイタッチ協力', async run(b){
+    SFX.cheer(); const col = D[b.k][2]; const buddy = D[(b.k+1)%4][2];
+    const l = put(ninja(col,72,3),'left:14%;top:32%;z-index:4');
+    const r = put(ninja(buddy,72,0),'right:14%;top:32%;z-index:4');
     await Promise.all([
-      l.animate([{left:'-85px'},{left:'22%'},{left:'17%'},{left:'25%'}],{duration:540,easing:'ease-out',fill:'forwards'}).finished,
-      r.animate([{right:'-85px'},{right:'22%'},{right:'17%'},{right:'25%'}],{duration:540,easing:'ease-out',fill:'forwards'}).finished
+      l.animate([{transform:'translateX(0)'},{transform:'translateX(44px) rotate(8deg)'},{transform:'translateX(32px)'}],{duration:560,fill:'forwards'}).finished,
+      r.animate([{transform:'translateX(0)'},{transform:'translateX(-44px) rotate(-8deg)'},{transform:'translateX(-32px)'}],{duration:560,fill:'forwards'}).finished
     ]);
-    const spark = put(star('#fde047', 64), 'left:50%;top:32%;margin-left:-32px;z-index:6');
-    spark.animate([{transform:'scale(.2) rotate(0)',opacity:1},{transform:'scale(1.35) rotate(90deg)',opacity:0}],{duration:460,fill:'forwards'});
-    boom('忍びバトル！','26%','8%');
-    await wait(620);
-  },
+    const h = put(heartOrb('#fb7185',32),'left:50%;top:18%;margin-left:-16px;z-index:6');
+    h.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.5},{transform:'translateY(-18px) scale(1)',opacity:0}],{duration:620,fill:'forwards'});
+    boom('ナイス協力！','28%','7%'); await wait(540);
+  }},
+  { id:'P22', onlyColor:null, label:'4色なかよし手つなぎ輪', async run(b){
+    SFX.cheer(); const g = put('<div style="display:flex;gap:6px;align-items:flex-end"></div>','left:50%;top:28%;transform:translateX(-50%);z-index:4');
+    g.innerHTML = D.map((d,idx)=>`<div style="animation:tsumBounce .45s ease-in-out ${idx*.08}s infinite alternate">${ninja(d[2],56,idx)}</div>`).join('');
+    boom('みんななかよし！','25%','7%'); await wait(880);
+  }},
+  { id:'P23', onlyColor:null, label:'手裏剣パス連携リレー', async run(b){
+    SFX.shuriken(); const col = D[b.k][2]; const buddy = D[(b.k+2)%4][2];
+    const n1 = put(ninja(col,68,3),'left:10%;top:34%;z-index:4');
+    const n2 = put(ninja(buddy,68,0),'right:10%;top:34%;z-index:4');
+    const s = put(star('#fde047',34),'left:24%;top:40%;z-index:5');
+    await s.animate([{transform:'translateX(0) rotate(0)'},{transform:'translateX(185px) translateY(-22px) rotate(540deg)'}],{duration:520,fill:'forwards'}).finished;
+    boom('連携パス！','30%','9%'); await wait(560);
+  }},
+  { id:'P24', onlyColor:null, label:'おすそ分け金小判プレゼント', async run(b){
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,72,1),'left:20%;top:32%;z-index:4');
+    for(let i=0;i<5;i++){ const kEl=put(verticalKoban(30),`left:${44+i*7}%;top:34%;z-index:5`);
+      kEl.animate([{transform:'scale(.4)',opacity:0},{transform:'translateY(-22px) scale(1.1)',opacity:1,offset:.5},{transform:'translateY(18px) scale(.9)',opacity:0}],{duration:720,delay:i*75,fill:'forwards'}); }
+    boom('おすそ分け！','28%','9%'); await wait(760);
+  }},
+  { id:'P25', onlyColor:null, label:'応援エールぽんぽん', async run(b){
+    SFX.cheer(); const col = D[b.k][2]; const n = put(ninja(col,74,2),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    for(let i=0;i<6;i++){ const s=put(star(i%2?'#fde047':'#fbcfe8',24),`left:${18+i*12}%;top:${18+(i%2)*14}%;z-index:3`);
+      s.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25) rotate(90deg)',opacity:1,offset:.5},{transform:'scale(.5)',opacity:0}],{duration:720,delay:i*50,fill:'forwards'}); }
+    boom('応援エール！','30%','8%'); await wait(760);
+  }},
+  { id:'P26', onlyColor:null, label:'お団子シェアお茶目タイム', async run(b){
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    const dango = put('<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="width:18px;height:18px;border-radius:50%;background:#fbcfe8;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#fef9c3;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#bbf7d0;border:2px solid #fff"></span></div>','right:20%;top:32%;z-index:5');
+    dango.animate([{transform:'scale(.4) rotate(-12deg)',opacity:0},{transform:'scale(1.15) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:520,fill:'forwards'});
+    boom('もぐもぐ交流！','26%','8%'); await wait(720);
+  }},
+  { id:'P27', onlyColor:null, label:'合体ポーズ・ハート結成', async run(b){
+    SFX.cheer(); const col = D[b.k][2]; const n = put(ninja(col,74,3),'left:50%;top:32%;margin-left:-37px;z-index:4');
+    const h = put(heartOrb('#fb7185',46),'left:50%;top:10%;margin-left:-23px;z-index:5');
+    h.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:560,fill:'forwards'});
+    boom('ハッピー交流！','26%','7%'); await wait(740);
+  }},
+  { id:'P28', onlyColor:null, label:'花道エスコート登場', async run(b){
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    for(let i=0;i<10;i++){ const p=put(sakuraPetal(20),`left:${12+i*8}%;top:${14+(i%3)*12}%;z-index:3`);
+      p.animate([{transform:'translateY(-10px) rotate(0)',opacity:0},{transform:'translateY(36px) rotate(220deg)',opacity:1,offset:.5},{transform:'translateY(75px) rotate(420deg)',opacity:0}],{duration:820,delay:i*45,fill:'forwards'}); }
+    boom('ようこそ！','32%','8%'); await wait(780);
+  }},
+  { id:'P29', onlyColor:null, label:'2人組シンクロジャンプ', async run(b){
+    SFX.pop(); const col = D[b.k][2]; const buddy = D[(b.k+3)%4][2];
+    const a = put(ninja(col,68,2),'left:28%;top:32%;z-index:4');
+    const c = put(ninja(buddy,68,2),'right:28%;top:32%;z-index:4');
+    await Promise.all([
+      a.animate([{transform:'translateY(0)'},{transform:'translateY(-28px)'},{transform:'translateY(0)'}],{duration:520,iterations:2}).finished,
+      c.animate([{transform:'translateY(0)'},{transform:'translateY(-28px)'},{transform:'translateY(0)'}],{duration:520,iterations:2}).finished
+    ]);
+    boom('ぴょんっ！','34%','8%'); await wait(320);
+  }},
+  { id:'P30', onlyColor:null, label:'みんなで万歳ウェーブ', async run(b){
+    SFX.cheer(); const w = put('<div style="display:flex;gap:8px;align-items:flex-end"></div>','left:50%;top:28%;transform:translateX(-50%);z-index:4');
+    w.innerHTML = D.map((d,i)=>`<div style="animation:tsumBounce .38s ease-in-out ${i*.12}s infinite alternate">${ninja(d[2],54,i)}</div>`).join('');
+    boom('わーい！','34%','7%'); await wait(860);
+  }},
 
-  /* 忍び道具：クナイ乱舞 */
-  async kunai(b){
-    SFX.kunai();
-    const col = D[b.k][2];
-    const caster = put(ninja(col, 72, 3), 'left:6%;bottom:8%;z-index:4');
-    const count = 5 + Math.floor(Math.random() * 4);
-    for(let i=0;i<count;i++){
-      const kEl = put(kunaiSvg(38), `left:16%;top:${24 + i*9}%;z-index:5`);
-      kEl.animate([
-        {transform:'translate(0,0) rotate(-12deg) scale(.8)',opacity:1},
-        {transform:`translate(${210 + Math.random()*70}px,${(Math.random()-.5)*40}px) rotate(18deg) scale(1.1)`,opacity:0}
-      ],{duration:520,delay:i*75,fill:'forwards',easing:'ease-in'});
-    }
-    boom('クナイ術！','34%','10%');
-    await wait(860);
-    caster.remove();
-  },
-
-  /* 忍び道具：煙玉 */
-  async smokeBomb(b){
-    SFX.smokeBomb();
-    const col = D[b.k][2];
-    const bomb = put('<div style="width:28px;height:28px;border-radius:50%;background:#334155;border:2.5px solid #ffffff;box-shadow:0 4px 10px rgba(0,0,0,.3)"></div>','left:50%;top:36%;margin-left:-14px;z-index:4');
-    await bomb.animate([{transform:'translateY(-30px) scale(.8)'},{transform:'translateY(26px) scale(1.1)'}],{duration:340,fill:'forwards'}).finished;
+  // 忍び道具・変化・変わり身・お茶目・バトル・連続技・必殺技（13種）
+  { id:'P31', onlyColor:null, label:'忍びバトル・一騎打ち', async run(b){
+    SFX.shuriken(); const col = D[b.k][2];
+    const l = put(ninja('#94a3b8',74,2),'left:-80px;top:33%;z-index:3');
+    const r = put(ninja(col,74,0),'right:-80px;top:33%;z-index:3');
+    await Promise.all([
+      l.animate([{left:'-80px'},{left:'22%'},{left:'17%'},{left:'25%'}],{duration:520,fill:'forwards'}).finished,
+      r.animate([{right:'-80px'},{right:'22%'},{right:'17%'},{right:'25%'}],{duration:520,fill:'forwards'}).finished
+    ]);
+    const sp = put(star('#fde047',58),'left:50%;top:32%;margin-left:-29px;z-index:6');
+    sp.animate([{transform:'scale(.2) rotate(0)',opacity:1},{transform:'scale(1.3) rotate(90deg)',opacity:0}],{duration:440,fill:'forwards'});
+    boom('忍びバトル！','26%','8%'); await wait(560);
+  }},
+  { id:'P32', onlyColor:null, label:'クナイ三連投げ', async run(b){
+    SFX.kunai(); const col = D[b.k][2]; const n = put(ninja(col,70,3),'left:8%;bottom:8%;z-index:4');
+    for(let i=0;i<3;i++){ const kEl=put(kunaiSvg(36),`left:18%;top:${28+i*12}%;z-index:5`);
+      kEl.animate([{transform:'translate(0,0) rotate(-10deg)',opacity:1},{transform:'translate(220px,0) rotate(15deg) scale(1.1)',opacity:0}],{duration:460,delay:i*90,fill:'forwards'}); }
+    boom('クナイ三連！','30%','10%'); await wait(760); n.remove();
+  }},
+  { id:'P33', onlyColor:null, label:'煙玉ドロン出現', async run(b){
+    SFX.smokeBomb(); const col = D[b.k][2];
+    const bomb = put('<div style="width:26px;height:26px;border-radius:50%;background:#334155;border:2.5px solid #fff"></div>','left:50%;top:36%;margin-left:-13px;z-index:4');
+    await bomb.animate([{transform:'translateY(-24px)'},{transform:'translateY(20px) scale(1.1)'}],{duration:300,fill:'forwards'}).finished;
     bomb.remove();
-    for(let i=0;i<14;i++){
-      const puff = put('','left:50%;top:46%;width:68px;height:68px;border-radius:50%;background:radial-gradient(#ffffff 35%,#e2e8f0 75%,transparent);z-index:5');
-      const a = (i/14)*Math.PI*2;
-      const rad = 45 + Math.random()*55;
-      puff.animate([
-        {transform:'translate(-50%,-50%) scale(.3)',opacity:.95},
-        {transform:`translate(calc(-50% + ${Math.cos(a)*rad}px),calc(-50% + ${Math.sin(a)*rad*.7}px)) scale(1.85)`,opacity:0}
-      ],{duration:820,fill:'forwards'});
-    }
-    boom('煙玉パフッ！','28%','10%');
-    await wait(720);
-  },
-
-  /* へんげの術 */
-  async henshin(b){
-    SFX.pop();
-    const col = D[b.k][2];
-    const prop = put('<div style="padding:8px 16px;border-radius:999px;background:#fef08a;border:3px solid #ffffff;color:#451a03;font-weight:900;font-size:1.05rem;box-shadow:0 6px 14px rgba(0,0,0,.2)">ぷっくり変身中...</div>','left:50%;top:40%;transform:translateX(-50%);z-index:4');
-    await prop.animate([{transform:'translateX(-50%) scale(.5) rotate(-8deg)'},{transform:'translateX(-50%) scale(1.12) rotate(8deg)'},{transform:'translateX(-50%) scale(1) rotate(0)'}],{duration:480}).finished;
-    prop.remove();
-    const n = put(ninja(col, 78, 1), 'left:50%;top:30%;margin-left:-39px;z-index:5');
-    n.animate([{transform:'scale(.2) rotate(-25deg)',opacity:0},{transform:'scale(1.18) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:400,fill:'forwards'});
-    boom('へんげ！','36%','8%');
-    await wait(720);
-  },
-
-  /* 変わり身の術 */
-  async kawari(b){
-    SFX.shuriken();
-    const col = D[b.k][2];
-    const log = put('<svg width="92" height="50" viewBox="0 0 100 56"><rect x="10" y="14" width="80" height="28" rx="14" fill="#d97706" stroke="#ffffff" stroke-width="3"/><ellipse cx="16" cy="28" rx="7" ry="13" fill="#fef3c7" stroke="#92400e" stroke-width="2"/></svg>','left:50%;top:42%;margin-left:-46px;z-index:4');
-    await log.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(-20deg) scale(1.1)'},{transform:'rotate(18deg) scale(.4)',opacity:0}],{duration:480,fill:'forwards'}).finished;
+    for(let i=0;i<12;i++){ const a=(i/12)*Math.PI*2; const p=put('','left:50%;top:45%;width:60px;height:60px;border-radius:50%;background:radial-gradient(#fff 35%,#e2e8f0 75%,transparent);z-index:5');
+      p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:`translate(calc(-50% + ${Math.cos(a)*70}px),calc(-50% + ${Math.sin(a)*48}px)) scale(1.75)`,opacity:0}],{duration:740,fill:'forwards'}); }
+    boom('煙玉ドロン！','28%','10%'); await wait(680);
+  }},
+  { id:'P34', onlyColor:null, label:'へんげの術・ぷっくり変身', async run(b){
+    SFX.pop(); const col = D[b.k][2];
+    const tag = put('<div style="padding:7px 14px;border-radius:999px;background:#fef08a;border:2.5px solid #fff;color:#451a03;font-weight:900;font-size:1rem">へんげ中…</div>','left:50%;top:40%;transform:translateX(-50%);z-index:4');
+    await tag.animate([{transform:'translateX(-50%) scale(.6)'},{transform:'translateX(-50%) scale(1.12)'}],{duration:420,fill:'forwards'}).finished;
+    tag.remove();
+    const n = put(ninja(col,76,1),'left:50%;top:30%;margin-left:-38px;z-index:5');
+    n.animate([{transform:'scale(.2) rotate(-20deg)',opacity:0},{transform:'scale(1.15) rotate(6deg)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,fill:'forwards'});
+    boom('へんげ成功！','30%','8%'); await wait(680);
+  }},
+  { id:'P35', onlyColor:null, label:'変わり身の術・丸太入れ替わり', async run(b){
+    SFX.shuriken(); const col = D[b.k][2];
+    const log = put('<svg width="88" height="48" viewBox="0 0 100 56"><rect x="10" y="14" width="80" height="28" rx="14" fill="#d97706" stroke="#fff" stroke-width="3"/><ellipse cx="16" cy="28" rx="7" ry="13" fill="#fef3c7" stroke="#92400e" stroke-width="2"/></svg>','left:50%;top:42%;margin-left:-44px;z-index:4');
+    await log.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(16deg) scale(.4)',opacity:0}],{duration:440,fill:'forwards'}).finished;
     log.remove();
-    const n = put(ninja(col, 78, 0), 'left:50%;top:30%;margin-left:-39px;z-index:5');
-    n.animate([{transform:'translateY(22px) scale(.8)',opacity:0},{transform:'translateY(0) scale(1.1)',opacity:1}],{duration:340,fill:'forwards'});
-    boom('変わり身！','32%','8%');
-    await wait(700);
-  },
-
-  /* つまずきドジっ子 */
-  async trip(b){
-    SFX.trip();
-    const col = D[b.k][2];
-    const n = put(ninja(col, 76, 2), 'left:15%;top:32%;z-index:4');
+    const n = put(ninja(col,76,0),'left:50%;top:30%;margin-left:-38px;z-index:5');
+    n.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(0) scale(1.1)',opacity:1}],{duration:340,fill:'forwards'});
+    boom('変わり身！','32%','8%'); await wait(660);
+  }},
+  { id:'P36', onlyColor:null, label:'お茶目・つまずきドジっ子', async run(b){
+    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,74,2),'left:15%;top:32%;z-index:4');
+    await n.animate([{transform:'translateX(0)'},{transform:'translateX(70px) rotate(12deg)'},{transform:'translateX(110px) translateY(14px) rotate(-40deg)'},{transform:'translateX(130px) translateY(0) rotate(0)'}],{duration:720,fill:'forwards'}).finished;
+    boom('おっとっと！','30%','8%'); await wait(560);
+  }},
+  { id:'P37', onlyColor:null, label:'お茶目・くるくる目回り', async run(b){
+    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
+    await n.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(360deg) scale(1.12)'},{transform:'rotate(720deg) scale(1)'}],{duration:680,fill:'forwards'}).finished;
+    boom('目がまわる〜！','26%','8%'); await wait(520);
+  }},
+  { id:'P38', onlyColor:null, label:'連続技・手裏剣→飛び込み', async run(b){
+    SFX.shuriken(); const col = D[b.k][2];
+    const s = put(star('#fde047',36),'left:16%;top:38%;z-index:4');
+    await s.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(210px,-16px) rotate(720deg)',opacity:0}],{duration:440,fill:'forwards'}).finished;
+    SFX.pop();
+    const n = put(ninja(col,76,3),'left:50%;top:28%;margin-left:-38px;z-index:5');
+    n.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.16)',opacity:1}],{duration:360,fill:'forwards'});
+    boom('連続コンボ！','28%','8%'); await wait(620);
+  }},
+  { id:'P39', onlyColor:null, label:'連続技・バウンド3連跳ね', async run(b){
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
     await n.animate([
-      {transform:'translateX(0) rotate(0)'},
-      {transform:'translateX(75px) rotate(14deg)'},
-      {transform:'translateX(115px) translateY(16px) rotate(-42deg)'},
-      {transform:'translateX(135px) translateY(0) rotate(0) scale(1.08)'}
-    ],{duration:740,fill:'forwards'}).finished;
-    boom('おっとっと！','30%','8%');
-    await wait(600);
-  },
-
-  /* みんなで整列ダンス */
-  async dance(b){
-    SFX.pop();
-    const group = put('<div style="display:flex;gap:6px;align-items:flex-end"></div>','left:50%;top:28%;transform:translateX(-50%);z-index:4');
-    group.innerHTML = D.map((d, idx) => `<div style="animation:tsumBounce .45s ease-in-out ${idx*0.09}s infinite alternate">${ninja(d[2], 56, idx)}</div>`).join('');
-    group.animate([{transform:'translateX(-50%) scale(.7)',opacity:0},{transform:'translateX(-50%) scale(1)',opacity:1}],{duration:300,fill:'forwards'});
-    boom('わっしょい！','32%','7%');
-    await wait(880);
-  },
-
-  async star(b){
-    SFX.shuriken();
-    const col = D[b.k][2];
-    const thrower = put(ninja(col, 72, 3), 'left:6%;top:32%;z-index:3');
-    const t = put('<div style="width:82px;height:82px;border-radius:50%;background:radial-gradient(#fb7185 0 15%,#fff 16% 31%,#fb7185 32% 47%,#fff 48% 63%,#fde68a 64%);border:3px solid #ffffff"></div>','right:8%;top:26%;z-index:2');
-    const s = put(star('#fde047', 38), 'left:18%;top:40%;z-index:5');
-    thrower.animate([{opacity:0},{opacity:1}],{duration:180,fill:'forwards'});
-    await wait(160);
-    const [dx,dy] = dist(s,t);
-    await s.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-28}px) rotate(540deg)`},{transform:`translate(${dx}px,${dy}px) rotate(1080deg)`}],{duration:640,easing:'ease-in',fill:'forwards'}).finished;
-    boom('ドスッ！','38%','10%');
-    await wait(480);
-  },
-
-  async chest(b){
-    SFX.pop();
-    const c = put('<svg width="126" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="10" fill="#fbbf24" stroke="#ffffff" stroke-width="3"/><rect x="10" y="48" width="80" height="6" fill="#fef08a"/></svg>','left:50%;top:38%;transform:translateX(-50%);z-index:3');
-    const lid = put('<svg width="126" viewBox="0 0 100 80"><path d="M10 34 Q10 8 50 8 Q90 8 90 34Z" fill="#fde047" stroke="#ffffff" stroke-width="3"/></svg>','left:50%;top:38%;transform:translateX(-50%);transform-origin:12% 100%;z-index:4');
-    await Promise.all([c,lid].map(e=>e.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-54%) rotate(-5deg)'},{transform:'translateX(-46%) rotate(5deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:190,iterations:2}).finished));
-    lid.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-65deg)'}],{duration:260,fill:'forwards'});
-    boom('パカッ！','38%','8%');
-    await wait(520);
-  },
-
-  async drum(b){
-    const d = put('<svg width="124" viewBox="0 0 100 90"><ellipse cx="50" cy="20" rx="42" ry="14" fill="#fef9c3" stroke="#ffffff" stroke-width="3"/><path d="M8 20V62Q50 82 92 62V20Q50 40 8 20Z" fill="#fb7185" stroke="#ffffff" stroke-width="3"/></svg>','left:50%;top:32%;margin-left:-62px;z-index:3');
-    const w = ['ドン！','ドン！','ドドン！'];
-    for(let i=0;i<3;i++){
-      SFX.drum();
-      d.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:180});
-      boom(w[i], `${16+i*24}%`, `${8+(i%2)*46}%`);
-      await wait(300);
-    }
-    await wait(180);
-  },
-
-  async clone(b){
-    SFX.pop();
-    const ring = put('','left:50%;top:48%;width:0;height:0;z-index:4');
+      {transform:'translateY(0) scaleX(1.05) scaleY(.95)'},
+      {transform:'translateY(-24px) scaleX(.95) scaleY(1.06)',offset:.25},
+      {transform:'translateY(0) scaleX(1.06) scaleY(.94)',offset:.5},
+      {transform:'translateY(-18px) scaleX(.96) scaleY(1.04)',offset:.75},
+      {transform:'translateY(0) scale(1)'}
+    ],{duration:720,fill:'forwards'}).finished;
+    boom('3段バウンド！','28%','8%'); await wait(460);
+  }},
+  { id:'P40', onlyColor:null, label:'必殺技・黄金スターバースト', async run(b){
+    SFX.reveal(); const col = D[b.k][2]; const n = put(ninja(col,76,3),'left:50%;top:30%;margin-left:-38px;z-index:5');
+    for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2; const s=put(star('#fde047',24),'left:50%;top:42%;margin-left:-12px;margin-top:-12px;z-index:4');
+      s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*96}px,${Math.sin(a)*64}px) rotate(360deg) scale(1.2)`,opacity:0}],{duration:820,fill:'forwards'}); }
+    boom('必殺・星乱舞！','25%','8%'); await wait(780);
+  }},
+  { id:'P41', onlyColor:null, label:'必殺技・八方分身フィニッシュ', async run(b){
+    SFX.pop(); const ring = put('','left:50%;top:46%;width:0;height:0;z-index:4');
     const cols = ['#fb7185','#38bdf8','#facc15','#34d399'];
-    for(let i=0;i<8;i++){
-      const a = i/8*360;
-      const n = document.createElement('div');
-      n.style.cssText = `position:absolute;left:-26px;top:-26px;transform:rotate(${a}deg) translateY(-60px) rotate(${-a}deg)`;
-      n.innerHTML = ninja(cols[i%4], 52, i);
-      ring.appendChild(n);
-    }
-    ring.animate([
-      {transform:'rotate(0) scale(.2)',opacity:0},
-      {transform:'rotate(360deg) scale(1)',opacity:1,offset:.45},
-      {transform:'rotate(720deg) scale(.2)',opacity:0}
-    ],{duration:1250,fill:'forwards'});
-    boom('分身の術！','30%','8%');
-    await wait(1050);
-  }
-};
+    for(let i=0;i<8;i++){ const a=i/8*360; const el=document.createElement('div');
+      el.style.cssText = `position:absolute;left:-25px;top:-25px;transform:rotate(${a}deg) translateY(-58px) rotate(${-a}deg)`;
+      el.innerHTML = ninja(cols[i%4],50,i); ring.appendChild(el); }
+    ring.animate([{transform:'rotate(0) scale(.25)',opacity:0},{transform:'rotate(360deg) scale(1.05)',opacity:1,offset:.5},{transform:'rotate(720deg) scale(.3)',opacity:0}],{duration:1150,fill:'forwards'});
+    boom('必殺・八方陣！','25%','8%'); await wait(980);
+  }},
+  { id:'P42', onlyColor:null, label:'得意技・和太鼓ドドン連打', async run(b){
+    const d = put('<svg width="118" viewBox="0 0 100 90"><ellipse cx="50" cy="20" rx="42" ry="14" fill="#fef9c3" stroke="#fff" stroke-width="3"/><path d="M8 20V62Q50 82 92 62V20Q50 40 8 20Z" fill="#fb7185" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:32%;margin-left:-59px;z-index:4');
+    for(let i=0;i<3;i++){ SFX.drum(); d.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:170}); boom(i<2?'ドン！':'ドドン！',`${16+i*24}%`,'9%'); await wait(280); }
+  }},
+  { id:'P43', onlyColor:null, label:'得意技・宝箱お宝オープン', async run(b){
+    SFX.pop();
+    const c = put('<svg width="120" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="10" fill="#fbbf24" stroke="#fff" stroke-width="3"/><rect x="10" y="48" width="80" height="6" fill="#fef08a"/></svg>','left:50%;top:38%;transform:translateX(-50%);z-index:3');
+    const lid = put('<svg width="120" viewBox="0 0 100 80"><path d="M10 34 Q10 8 50 8 Q90 8 90 34Z" fill="#fde047" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:38%;transform:translateX(-50%);transform-origin:12% 100%;z-index:4');
+    await Promise.all([c,lid].map(e=>e.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-54%) rotate(-5deg)'},{transform:'translateX(-46%) rotate(5deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:180,iterations:2}).finished));
+    lid.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-65deg)'}],{duration:240,fill:'forwards'});
+    boom('お宝ゲット！','28%','8%'); await wait(480);
+  }}
+];
 
-function pickModeForColor(k){
-  if(mode !== 'rand'){
-    const elOwner = Object.entries(ELEMENT_BY_COLOR).find(([,m]) => m === mode);
-    if(elOwner && Number(elOwner[0]) !== k){
-      return ELEMENT_BY_COLOR[k];
-    }
-    return mode;
+const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
+
+/* 43パターンすべて1つも被らないように選択（色専用技は対象色のみ） */
+function pickUniquePatternForColor(k){
+  const eligible = PATTERNS.filter(p => p.onlyColor === null || p.onlyColor === k);
+  let unused = eligible.filter(p => !usedPatternIds.includes(p.id));
+  if(!unused.length){
+    // 全43パターンを出し切ったら履歴をリセットして再スタート
+    usedPatternIds = [];
+    unused = eligible;
   }
-  const otherElementModes = Object.entries(ELEMENT_BY_COLOR)
-    .filter(([colorIdx]) => Number(colorIdx) !== k)
-    .map(([, m]) => m);
-  const allCandidates = Object.keys(A).filter(m => !otherElementModes.includes(m));
-  const freshPool = allCandidates.filter(m => !recentModes.includes(m));
-  const pool = freshPool.length ? freshPool : allCandidates;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
-  recentModes.push(chosen);
-  if(recentModes.length > 5) recentModes.shift();
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  usedPatternIds.push(chosen.id);
   return chosen;
 }
 
@@ -1308,7 +1304,6 @@ function reveal(b,quiet){
   }
 }
 
-/* 巻物なし：金もの系（小判・星・桜・ハート）のみ */
 function confetti(){
   const items = [verticalKoban(24), sakuraPetal(20), star('#fef08a', 20), heartOrb('#fb7185', 20)];
   for(let i=0;i<16;i++){
@@ -1350,16 +1345,17 @@ function decrementPrizeQty(){
 }
 
 function renderPrizes(){
-  const monList = $('#prizeMonitorList');
-  if(monList){
-    if(!prizes.length){
-      monList.innerHTML = '<div class="prize-mon-empty">🔑</div>';
-    } else {
-      monList.innerHTML = prizes.map(p =>
+  const html = !prizes.length
+    ? '<div class="prize-mon-empty">商品なし</div>'
+    : prizes.map(p =>
         `<div class="prize-mon-item"><span class="prize-mon-name">${escapeHtml(p.name)}</span><span class="prize-mon-qty${p.qty <= 0 ? ' zero' : ''}">残${p.qty}</span></div>`
       ).join('');
-    }
-  }
+
+  const monList = $('#prizeMonitorList');
+  if(monList) monList.innerHTML = html;
+
+  const viewerMonList = $('#viewerPrizeMonitorList');
+  if(viewerMonList) viewerMonList.innerHTML = html;
 
   const edList = $('#prizeList');
   if(edList){
@@ -1393,10 +1389,11 @@ function syncPrizesState(){
     anim: null,
     skip: skipMode,
     cg: { n: cg, skip: skipMode },
-    prizes
+    prizes,
+    usedPatterns: usedPatternIds
   });
   if(HOST && isHost){
-    push({ prizes });
+    push({ prizes, usedPatterns: usedPatternIds });
   }
 }
 
@@ -1413,7 +1410,7 @@ function updateColorBadge(){
 }
 
 function normalizeState(raw){
-  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false }, prizes:[] };
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false }, prizes:[], usedPatterns:[] };
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -1424,7 +1421,8 @@ function normalizeState(raw){
       n: Number(raw.cg?.n) || 0,
       skip: !!raw.cg?.skip
     },
-    prizes: normalizePrizes(raw.prizes)
+    prizes: normalizePrizes(raw.prizes),
+    usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : []
   };
 }
 
@@ -1582,28 +1580,33 @@ function push(partial){
     skip: skipMode,
     cg: { n: cg, skip: skipMode },
     prizes,
+    usedPatterns: usedPatternIds,
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip } : { n: cg, skip: skipMode }
   });
   writeRoomState(merged);
 }
 
-async function play(b, m, instant = false){
+async function play(b, patternId, instant = false){
   const noAnim = instant || isNoAnimActive();
   busy = true; $('#go').disabled = true; idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
-  const safeMode = pickModeForColor(b.k);
-  if(!noAnim && A[safeMode]){
-    try{ await A[safeMode](b) }catch(e){}
+  let pat = PATTERN_BY_ID[patternId];
+  if(!pat || (pat.onlyColor !== null && pat.onlyColor !== b.k)){
+    pat = pickUniquePatternForColor(b.k);
+  }
+  if(!noAnim && pat){
+    try{ await pat.run(b) }catch(e){}
   }
   drawn.push(b);
   saveLocalState({
     drawn: drawn.map(x => x.id),
     seq,
     ball: b.id,
-    anim: safeMode,
+    anim: pat.id,
     skip: skipMode,
     cg: { n: cg, skip: skipMode },
-    prizes
+    prizes,
+    usedPatterns: usedPatternIds
   });
   reveal(b, noAnim);
   render();
@@ -1626,20 +1629,21 @@ async function draw(){
   const pool = coloredRem.length ? coloredRem : rem;
   const a = new Uint32Array(1); crypto.getRandomValues(a);
   const b = pool[a[0] % pool.length];
-  const m = pickModeForColor(b.k);
+  const pat = pickUniquePatternForColor(b.k);
   seq++;
   const nextObj = normalizeState({
     drawn: [...drawn.map(x => x.id), b.id],
     seq,
     ball: b.id,
-    anim: m,
+    anim: pat.id,
     skip: skipMode,
     cg: { n: cg, skip: skipMode },
-    prizes
+    prizes,
+    usedPatterns: usedPatternIds
   });
   saveLocalState(nextObj);
   writeRoomState(nextObj);
-  await play(b, m, skipMode);
+  await play(b, pat.id, skipMode);
 }
 
 function restore(d){
@@ -1649,6 +1653,7 @@ function restore(d){
   seq = norm.seq || 0;
   cg = norm.cg?.n || 0;
   prizes = norm.prizes || [];
+  usedPatternIds = norm.usedPatterns || [];
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
   else { card.style.display='none'; idle.style.display='flex'; }
@@ -1659,9 +1664,10 @@ function restore(d){
 function handle(d){
   const ids = d.drawn || [];
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
+  if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   if(d.ball && ids.length === drawn.length+1 && ids[ids.length-1] === d.ball && !drawn.some(x=>x.id===d.ball)){
     seq = d.seq;
-    play(byId[d.ball], d.anim||'star', !!d.skip || isNoAnimActive());
+    play(byId[d.ball], d.anim||'P01', !!d.skip || isNoAnimActive());
   } else {
     restore(d);
   }
@@ -1684,6 +1690,9 @@ function onRemote(d){
   if(Array.isArray(d.prizes)){
     prizes = normalizePrizes(d.prizes);
     renderPrizes();
+  }
+  if(Array.isArray(d.usedPatterns)){
+    usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   }
   const c = d.cg?.n || 0;
   if(c > cg){ cg = c; celebrate(!!d.cg?.skip || isNoAnimActive()); }
@@ -1711,7 +1720,6 @@ function launchFireworkBurst(layer){
   const cx = 14 + Math.random() * 72;
   const cy = 14 + Math.random() * 44;
 
-  // 打ち上げ光跡
   const trail = document.createElement('div');
   trail.style.cssText = `position:absolute;left:${cx}%;bottom:0;width:4px;height:18px;border-radius:999px;background:${color};box-shadow:0 0 10px ${color}`;
   layer.appendChild(trail);
@@ -1721,7 +1729,6 @@ function launchFireworkBurst(layer){
     {transform:`translateY(-${riseDist}px)`,opacity:0}
   ],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
 
-  // 花開くスパーク群
   const sparks = 18;
   const radius = 58 + Math.random() * 48;
   for(let i = 0; i < sparks; i++){
@@ -1802,7 +1809,6 @@ async function refreshRoomOnce(){
   try{
     const row = await readRoomRow();
     applyRow(row);
-    if(!HOST) st('同期中');
   }catch(e){
     const msg = String(e?.message || e?.code || '');
     if(msg.includes('404') || msg.includes('not found')){
@@ -1812,14 +1818,12 @@ async function refreshRoomOnce(){
         const local = loadLocalState();
         restore(local || {});
       }
-      if(!HOST) st('同期中');
     } else {
       if(first){
         first = false;
         const local = loadLocalState();
         if(local && (local.drawn?.length || local.seq || local.prizes?.length)) restore(local);
       }
-      if(!HOST) st('同期中');
     }
   }
 }
@@ -1878,14 +1882,12 @@ async function startCloud(){
   if(HOST){
     setAuthed(false);
     st('未ログイン');
-  } else {
-    st('同期中');
   }
 
   const { client: c, account: acc, error } = await ensureAuthClient();
   if (!c || !acc) {
-    st(HOST ? '未ログイン' : '同期中');
     if(HOST){
+      st('未ログイン');
       showLoginModal();
       if(error && window.__showErr){
         window.__showErr('SDK読込エラー: ' + (error?.message || String(error)));
@@ -1926,7 +1928,6 @@ async function startCloud(){
     await refreshRoomOnce();
   } else {
     setAuthed(false);
-    st('同期中');
     await refreshRoomOnce();
     setInterval(refreshRoomOnce, 3000);
   }
@@ -2017,13 +2018,6 @@ function bindUI(){
     document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
     updateColorBadge();
   };
-  $('#modes').onclick = e => {
-    if(!HOST || !isHost) return;
-    const t = e.target.closest('button'); if(!t) return;
-    mode = t.dataset.m;
-    recentModes = [];
-    document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
-  };
   $('#skipAnim').onchange = e => {
     if(!HOST || !isHost) return;
     skipMode = !!e.target.checked;
@@ -2032,7 +2026,8 @@ function bindUI(){
     if(busy || !HOST || !isHost || !drawn.length) return;
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false }, prizes});
+    usedPatternIds = [];
+    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false }, prizes, usedPatterns:[]});
     saveLocalState(resetObj);
     writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
@@ -2044,7 +2039,7 @@ function bindUI(){
     decrementPrizeQty();
     renderPrizes();
     cg++;
-    push({cg:{n:cg, skip:skipMode}, prizes});
+    push({cg:{n:cg, skip:skipMode}, prizes, usedPatterns:usedPatternIds});
     celebrate(skipMode);
   };
   $('#party').onclick = closeParty;

@@ -69,7 +69,7 @@ body{
   position:fixed;
   inset:0;
   z-index:500;
-  display:flex;
+  display:none;
   flex-direction:column;
   align-items:center;
   justify-content:center;
@@ -80,6 +80,9 @@ body{
     radial-gradient(circle at 82% 18%, rgba(254,240,138,.45) 0 58px, rgba(254,240,138,.12) 95px, transparent 130px),
     radial-gradient(circle at 18% 22%, rgba(56,189,248,.25) 0 90px, transparent 140px),
     linear-gradient(180deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
+}
+body.home-mode #startScreen{
+  display:flex;
 }
 #startScreen.hide{display:none!important;pointer-events:none!important}
 
@@ -780,7 +783,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 @media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-练,.big-rainbow-arch,.light-rays,.light-omen-orb,.cloud-char.show,.thanks-ninjas .tsum-wrap{animation:none}}
 </style>
 </head>
-<body>
+<body class="started">
 
 <div id="debugBar"></div>
 <script>
@@ -788,7 +791,7 @@ const IS_HOST_HASH = window.location.hash.includes('host');
 if (IS_HOST_HASH) {
   document.body.classList.add('host');
 } else {
-  document.body.classList.add('viewer');
+  document.body.classList.add('viewer', 'started');
 }
 window.__showErr = function(msg){
   const el = document.getElementById('debugBar');
@@ -806,7 +809,7 @@ window.addEventListener('unhandledrejection', function(e){
 });
 </script>
 
-<div id="startScreen">
+<div id="startScreen" class="hide">
   <div class="ninja-bg-layer" id="ninjaBgLayer" aria-hidden="true">
     <svg class="bg-roof" viewBox="0 0 800 110" preserveAspectRatio="none">
       <path d="M0 0 H800 V46 Q680 78 560 52 Q400 20 240 52 Q120 78 0 46 Z" fill="#090d16" stroke="#334155" stroke-width="3"/>
@@ -873,7 +876,7 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="参加してくれてありがとう / Thank you for joining!" disabled>🌈</button>
     <button type="button" id="gear" aria-label="設定" title="設定" disabled>🔑</button>
     <button type="button" id="reset" aria-label="リセット" title="リセット" disabled>↺</button>
-    <button type="button" id="hostHomeBtn" aria-label="スタート画面・ログインに戻る" title="ログイン画面に戻る">🏠</button>
+    <button type="button" id="hostHomeBtn" aria-label="ログイン画面に戻る" title="ログイン画面に戻る">🏠</button>
   </div>
 
   <div class="viewer-bar viewer-only">
@@ -883,12 +886,12 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
     <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="全マス埋まりまたは商品終了で押せます" disabled>🌈</button>
     <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
-    <button type="button" id="viewerHomeBtn" aria-label="スタート画面に戻る" title="スタート画面に戻る">🏠</button>
+    <button type="button" id="viewerHomeBtn" aria-label="スタート画面を開く" title="スタート画面を開く">🏠</button>
   </div>
 
   <div class="stat-line">
     <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
-    <span class="host-only" id="st">認証待ち</span>
+    <span class="host-only" id="st">認証確認中</span>
   </div>
 </div>
 
@@ -970,7 +973,22 @@ window.addEventListener('unhandledrejection', function(e){
 
 <script>
 (function(){
-  window.__HOST_AUTH_STATE = 'locked';
+  const AUTH_SESSION_KEY = 'NINJA_BINGO_HOST_AUTHED';
+  const savedAuth = (function(){
+    try{ return sessionStorage.getItem(AUTH_SESSION_KEY) === '1'; }catch(_){ return false; }
+  })();
+
+  window.__HOST_AUTH_STATE = savedAuth ? 'authenticated' : 'locked';
+  if(window.location.hash.includes('host') && savedAuth){
+    document.body.classList.add('authed');
+  }
+
+  function setAuthFlag(authed){
+    try{
+      if(authed) sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+      else sessionStorage.removeItem(AUTH_SESSION_KEY);
+    }catch(_){}
+  }
 
   function setStatusText(msg){
     var m = document.getElementById('loginMsg');
@@ -992,6 +1010,14 @@ window.addEventListener('unhandledrejection', function(e){
         var b = document.getElementById(id);
         if(b) b.disabled = true;
       });
+    } else {
+      document.body.classList.add('authed');
+      var loginOv = document.getElementById('login');
+      if(loginOv){
+        loginOv.classList.remove('open');
+        loginOv.style.display = 'none';
+        loginOv.style.pointerEvents = 'none';
+      }
     }
   }
   applyLockedGate();
@@ -1041,12 +1067,14 @@ window.addEventListener('unhandledrejection', function(e){
       var user = await account.get();
       if(!user || user.email !== cfg.hostEmail){
         try{ await account.deleteSession('current'); }catch(_){}
+        setAuthFlag(false);
         window.__HOST_AUTH_STATE = 'locked';
         applyLockedGate();
         throw new Error('運営アカウントの認証に失敗しました');
       }
 
       if(pwEl) pwEl.value = '';
+      setAuthFlag(true);
       window.__HOST_AUTH_STATE = 'authenticated';
       document.body.classList.add('authed');
       var loginOv = document.getElementById('login');
@@ -1062,6 +1090,7 @@ window.addEventListener('unhandledrejection', function(e){
       setStatusText('');
       if(window.__showErr) window.__showErr('');
     }catch(err){
+      setAuthFlag(false);
       window.__HOST_AUTH_STATE = 'locked';
       if(window.__onHostLoginFailed) window.__onHostLoginFailed();
       applyLockedGate();
@@ -1070,6 +1099,10 @@ window.addEventListener('unhandledrejection', function(e){
       running = false;
       if(btnEl){ btnEl.disabled = false; btnEl.textContent = '認証して進む'; }
     }
+  };
+
+  window.__clearHostAuthFlag = function(){
+    setAuthFlag(false);
   };
 
   var form = document.getElementById('loginForm');
@@ -1157,6 +1190,16 @@ window.__APPWRITE_CFG = APPWRITE_CFG;
 const HOST = window.location.hash.includes('host');
 document.body.classList.remove('host', 'viewer');
 document.body.classList.add(HOST ? 'host' : 'viewer');
+if(!HOST){
+  document.body.classList.add('started');
+  document.body.classList.remove('home-mode');
+  const startEl = document.getElementById('startScreen');
+  if(startEl){
+    startEl.classList.add('hide');
+    startEl.style.display = 'none';
+    startEl.style.pointerEvents = 'none';
+  }
+}
 
 const D = [
   ['南山','Nanzan University','#fb7185','Malaysia,Japan,USA,Peru','rgba(251,113,133,.16)','rgba(251,113,133,.85)'],
@@ -1246,7 +1289,7 @@ function enforceAuthState(){
 }
 
 async function verifyActiveHostSession(){
-  if(!HOST || window.__HOST_AUTH_STATE !== 'authenticated' || !account){
+  if(!HOST || !account){
     isHost = false;
     enforceAuthState();
     return false;
@@ -1255,12 +1298,18 @@ async function verifyActiveHostSession(){
     const u = await account.get();
     const ok = !!u && u.email === APPWRITE_CFG.hostEmail;
     isHost = ok;
-    if(!ok) window.__HOST_AUTH_STATE = 'locked';
+    if(ok){
+      window.__HOST_AUTH_STATE = 'authenticated';
+    } else {
+      window.__HOST_AUTH_STATE = 'locked';
+      if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+    }
     enforceAuthState();
     return ok;
   }catch(_){
     isHost = false;
     window.__HOST_AUTH_STATE = 'locked';
+    if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
     enforceAuthState();
     return false;
   }
@@ -1279,6 +1328,7 @@ async function requireHostAuth(){
 window.__onHostLoginFailed = function(){
   isHost = false;
   window.__HOST_AUTH_STATE = 'locked';
+  if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
   enforceAuthState();
   st('未認証');
 };
@@ -1293,6 +1343,7 @@ async function returnHostToLoginFromStart(){
   }
   isHost = false;
   window.__HOST_AUTH_STATE = 'locked';
+  if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
   const pwEl = $('#pw');
   if(pwEl) pwEl.value = '';
   const msgEl = $('#loginMsg');
@@ -3018,10 +3069,8 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
 
 async function startCloud(){
   if(HOST){
-    isHost = false;
-    window.__HOST_AUTH_STATE = 'locked';
     enforceAuthState();
-    st('パスワード待ち');
+    st(window.__HOST_AUTH_STATE === 'authenticated' ? 'セッション確認中' : 'パスワード待ち');
   }
 
   const { client: c, account: acc, error } = await ensureAuthClient();
@@ -3029,6 +3078,7 @@ async function startCloud(){
     if(HOST){
       isHost = false;
       window.__HOST_AUTH_STATE = 'locked';
+      if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
       enforceAuthState();
       st('未認証');
       if(error && window.__showErr){
@@ -3040,11 +3090,30 @@ async function startCloud(){
     return;
   }
 
+  if(HOST){
+    const resumed = await verifyActiveHostSession();
+    if(resumed){
+      st('運営');
+      if(store){
+        await refreshRoomOnce();
+        if(first){
+          first = false;
+          const local = loadLocalState();
+          if(local) restore(local);
+        }
+      }
+    } else {
+      st('パスワード待ち');
+    }
+  }
+
   try{
     if(store){
       const channels = [
         `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`,
-        `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`
+        `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`,
+        `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows`,
+        `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents`
       ];
       c.subscribe(channels, res => {
         if(res?.payload) applyRow(res.payload);
@@ -3059,7 +3128,21 @@ async function startCloud(){
     enforceAuthState();
     await refreshRoomOnce();
     setInterval(refreshRoomOnce, 1500);
+  } else if(store){
+    setInterval(async () => {
+      if(isHostAuthenticated()) await refreshRoomOnce();
+    }, 2500);
   }
+
+  document.addEventListener('visibilitychange', async () => {
+    if(document.visibilityState === 'visible'){
+      if(HOST){
+        if(isHostAuthenticated() && store) await refreshRoomOnce();
+      } else if(store){
+        await refreshRoomOnce();
+      }
+    }
+  });
 }
 
 function render(){
@@ -3251,13 +3334,11 @@ bindUI();
 renderPrizes();
 enforceAuthState();
 
-if(!HOST){
-  const initialLocal = loadLocalState();
-  if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq || initialLocal.prizes?.length)){
-    restore(initialLocal);
-  } else {
-    done();
-  }
+const initialLocal = loadLocalState();
+if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq || initialLocal.prizes?.length)){
+  restore(initialLocal);
+} else {
+  done();
 }
 
 startCloud();

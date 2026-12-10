@@ -65,7 +65,7 @@ body{
   }
 }
 
-/* スタート画面（忍者背景） */
+/* スタート画面（隠れ・練習・修行モーション付き） */
 #startScreen{
   position:fixed;
   inset:0;
@@ -126,26 +126,65 @@ body{
   border-top:3px solid rgba(148,163,184,.35);
   border-radius:50% 50% 0 0;
 }
+
+/* 隠れ忍び（左右からひょっこり＆隠れる） */
 .bg-peek-left{
   position:absolute;
-  left:12px;
-  bottom:26px;
-  animation:peekSideLeft 3.4s ease-in-out infinite;
+  left:10px;
+  bottom:28px;
+  animation:hidePeekLeft 4.2s ease-in-out infinite;
 }
 .bg-peek-right{
   position:absolute;
-  right:12px;
-  bottom:26px;
-  animation:peekSideRight 3.8s ease-in-out .7s infinite;
+  right:10px;
+  bottom:28px;
+  animation:hidePeekRight 4.6s ease-in-out 1.1s infinite;
 }
-@keyframes peekSideLeft{
-  0%,100%{transform:translateX(-28px) rotate(-8deg)}
-  50%{transform:translateX(4px) rotate(4deg)}
+@keyframes hidePeekLeft{
+  0%,100%{transform:translateX(-46px) rotate(-12deg);opacity:.35}
+  22%,48%{transform:translateX(8px) rotate(4deg);opacity:1}
+  70%{transform:translateX(-46px) rotate(-12deg);opacity:.25}
 }
-@keyframes peekSideRight{
-  0%,100%{transform:translateX(28px) rotate(8deg)}
-  50%{transform:translateX(-4px) rotate(-4deg)}
+@keyframes hidePeekRight{
+  0%,100%{transform:translateX(46px) rotate(12deg);opacity:.35}
+  26%,52%{transform:translateX(-8px) rotate(-4deg);opacity:1}
+  74%{transform:translateX(46px) rotate(12deg);opacity:.25}
 }
+
+/* 修行忍び（上下跳躍・特訓） */
+.bg-train-top-left{
+  position:absolute;
+  left:18%;
+  top:76px;
+  animation:trainHop 1.8s ease-in-out infinite;
+}
+.bg-train-top-right{
+  position:absolute;
+  right:18%;
+  top:76px;
+  animation:trainHop 1.8s ease-in-out .45s infinite;
+}
+@keyframes trainHop{
+  0%,100%{transform:translateY(0) scale(1)}
+  45%{transform:translateY(-16px) scale(1.12) rotate(-6deg)}
+  75%{transform:translateY(4px) scaleX(1.08) scaleY(.92)}
+}
+
+/* 手裏剣の練習飛行 */
+.bg-shuriken-练{
+  position:absolute;
+  top:24%;
+  left:-40px;
+  animation:shurikenFly 4.8s linear infinite;
+}
+@keyframes shurikenFly{
+  0%{transform:translate(0, 12px) rotate(0deg);opacity:0}
+  12%{opacity:.92}
+  50%{transform:translate(48vw, -22px) rotate(540deg);opacity:1}
+  88%{opacity:.92}
+  100%{transform:translate(106vw, 18px) rotate(1080deg);opacity:0}
+}
+
 .bg-float-item{
   position:absolute;
   animation:floatDrift var(--dur, 7s) linear infinite;
@@ -242,7 +281,6 @@ body.started .scroll-wrap{display:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 .abs{position:absolute}
 
-/* ビジュアルルーレット枠（文字・ドットなし） */
 .roulette-box{
   position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
   z-index:6;
@@ -254,7 +292,6 @@ body.started .scroll-wrap{display:none!important}
   min-width:168px;
 }
 
-/* 抽選結果カード */
 .card{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   z-index:9;width:min(90%,360px);
@@ -280,7 +317,6 @@ body.started .scroll-wrap{display:none!important}
   box-shadow:0 0 12px var(--c, rgba(251,191,36,.5));
 }
 
-/* コントロールバー：1列固定 */
 .ctrl{margin-top:6px;display:flex;flex-direction:column;gap:5px}
 .row{
   display:flex;
@@ -296,7 +332,6 @@ body.started .scroll-wrap{display:none!important}
   transition:transform .12s, box-shadow .12s;
 }
 
-/* 商品残数表示 */
 .prize-monitor{
   flex:1 1 auto;
   min-width:0;
@@ -334,7 +369,6 @@ body.started .scroll-wrap{display:none!important}
 .prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
 .prize-mon-empty{font-size:.7rem;font-weight:800;color:var(--mut);text-align:center}
 
-/* 全操作ボタンの背景色を統一 */
 #go,#cg,#gear,#reset,#viewerGear{
   width:46px;height:46px;flex-shrink:0;
   border:2.5px solid #ffffff;border-radius:16px;
@@ -381,7 +415,6 @@ body.started .scroll-wrap{display:none!important}
   border-radius:999px;border:1.5px solid #38bdf8;
 }
 
-/* 当選場所ボード：各色ネオン発光 */
 .board{margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media (min-width:600px){.board{grid-template-columns:repeat(4,1fr)}}
 .pn{
@@ -433,7 +466,7 @@ body.started .scroll-wrap{display:none!important}
   50%{transform:scale(1.18)}
 }
 
-/* 厳格な権限制御 */
+/* 運営側の未認証ロック */
 body:not(.host) .host-only{display:none!important}
 body.host:not(.authed) .host-only{display:none!important}
 body.host:not(.authed) .ctrl,
@@ -444,10 +477,10 @@ body.host:not(.authed) .stage{
 }
 body.host .viewer-only{display:none!important}
 
-/* モーダル・設定シート */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.open{display:flex!important;pointer-events:auto!important}
 
+/* #host ではスタート画面を完全に無効化し、未認証時は #login を必ず前面表示 */
 body.host #startScreen{display:none!important;pointer-events:none!important}
 body.host:not(.authed) #login{
   display:flex!important;
@@ -504,7 +537,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-/* お祝い画面（文字は「BINGO!!」「おめでとうございます」のみ） */
 #party{
   position:fixed;inset:0;z-index:90;
   background:
@@ -543,7 +575,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-练{animation:none}}
 </style>
 </head>
 <body>
@@ -572,7 +604,7 @@ window.addEventListener('unhandledrejection', function(e){
 });
 </script>
 
-<!-- スタート画面（忍者背景：瓦屋根・竹林・隠れ忍者・浮遊手裏剣/桜） -->
+<!-- スタート画面（隠れ・練習・修行モーション付き） -->
 <div id="startScreen">
   <div class="ninja-bg-layer" id="ninjaBgLayer" aria-hidden="true">
     <svg class="bg-roof" viewBox="0 0 800 110" preserveAspectRatio="none">
@@ -601,6 +633,9 @@ window.addEventListener('unhandledrejection', function(e){
       <path d="M34 185 Q78 166 98 196 Q64 196 34 185 Z" fill="#059669"/>
     </svg>
 
+    <div class="bg-train-top-left" id="bgTrainTopLeft"></div>
+    <div class="bg-train-top-right" id="bgTrainTopRight"></div>
+    <div class="bg-shuriken-练" id="bgShurikenTrain"></div>
     <div class="bg-peek-left" id="bgPeekLeft"></div>
     <div class="bg-peek-right" id="bgPeekRight"></div>
     <div class="bg-ground"></div>
@@ -624,7 +659,6 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div class="ctrl">
-  <!-- 運営側 1列 -->
   <div class="row host-only">
     <button type="button" id="go" aria-label="抽選" title="抽選" disabled>
       <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
@@ -639,7 +673,6 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="reset" aria-label="リセット" title="リセット" disabled>↺</button>
   </div>
 
-  <!-- 参加者側 1列 -->
   <div class="viewer-bar viewer-only">
     <div class="vnote">リアルタイム同期中</div>
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
@@ -650,13 +683,12 @@ window.addEventListener('unhandledrejection', function(e){
 
   <div class="stat-line">
     <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
-    <span class="host-only" id="st">認証確認中...</span>
+    <span class="host-only" id="st">認証待ち</span>
   </div>
 </div>
 
 <div class="board" id="board"></div>
 
-<!-- 運営用フル設定シート -->
 <div class="ov" id="ov">
   <div class="sheet">
     <h2>設定</h2>
@@ -699,7 +731,6 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
-<!-- 参加者用シンプル設定シート -->
 <div class="ov" id="viewerOv">
   <div class="sheet">
     <h2>🔑</h2>
@@ -715,25 +746,46 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
-<!-- 運営ログイン画面（未認証時は強制表示） -->
+<!-- 運営ログイン画面（パスワード入力＆認証成功後に次の画面へ進む） -->
 <div class="ov" id="login">
   <form class="sheet" id="loginForm" onsubmit="return false;">
     <h2>運営ログイン</h2>
-    <p>運営用パスワードを入力してください。</p>
+    <p>パスワードを入力して認証すると運営画面へ進みます。</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" required>
     <div id="loginMsg"></div>
     <div class="row2">
-      <button type="submit" id="loginGo" class="x">ログイン</button>
+      <button type="submit" id="loginGo" class="x">認証して進む</button>
     </div>
   </form>
 </div>
 
 <script>
 (function(){
+  window.__HOST_AUTH_STATE = 'locked'; // 'locked' | 'authenticated'
+
   function setStatusText(msg){
     var m = document.getElementById('loginMsg');
     if(m){ m.style.display = 'block'; m.style.color = '#dc2626'; m.textContent = msg; }
   }
+
+  function applyLockedGate(){
+    if(!window.location.hash.includes('host')) return;
+    if(window.__HOST_AUTH_STATE !== 'authenticated'){
+      document.body.classList.remove('authed');
+      var loginEl = document.getElementById('login');
+      if(loginEl){
+        loginEl.style.display = 'flex';
+        loginEl.style.zIndex = '2147483646';
+        loginEl.style.pointerEvents = 'auto';
+        loginEl.classList.add('open');
+      }
+      ['go','cg','gear','reset'].forEach(function(id){
+        var b = document.getElementById(id);
+        if(b) b.disabled = true;
+      });
+    }
+  }
+  applyLockedGate();
 
   var running = false;
   window.__doHostLogin = async function(e){
@@ -744,7 +796,7 @@ window.addEventListener('unhandledrejection', function(e){
     var pwEl = document.getElementById('pw');
     var btnEl = document.getElementById('loginGo');
     var pw = pwEl ? pwEl.value : '';
-    setStatusText('ログイン処理中...');
+    setStatusText('パスワードを確認中...');
 
     if(!pw){
       setStatusText('パスワードを入力してください');
@@ -767,7 +819,7 @@ window.addEventListener('unhandledrejection', function(e){
     }
 
     try{
-      if(btnEl){ btnEl.disabled = true; btnEl.textContent = 'ログイン中...'; }
+      if(btnEl){ btnEl.disabled = true; btnEl.textContent = '認証中...'; }
       var appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
       var client = new appwrite.Client()
         .setEndpoint(cfg.endpoint)
@@ -780,25 +832,34 @@ window.addEventListener('unhandledrejection', function(e){
       var user = await account.get();
       if(!user || user.email !== cfg.hostEmail){
         try{ await account.deleteSession('current'); }catch(_){}
-        throw new Error('運営権限が確認できませんでした');
+        window.__HOST_AUTH_STATE = 'locked';
+        applyLockedGate();
+        throw new Error('運営アカウントの認証に失敗しました');
       }
 
       if(pwEl) pwEl.value = '';
+      window.__HOST_AUTH_STATE = 'authenticated';
+      document.body.classList.add('authed');
+      var loginOv = document.getElementById('login');
+      if(loginOv){
+        loginOv.classList.remove('open');
+        loginOv.style.display = 'none';
+        loginOv.style.pointerEvents = 'none';
+      }
+
       if(window.__onHostLoginSuccess){
         await window.__onHostLoginSuccess(client, account, appwrite);
-      } else {
-        document.body.classList.add('authed');
-        var loginOv = document.getElementById('login');
-        if(loginOv) loginOv.classList.remove('open');
       }
       setStatusText('');
       if(window.__showErr) window.__showErr('');
     }catch(err){
+      window.__HOST_AUTH_STATE = 'locked';
       if(window.__onHostLoginFailed) window.__onHostLoginFailed();
-      setStatusText('ログイン失敗: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
+      applyLockedGate();
+      setStatusText('認証失敗: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
     }finally{
       running = false;
-      if(btnEl){ btnEl.disabled = false; btnEl.textContent = 'ログイン'; }
+      if(btnEl){ btnEl.disabled = false; btnEl.textContent = '認証して進む'; }
     }
   };
 
@@ -861,12 +922,6 @@ const HOST = window.location.hash.includes('host');
 document.body.classList.remove('host', 'viewer');
 document.body.classList.add(HOST ? 'host' : 'viewer');
 
-/*
-  0: 赤（南山）
-  1: 水色（名工大）
-  2: 黄色（名大）
-  3: 緑色（岐阜＆豊橋）
-*/
 const D = [
   ['南山','Nanzan University','#fb7185','Malaysia,Japan,USA,Peru','rgba(251,113,133,.16)','rgba(251,113,133,.85)'],
   ['名工大','Nagoya Institute of Technology','#38bdf8','China,Cambodia,South Africa,Japan,Nigeria,China,Pakistan,Pakistan,Japan,Japan,Bangladesh,Bangladesh,China,Indonesia,Gambia,Uganda,Morocco,China,Malaysia,Malaysia,China,France,Brazil,Japan,Japan','rgba(56,189,248,.16)','rgba(56,189,248,.88)'],
@@ -890,12 +945,16 @@ let usedIntroIds = [];
 let usedPartyIds = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
-/* 厳格な認証ガード */
+/* 厳格な認証ゲート（未認証時は進行させない） */
 let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
 let isHost = false;
 
+function isHostAuthenticated(){
+  return HOST && window.__HOST_AUTH_STATE === 'authenticated' && !!isHost && !!account;
+}
+
 function enforceAuthState(){
-  const authed = HOST && !!isHost && !!account;
+  const authed = isHostAuthenticated();
   document.body.classList.toggle('authed', authed);
   const loginEl = $('#login');
   if(HOST){
@@ -931,16 +990,21 @@ function enforceAuthState(){
 }
 
 async function verifyActiveHostSession(){
-  if(!HOST) return false;
-  if(!account) return false;
+  if(!HOST || window.__HOST_AUTH_STATE !== 'authenticated' || !account){
+    isHost = false;
+    enforceAuthState();
+    return false;
+  }
   try{
     const u = await account.get();
     const ok = !!u && u.email === APPWRITE_CFG.hostEmail;
     isHost = ok;
+    if(!ok) window.__HOST_AUTH_STATE = 'locked';
     enforceAuthState();
     return ok;
   }catch(_){
     isHost = false;
+    window.__HOST_AUTH_STATE = 'locked';
     enforceAuthState();
     return false;
   }
@@ -950,7 +1014,7 @@ async function requireHostAuth(){
   if(!HOST) return false;
   const ok = await verifyActiveHostSession();
   if(!ok){
-    st('未ログイン');
+    st('未認証');
     return false;
   }
   return true;
@@ -958,8 +1022,9 @@ async function requireHostAuth(){
 
 window.__onHostLoginFailed = function(){
   isHost = false;
+  window.__HOST_AUTH_STATE = 'locked';
   enforceAuthState();
-  st('未ログイン');
+  st('未認証');
 };
 
 /* Web Audio 効果音 */
@@ -1171,7 +1236,6 @@ function heartPoints(count, cx = 50, cy = 44, sx = 2.2, sy = 2.3){
   return pts;
 }
 
-/* 6種類の文字なし導入演出 */
 const INTRO_PATTERNS = [
   { id:'I01', async run(targetB){
     const box = document.createElement('div');
@@ -1395,7 +1459,6 @@ function pickNextIntro(){
   return chosen;
 }
 
-/* 全43種類の文字なし高迫力パフォーマンス */
 const PATTERNS = [
   { id:'P01', onlyColor:0, async run(b){
     SFX.fire(); stageFlash('#fb7185', 0.35); shockwave('50%','45%','#fb7185',3.2);
@@ -1747,7 +1810,6 @@ const PATTERNS = [
 
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
 
-/* お祝い画面（💣）10パターンの4人連携・合体・造形演出（文字なし） */
 const PARTY_PATTERNS = [
   { id:'C01', run(stageEl, layerEl){
     SFX.comboFanfare();
@@ -2195,6 +2257,10 @@ async function push(partial){
 }
 
 async function play(b, animToken, instant = false){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
   const noAnim = instant || isNoAnimActive();
   busy = true;
   enforceAuthState();
@@ -2233,6 +2299,10 @@ async function play(b, animToken, instant = false){
 }
 
 function done(){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
   enforceAuthState();
   if(pending){ const d = pending; pending = null; handle(d); }
 }
@@ -2267,6 +2337,10 @@ async function draw(){
 }
 
 function restore(d){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
   const norm = normalizeState(d);
   saveLocalState(norm);
   drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
@@ -2284,6 +2358,10 @@ function restore(d){
 }
 
 function handle(d){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
   const ids = d.drawn || [];
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
@@ -2298,6 +2376,10 @@ function handle(d){
 }
 
 function onRemote(d){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
   if(first){
     first = false;
     cg = d.cg?.n || 0;
@@ -2509,7 +2591,7 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
   }
   const verified = await verifyActiveHostSession();
   if(!verified){
-    st('未ログイン');
+    st('未認証');
     return;
   }
   done();
@@ -2522,16 +2604,18 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
 async function startCloud(){
   if(HOST){
     isHost = false;
+    window.__HOST_AUTH_STATE = 'locked';
     enforceAuthState();
-    st('認証確認中...');
+    st('パスワード待ち');
   }
 
   const { client: c, account: acc, error } = await ensureAuthClient();
   if (!c || !acc) {
     if(HOST){
       isHost = false;
+      window.__HOST_AUTH_STATE = 'locked';
       enforceAuthState();
-      st('未ログイン');
+      st('未認証');
       if(error && window.__showErr){
         window.__showErr('SDK読込エラー: ' + (error?.message || String(error)));
       }
@@ -2552,16 +2636,7 @@ async function startCloud(){
     console.error('Realtime subscribe error:', e);
   }
 
-  if(HOST){
-    await verifyActiveHostSession();
-    done();
-    updateColorBadge();
-    renderPrizes();
-    st(isHost ? '運営' : '未ログイン');
-    if(isHost){
-      await refreshRoomOnce();
-    }
-  } else {
+  if(!HOST){
     isHost = false;
     enforceAuthState();
     await refreshRoomOnce();
@@ -2587,8 +2662,11 @@ function render(){
 
 function setupNinjaStartBg(){
   $('#startNinjas').innerHTML = D.map((d, idx) => ninja(d[2], 60, idx)).join('');
-  $('#bgPeekLeft').innerHTML = ninja('#fb7185', 56, 2, true);
-  $('#bgPeekRight').innerHTML = ninja('#38bdf8', 56, 1, true);
+  $('#bgPeekLeft').innerHTML = ninja('#fb7185', 58, 2, true);
+  $('#bgPeekRight').innerHTML = ninja('#38bdf8', 58, 1, true);
+  $('#bgTrainTopLeft').innerHTML = ninja('#facc15', 52, 3);
+  $('#bgTrainTopRight').innerHTML = ninja('#34d399', 52, 0);
+  $('#bgShurikenTrain').innerHTML = star('#fde047', 34);
 
   const layer = $('#ninjaBgLayer');
   if(!layer) return;

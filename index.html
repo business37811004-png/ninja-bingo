@@ -569,45 +569,43 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 
 #thanksParty{
   position:fixed;inset:0;z-index:110;
-  display:none;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;color:#ffffff;overflow:hidden;padding:16px;cursor:pointer;
+  display:none;flex-direction:column;align-items:center;justify-content:space-between;
+  text-align:center;color:#ffffff;overflow:hidden;padding:18px 10px 18px;cursor:pointer;
   background:
-    radial-gradient(circle at 50% 18%, rgba(255,255,255,.45), transparent 48%),
-    radial-gradient(circle at 20% 75%, rgba(251,207,232,.28), transparent 48%),
-    radial-gradient(circle at 80% 75%, rgba(186,230,253,.28), transparent 48%),
-    linear-gradient(180deg, #0b1938 0%, #1c2459 48%, #2e1d5e 100%);
+    radial-gradient(circle at 50% 42%, rgba(255,255,255,.28), transparent 56%),
+    radial-gradient(circle at 18% 78%, rgba(251,207,232,.25), transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(186,230,253,.25), transparent 48%),
+    linear-gradient(180deg, #0b1938 0%, #1c2459 50%, #2b1d5c 100%);
 }
 #thanksParty.on{display:flex}
 
-.big-rainbow-arch{
+/* 横向き中央の虹アーチ（帯状） */
+.center-rainbow-band{
   position:absolute;
   left:50%;
-  top:58%;
-  transform:translate(-50%, -44%);
-  width:min(165vw, 960px);
-  height:min(165vw, 960px);
-  border-radius:50%;
-  background:conic-gradient(
-    from 200deg,
-    transparent 0deg 45deg,
-    rgba(255,59,113,.72) 45deg 65deg,
-    rgba(251,146,60,.75) 65deg 85deg,
-    rgba(250,204,21,.78) 85deg 105deg,
-    rgba(52,211,153,.75) 105deg 125deg,
-    rgba(56,189,248,.82) 125deg 145deg,
-    rgba(168,85,247,.78) 145deg 165deg,
-    transparent 165deg 360deg
+  top:47%;
+  transform:translate(-50%, -50%) rotate(-3deg);
+  width:min(116vw, 940px);
+  height:142px;
+  border-radius:999px;
+  background:linear-gradient(
+    180deg,
+    rgba(255,59,113,.88) 0% 16.6%,
+    rgba(251,146,60,.88) 16.6% 33.2%,
+    rgba(250,204,21,.90) 33.2% 49.8%,
+    rgba(52,211,153,.88) 49.8% 66.4%,
+    rgba(56,189,248,.90) 66.4% 83%,
+    rgba(168,85,247,.88) 83% 100%
   );
-  -webkit-mask-image:radial-gradient(circle, transparent 28%, #000 32%, #000 54%, transparent 59%);
-  mask-image:radial-gradient(circle, transparent 28%, #000 32%, #000 54%, transparent 59%);
-  filter:drop-shadow(0 0 28px rgba(255,255,255,.55));
-  animation:rainbowGlowPulse 3.6s ease-in-out infinite alternate;
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 0 38px rgba(255,255,255,.55), 0 0 64px rgba(56,189,248,.45);
+  animation:rainbowBandPulse 3s ease-in-out infinite alternate;
   pointer-events:none;
   z-index:1;
 }
-@keyframes rainbowGlowPulse{
-  0%{transform:translate(-50%, -44%) scale(.98);opacity:.85}
-  100%{transform:translate(-50%, -45%) scale(1.03);opacity:1}
+@keyframes rainbowBandPulse{
+  0%{transform:translate(-50%, -50%) rotate(-3deg) scale(.98);opacity:.88}
+  100%{transform:translate(-50%, -50%) rotate(-2deg) scale(1.02);opacity:1}
 }
 
 .light-rays{
@@ -617,11 +615,11 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
     conic-gradient(
       from 165deg at 50% -10%,
       transparent 0deg 12deg,
-      rgba(255,255,255,.26) 12deg 20deg,
+      rgba(255,255,255,.22) 12deg 20deg,
       transparent 20deg 34deg,
-      rgba(254,240,138,.28) 34deg 44deg,
+      rgba(254,240,138,.24) 34deg 44deg,
       transparent 44deg 58deg,
-      rgba(186,230,253,.24) 58deg 68deg,
+      rgba(186,230,253,.20) 58deg 68deg,
       transparent 68deg 360deg
     );
   filter:blur(6px);
@@ -634,41 +632,31 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   100%{transform:rotate(5deg) scale(1.06);opacity:1}
 }
 
-.light-omen-orb{
-  position:absolute;
-  left:50%;
-  top:12%;
-  transform:translate(-50%, -50%);
-  width:180px;
-  height:180px;
-  border-radius:50%;
-  background:radial-gradient(circle, #ffffff 0%, rgba(254,240,138,.85) 28%, rgba(56,189,248,.35) 56%, transparent 74%);
-  filter:blur(2px);
-  animation:omenBeacon 2.4s ease-in-out infinite alternate;
-  pointer-events:none;
-  z-index:2;
-}
-@keyframes omenBeacon{
-  0%{transform:translate(-50%, -50%) scale(.88);opacity:.78}
-  100%{transform:translate(-50%, -50%) scale(1.22);opacity:1}
-}
-
 .thanks-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+
+.thanks-top-spacer{
+  height:14px;
+  flex-shrink:0;
+  z-index:5;
+}
 
 .thanks-content{
   position:relative;z-index:5;
-  display:flex;flex-direction:column;align-items:center;gap:18px;
-  max-width:680px;width:100%;
-  padding:20px 12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  max-width:740px;width:100%;
+  padding:8px 4px;
+  margin:auto 0;
 }
 
 .cloud-word-row{
   display:flex;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   justify-content:center;
   align-items:center;
-  gap:10px 8px;
+  gap:5px 4px;
+  width:100%;
   max-width:100%;
+  padding:0 2px;
 }
 
 .cloud-char{
@@ -676,69 +664,41 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  min-width:38px;
-  height:42px;
-  padding:0 10px;
-  border-radius:999px;
+  flex-shrink:1;
   background:var(--cloud-bg, linear-gradient(180deg, #ffffff 0%, #fce7f3 100%));
   color:var(--cloud-ink, #831843);
   font-weight:900;
   line-height:1;
+  border-radius:999px;
   box-shadow:
-    0 6px 0 var(--cloud-shadow, rgba(244,114,182,.38)),
-    0 0 18px rgba(255,255,255,.92),
-    0 0 26px var(--char-glow, rgba(251,207,232,.82));
+    0 5px 0 var(--cloud-shadow, rgba(244,114,182,.38)),
+    0 0 16px rgba(255,255,255,.95),
+    0 0 24px var(--char-glow, rgba(251,207,232,.85));
   border:2.5px solid #ffffff;
   opacity:0;
-  transform:translateY(20px) scale(.55);
-  transition:opacity .45s ease, transform .58s cubic-bezier(.22,1.35,.36,1);
-}
-.cloud-char::before{
-  content:"";
-  position:absolute;
-  top:-9px;
-  left:18%;
-  width:18px;
-  height:18px;
-  border-radius:50%;
-  background:var(--cloud-bg, #ffffff);
-  border-top:2.5px solid #ffffff;
-  border-left:2.5px solid #ffffff;
-  box-shadow:14px 3px 0 0 var(--cloud-bg, #ffffff);
-}
-.cloud-char::after{
-  content:"";
-  position:absolute;
-  bottom:-4px;
-  left:-5px;
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  background:var(--cloud-bg, #ffffff);
-  box-shadow:calc(100% + 22px) 0 0 0 var(--cloud-bg, #ffffff);
-  z-index:-1;
+  transform:translateY(16px) scale(.65);
+  transition:opacity .38s ease, transform .48s cubic-bezier(.22,1.35,.36,1);
 }
 .cloud-char.jp{
-  min-width:42px;
-  height:46px;
-  font-size:clamp(1.22rem, 5.2vw, 1.76rem);
+  min-width:26px;
+  height:42px;
+  padding:0 5px;
+  font-size:clamp(1.02rem, 3.5vw, 1.65rem);
 }
 .cloud-char.en{
-  min-width:30px;
-  height:36px;
-  padding:0 8px;
-  font-size:clamp(1rem, 4.1vw, 1.38rem);
+  min-width:20px;
+  height:38px;
+  padding:0 5px;
+  font-size:clamp(0.88rem, 3.0vw, 1.42rem);
 }
 .cloud-char.space{
-  min-width:12px;
+  min-width:8px;
   height:20px;
-  padding:0 2px;
+  padding:0 1px;
   background:transparent;
   border-color:transparent;
   box-shadow:none;
 }
-.cloud-char.space::before,
-.cloud-char.space::after{display:none}
 .cloud-char.show{
   opacity:1;
   transform:translateY(0) scale(1);
@@ -746,27 +706,54 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 }
 @keyframes cloudFloat{
   0%{transform:translateY(0) scale(1)}
-  100%{transform:translateY(-6px) scale(1.03)}
+  100%{transform:translateY(-5px) scale(1.03)}
 }
 
 .thanks-ninjas{
-  display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-top:2px;
+  display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:6px;
 }
 .thanks-ninjas .tsum-wrap{animation:tsumBounce .65s ease-in-out infinite alternate}
 .thanks-ninjas .tsum-wrap:nth-child(2){animation-delay:.12s}
 .thanks-ninjas .tsum-wrap:nth-child(3){animation-delay:.24s}
 .thanks-ninjas .tsum-wrap:nth-child(4){animation-delay:.36s}
 
+.thanks-footer-bar{
+  position:relative;
+  z-index:5;
+  width:100%;
+  max-width:740px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 10px 4px;
+  flex-shrink:0;
+}
+
 .tap-hint-badge{
-  margin-top:4px;
   font-size:.82rem;
   font-weight:900;
   color:#fef08a;
-  background:rgba(15,23,42,.55);
-  border:1.5px solid rgba(255,255,255,.55);
-  padding:5px 14px;
+  background:rgba(15,23,42,.62);
+  border:1.5px solid rgba(255,255,255,.6);
+  padding:6px 14px;
   border-radius:999px;
   letter-spacing:.05em;
+}
+
+.thanks-credit-box{
+  margin-left:auto;
+  text-align:right;
+  color:#ffffff;
+  font-weight:900;
+  line-height:1.45;
+  font-size:clamp(0.95rem, 3.2vw, 1.18rem);
+  background:rgba(15,23,42,.52);
+  backdrop-filter:blur(4px);
+  padding:8px 14px;
+  border-radius:16px;
+  border:1.5px solid rgba(255,255,255,.55);
+  text-shadow:0 2px 8px rgba(0,0,0,.65);
 }
 
 @keyframes tsumBounce{
@@ -780,7 +767,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-练,.big-rainbow-arch,.light-rays,.light-omen-orb,.cloud-char.show,.thanks-ninjas .tsum-wrap{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-练,.center-rainbow-band,.light-rays,.cloud-char.show,.thanks-ninjas .tsum-wrap{animation:none}}
 </style>
 </head>
 <body class="started">
@@ -884,7 +871,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
       <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
     </div>
-    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="全マス埋まりまたは商品終了で押せます" disabled>🌈</button>
+    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="運営の🌈発動後や条件達成で押せます" disabled>🌈</button>
     <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
     <button type="button" id="viewerHomeBtn" aria-label="スタート画面を開く" title="スタート画面を開く">🏠</button>
   </div>
@@ -932,7 +919,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div class="toggle-box">
-      <label for="hostSoundToggle" class="toggle-label">音 ON / OFF</label>
+      <label for="hostSoundToggle" class="toggle-label">音・BGM ON / OFF</label>
       <input type="checkbox" id="hostSoundToggle" checked>
     </div>
 
@@ -948,7 +935,7 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="sheet">
     <h2>🔑</h2>
     <div class="toggle-box">
-      <label for="viewerSoundToggle" class="toggle-label">音 ON / OFF</label>
+      <label for="viewerSoundToggle" class="toggle-label">音・BGM ON / OFF</label>
       <input type="checkbox" id="viewerSoundToggle" checked>
     </div>
     <div class="toggle-box">
@@ -1126,15 +1113,24 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div id="thanksParty" aria-label="参加してくれてありがとう / Thank you for joining!">
-  <div class="big-rainbow-arch" aria-hidden="true"></div>
+  <div class="center-rainbow-band" aria-hidden="true"></div>
   <div class="light-rays" aria-hidden="true"></div>
-  <div class="light-omen-orb" aria-hidden="true"></div>
   <div class="thanks-fx-layer" id="thanksFx" aria-hidden="true"></div>
+
+  <div class="thanks-top-spacer" aria-hidden="true"></div>
+
   <div class="thanks-content">
     <div class="cloud-word-row" id="thanksJpClouds" aria-label="参加してくれてありがとう！"></div>
     <div class="cloud-word-row" id="thanksEnClouds" aria-label="Thank you for joining!"></div>
     <div class="thanks-ninjas" id="thanksNinjas"></div>
+  </div>
+
+  <div class="thanks-footer-bar">
     <div class="tap-hint-badge">画面をタップしてとじる</div>
+    <div class="thanks-credit-box">
+      <div>2026年12月12日</div>
+      <div>運営スタッフ一同</div>
+    </div>
   </div>
 </div>
 
@@ -1219,6 +1215,7 @@ const COLOR_LABELS = {
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, colorMode = 'all', skipMode = false, prizes = [];
 let allowEarlyThanks = false;
+let thanksUnlockedByHost = false;
 let soundEnabled = true;
 let usedPatternIds = [];
 let usedIntroIds = [];
@@ -1244,7 +1241,7 @@ function canTriggerThanks(){
   if(HOST){
     return allowEarlyThanks || hasBoardCompleted() || hasAllPrizesDepleted();
   }
-  return hasBoardCompleted() || hasAllPrizesDepleted();
+  return thanksUnlockedByHost || hasBoardCompleted() || hasAllPrizesDepleted();
 }
 
 function enforceAuthState(){
@@ -1352,7 +1349,14 @@ async function returnHostToLoginFromStart(){
   st('認証待ち');
 }
 
+/* =========================================================
+   効果音＆BGMバリエーション（Web Audio API）
+   ========================================================= */
 let audioCtx = null;
+let bgmTimer = null;
+let bgmStep = 0;
+let activeBgmStyle = 'celebrate';
+
 function ensureAudio(){
   if(!audioCtx){
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1386,8 +1390,50 @@ function playTone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.12, en
   osc.stop(startAt + dur + 0.02);
 }
 
+// ループBGM（祝祭モード・感謝モードで切り替え可能）
+const BGM_SCALES = {
+  celebrate: [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880.0, 1046.5],
+  thanks:    [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33]
+};
+
+function startBgm(style = 'celebrate'){
+  if(!soundEnabled){ stopBgm(); return; }
+  ensureAudio();
+  activeBgmStyle = style;
+  stopBgm();
+  bgmStep = 0;
+  const notes = BGM_SCALES[style] || BGM_SCALES.celebrate;
+
+  const tickBgm = () => {
+    if(!soundEnabled) return;
+    const freq = notes[bgmStep % notes.length];
+    // メロディ
+    playTone(freq, style === 'thanks' ? 'sine' : 'triangle', 0.24, 0, 0.045, freq * 1.01);
+    // 優しいオクターブ下ハーモニー（2拍ごと）
+    if(bgmStep % 2 === 0){
+      playTone(freq * 0.5, 'sine', 0.36, 0, 0.032);
+    }
+    bgmStep++;
+  };
+
+  tickBgm();
+  bgmTimer = setInterval(tickBgm, style === 'thanks' ? 380 : 300);
+}
+
+function stopBgm(){
+  if(bgmTimer){
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+}
+
 const SFX = {
   tick(pitch = 680){ playTone(pitch, 'triangle', 0.055, 0, 0.095, pitch * 1.18); },
+  kotoTick(idx = 0){
+    const koto = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    const f = koto[idx % koto.length];
+    playTone(f, 'triangle', 0.14, 0, 0.11, f * 0.99);
+  },
   lock(){
     playTone(150, 'sawtooth', 0.22, 0, 0.18, 55);
     playTone(587.33, 'triangle', 0.14, 0.04, 0.14, 880);
@@ -1411,16 +1457,28 @@ const SFX = {
   cheer(){ playTone(587.33, 'triangle', 0.14, 0, 0.14); playTone(880, 'triangle', 0.22, 0.09, 0.15); },
   trip(){ playTone(540, 'triangle', 0.12, 0, 0.13, 190); playTone(240, 'sine', 0.16, 0.12, 0.14, 420); },
   drum(){ playTone(110, 'sine', 0.22, 0, 0.22, 42); playTone(165, 'triangle', 0.14, 0.02, 0.12, 65); },
+  taikoRoll(){
+    [0, 0.09, 0.18, 0.26].forEach((d, i) => {
+      playTone(125 - i * 8, 'sine', 0.14, d, 0.18, 45);
+    });
+  },
   reveal(){ playTone(523.25, 'triangle', 0.14, 0, 0.14); playTone(659.25, 'triangle', 0.14, 0.08, 0.14); playTone(1046.5, 'triangle', 0.26, 0.16, 0.15); },
   firework(){ playTone(220, 'sine', 0.22, 0, 0.13, 980); playTone(920, 'triangle', 0.3, 0.16, 0.14, 190); },
+  sparkleChime(){
+    [1046.5, 1318.5, 1567.98, 2093.0].forEach((f, i) => {
+      playTone(f, 'sine', 0.18, i * 0.055, 0.09);
+    });
+  },
   comboFanfare(){
     [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
       playTone(n, 'triangle', 0.22, idx * 0.08, 0.16);
     });
   },
   thanksFanfare(){
-    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
-      playTone(n, 'triangle', 0.26, idx * 0.075, 0.17);
+    // 温かく広がる感謝のコード進行（C -> F -> G -> Cmaj9）
+    [523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
+      playTone(n, 'sine', 0.34, idx * 0.09, 0.15);
+      playTone(n * 0.5, 'triangle', 0.36, idx * 0.09, 0.08);
     });
   },
   bingo(){
@@ -1576,7 +1634,8 @@ const INTRO_PATTERNS = [
       const col = D[randItem.k][2];
       box.style.setProperty('--rc', col);
       box.innerHTML = `${ninja(col, 56, i)}<div>${flag(randItem.n, 64)}</div>`;
-      SFX.tick(620 + i * 65);
+      if(i % 2 === 0) SFX.tick(620 + i * 65);
+      else SFX.kotoTick(i);
       box.animate([
         {transform:'translate(-50%,-50%) scale(.96)'},
         {transform:'translate(-50%,-50%) scale(1.12)'},
@@ -1599,7 +1658,7 @@ const INTRO_PATTERNS = [
   }},
   { id:'I02', async run(targetB){
     const winCol = D[targetB.k][2];
-    SFX.drum();
+    SFX.taikoRoll();
     const wrap = put('','left:50%;top:45%;transform:translate(-50%,-50%);width:280px;height:110px;display:flex;align-items:center;justify-content:center;z-index:6');
     const paper = document.createElement('div');
     paper.style.cssText = 'width:22px;height:94px;background:linear-gradient(180deg,#fefce8,#fef08a);border-top:4px solid #b45309;border-bottom:4px solid #b45309;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden';
@@ -2388,7 +2447,7 @@ async function syncPrizesState(){
     anim: null,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
@@ -2410,7 +2469,7 @@ function updateColorBadge(){
 }
 
 function normalizeState(raw){
-  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false }, prizes:[], usedPatterns:[], usedIntro:[], usedParty:[] };
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], usedPatterns:[], usedIntro:[], usedParty:[] };
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -2424,7 +2483,8 @@ function normalizeState(raw){
     },
     thanks: {
       n: Number(raw.thanks?.n) || 0,
-      skip: !!raw.thanks?.skip
+      skip: !!raw.thanks?.skip,
+      unlocked: !!(raw.thanks?.unlocked || (Number(raw.thanks?.n) || 0) > 0)
     },
     prizes: normalizePrizes(raw.prizes),
     usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : [],
@@ -2583,14 +2643,14 @@ async function push(partial){
     anim: null,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
     usedParty: usedPartyIds,
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null } : { n: cg, skip: skipMode, pId: null },
-    thanks: partial.thanks ? { n: partial.thanks.n, skip: !!partial.thanks.skip } : { n: thanksSeq, skip: skipMode }
+    thanks: partial.thanks ? { n: partial.thanks.n, skip: !!partial.thanks.skip, unlocked: !!(partial.thanks.unlocked || partial.thanks.n > 0 || thanksUnlockedByHost) } : { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 }
   });
   await writeRoomState(merged);
 }
@@ -2626,7 +2686,7 @@ async function play(b, animToken, instant = false){
     anim: `${introPat.id}:${pat.id}`,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
@@ -2667,7 +2727,7 @@ async function draw(){
     anim: token,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
@@ -2688,6 +2748,7 @@ function restore(d){
   seq = norm.seq || 0;
   cg = norm.cg?.n || 0;
   thanksSeq = norm.thanks?.n || 0;
+  thanksUnlockedByHost = !!(norm.thanks?.unlocked || thanksSeq > 0);
   prizes = norm.prizes || [];
   usedPatternIds = norm.usedPatterns || [];
   usedIntroIds = norm.usedIntro || [];
@@ -2706,6 +2767,9 @@ function handle(d){
   }
   const ids = d.drawn || [];
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
+  if(d.thanks){
+    thanksUnlockedByHost = !!(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0 || thanksUnlockedByHost);
+  }
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   if(Array.isArray(d.usedIntro)) usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
   if(Array.isArray(d.usedParty)) usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
@@ -2726,6 +2790,7 @@ function onRemote(d){
     first = false;
     cg = d.cg?.n || 0;
     thanksSeq = d.thanks?.n || 0;
+    thanksUnlockedByHost = !!(d.thanks?.unlocked || thanksSeq > 0);
     if(HOST && isHost){
       const local = loadLocalState();
       if(local && (local.seq || 0) > (d.seq || 0)){
@@ -2741,7 +2806,11 @@ function onRemote(d){
   if(Array.isArray(d.prizes)){
     prizes = normalizePrizes(d.prizes);
     renderPrizes();
-    enforceAuthState();
+  }
+  if(d.thanks){
+    if(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0){
+      thanksUnlockedByHost = true;
+    }
   }
   if(Array.isArray(d.usedPatterns)){
     usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
@@ -2752,6 +2821,8 @@ function onRemote(d){
   if(Array.isArray(d.usedParty)){
     usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
   }
+  enforceAuthState();
+
   const t = d.thanks?.n || 0;
   if(t > thanksSeq){ thanksSeq = t; celebrateThanks(!!d.thanks?.skip || isNoAnimActive()); }
   const c = d.cg?.n || 0;
@@ -2837,9 +2908,9 @@ function spawnRainbowConfetti(layer){
     const col = rainbowColors[i % rainbowColors.length];
     const el = document.createElement('div');
     if(i % 3 === 0){
-      el.innerHTML = star(col, 26);
+      el.innerHTML = star(col, 28);
     } else {
-      el.style.cssText = `width:14px;height:22px;border-radius:5px;background:${col};border:2px solid #ffffff;box-shadow:0 0 12px ${col}`;
+      el.style.cssText = `width:15px;height:24px;border-radius:6px;background:${col};border:2px solid #ffffff;box-shadow:0 0 12px ${col}`;
     }
     const startX = 4 + Math.random() * 92;
     el.style.position = 'absolute';
@@ -2900,7 +2971,7 @@ function renderCloudChars(containerEl, text, langClass){
     const timerId = setTimeout(() => {
       span.classList.add('show');
       playTone(540 + (idx % 6) * 95, 'triangle', 0.12, 0, 0.08, 780 + (idx % 6) * 105);
-    }, 180 + idx * 150);
+    }, 120 + idx * 95);
     thanksRevealTimers.push(timerId);
   });
 }
@@ -2908,6 +2979,7 @@ function renderCloudChars(containerEl, text, langClass){
 function celebrateThanks(instant = false){
   if(instant || isNoAnimActive()) return;
   SFX.thanksFanfare();
+  startBgm('thanks');
   const tp = $('#thanksParty');
   const layer = $('#thanksFx');
   const ninjasEl = $('#thanksNinjas');
@@ -2917,12 +2989,12 @@ function celebrateThanks(instant = false){
   clearThanksTimers();
   if(layer) layer.innerHTML = '';
   if(ninjasEl){
-    ninjasEl.innerHTML = D.map((d, idx) => ninja(d[2], 64, idx)).join('');
+    ninjasEl.innerHTML = D.map((d, idx) => ninja(d[2], 82, idx)).join('');
   }
   renderCloudChars(jpRow, '参加してくれてありがとう！', 'jp');
   const enTimer = setTimeout(() => {
     renderCloudChars(enRow, 'Thank you for joining!', 'en');
-  }, 780);
+  }, 480);
   thanksRevealTimers.push(enTimer);
 
   tp.classList.add('on');
@@ -2932,13 +3004,14 @@ function celebrateThanks(instant = false){
     launchFireworkBurst(layer);
     thanksT = setInterval(() => {
       spawnRainbowConfetti(layer);
-    }, 520);
+    }, 560);
   }
 }
 
 function closeThanksParty(){
   const tp = $('#thanksParty');
   if(tp) tp.classList.remove('on');
+  stopBgm();
   clearThanksTimers();
   if($('#thanksFx')) $('#thanksFx').innerHTML = '';
   if($('#thanksJpClouds')) $('#thanksJpClouds').innerHTML = '';
@@ -2948,6 +3021,8 @@ function closeThanksParty(){
 function celebrate(instant = false, forcedPartyId = null){
   if(instant || isNoAnimActive()) return;
   SFX.bingo();
+  SFX.sparkleChime();
+  startBgm('celebrate');
   const p = $('#party');
   const layer = $('#partyFx');
   const stageEl = $('#ns');
@@ -2982,6 +3057,7 @@ function celebrate(instant = false, forcedPartyId = null){
 }
 function closeParty(){
   $('#party').classList.remove('on');
+  stopBgm();
   clearInterval(partyT); clearTimeout(partyX);
   if($('#partyFx')) $('#partyFx').innerHTML = '';
   if($('#ns')) $('#ns').innerHTML = '';
@@ -3216,13 +3292,15 @@ function bindUI(){
   $('#viewerSoundToggle').onchange = e => {
     soundEnabled = !!e.target.checked;
     if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
-    if(soundEnabled) playTone(660, 'sine', 0.1, 0, 0.1, 880);
+    if(!soundEnabled) stopBgm();
+    else playTone(660, 'sine', 0.1, 0, 0.1, 880);
   };
   $('#hostSoundToggle').onchange = async e => {
     if(!await requireHostAuth()){ e.target.checked = soundEnabled; return; }
     soundEnabled = !!e.target.checked;
     if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-    if(soundEnabled) playTone(660, 'sine', 0.1, 0, 0.1, 880);
+    if(!soundEnabled) stopBgm();
+    else playTone(660, 'sine', 0.1, 0, 0.1, 880);
   };
 
   if($('#allowEarlyThanksToggle')){
@@ -3292,10 +3370,11 @@ function bindUI(){
     if(!await requireHostAuth()) return;
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
+    thanksUnlockedByHost = false;
     usedPatternIds = [];
     usedIntroIds = [];
     usedPartyIds = [];
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, thanks:{ n:thanksSeq, skip:false }, prizes, usedPatterns:[], usedIntro:[], usedParty:[]});
+    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, thanks:{ n:thanksSeq, skip:false, unlocked:false }, prizes, usedPatterns:[], usedIntro:[], usedParty:[]});
     await writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
     render(); done();
@@ -3315,8 +3394,10 @@ function bindUI(){
     if(busy || !canTriggerThanks()) return;
     if(!await requireHostAuth()) return;
     ensureAudio();
+    thanksUnlockedByHost = true;
     thanksSeq++;
-    await push({thanks:{n:thanksSeq, skip:skipMode}, prizes, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
+    await push({thanks:{n:thanksSeq, skip:skipMode, unlocked:true}, prizes, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
+    enforceAuthState();
     celebrateThanks(skipMode);
   };
   if($('#viewerThanksBtn')){

@@ -1518,13 +1518,14 @@ const SFX = {
       playTone(125 - i * 8, 'sine', 0.14, d, 0.18, 45);
     });
   },
-  arcadeRush(hype = 0){
-    const pitchBoost = Math.min(480, hype * 42);
-    const count = Math.min(10, 5 + Math.floor(hype / 2));
+  arcadeRush(rush = 0){
+    const activeRush = Math.max(0, rush);
+    const pitchBoost = Math.min(420, activeRush * 45);
+    const count = activeRush > 0 ? Math.min(9, 4 + activeRush) : 3;
     for(let i = 0; i < count; i++){
-      playTone(920 + i * 115 + pitchBoost, 'square', 0.065, i * 0.045, 0.075, 1520 + i * 110 + pitchBoost);
+      playTone(900 + i * 110 + pitchBoost, 'square', 0.06, i * 0.045, 0.07, 1480 + i * 105 + pitchBoost);
     }
-    playTone(130, 'sawtooth', 0.2, 0.12, 0.16, 46);
+    playTone(135, 'sawtooth', 0.18, 0.1, 0.14, 48);
   },
   reveal(){ playTone(523.25, 'triangle', 0.14, 0, 0.14); playTone(659.25, 'triangle', 0.14, 0.08, 0.14); playTone(1046.5, 'triangle', 0.26, 0.16, 0.15); },
   firework(){ playTone(220, 'sine', 0.22, 0, 0.13, 980); playTone(920, 'triangle', 0.3, 0.16, 0.14, 190); },
@@ -2969,26 +2970,40 @@ function spawnKobanAndSparkles(layer){
 }
 
 /* =========================================================
-   連打で急激に増加する指数カーブ（hype）＆ゲーセンのメダル・コイン大量落下
+   連打中だけ指数カーブで増加（連打をやめたらすぐ通常量に戻る）
    ========================================================= */
-let thanksHype = 0;
+let thanksRush = 0;
 let lastThanksTapAt = 0;
 
-function getExponentialDropCount(){
-  // 連打（hype: 0〜18）に対して急激に増える指数カーブ：14 * (1.26 ^ hype)
-  return Math.min(180, Math.round(14 * Math.pow(1.26, thanksHype)));
+function getCurrentRushLevel(now = Date.now()){
+  // 420ms以上タップ間隔が空いたら「連打終了」とみなし、0に戻す
+  if(now - lastThanksTapAt > 420){
+    thanksRush = 0;
+  }
+  return thanksRush;
 }
 
-function spawnArcadeDropAndSurrounding(layer, burstMultiplier = 1){
-  const rainbowColors = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#c084fc','#ffffff'];
-  const baseCount = getExponentialDropCount();
-  const totalDrops = Math.min(220, Math.round(baseCount * burstMultiplier));
+function getExponentialDropCount(){
+  const rush = getCurrentRushLevel();
+  if(rush <= 0){
+    // 通常時（連打していない時）：常に控えめな通常量（7個）
+    return 7;
+  }
+  // 連打中だけ指数カーブで急増：7 * (1.34 ^ rush)
+  return Math.min(180, Math.round(7 * Math.pow(1.34, rush)));
+}
 
-  // 1) 上からドサッと落ちてくるゲーセンのメダル・コイン・小判・星・ハート
+function spawnArcadeDropAndSurrounding(layer, forceCount = null){
+  const rainbowColors = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#c084fc','#ffffff'];
+  const rush = getCurrentRushLevel();
+  const isRushing = rush > 0;
+  const totalDrops = forceCount !== null ? forceCount : getExponentialDropCount();
+
+  // 1) 上から落ちてくるゲーセンのメダル・コイン・小判など（通常は控えめ、連打中だけ指数カーブで増加）
   for(let i = 0; i < totalDrops; i++){
     const el = document.createElement('div');
     const kind = i % 6;
-    const sz = 28 + Math.floor(Math.random() * 14);
+    const sz = 28 + Math.floor(Math.random() * 12);
     if(kind === 0 || kind === 3){
       el.innerHTML = arcadeMedal(sz);
     } else if(kind === 1){
@@ -3001,22 +3016,22 @@ function spawnArcadeDropAndSurrounding(layer, burstMultiplier = 1){
       el.innerHTML = heartOrb(rainbowColors[i % rainbowColors.length], Math.round(sz * 0.85));
     }
 
-    const startX = 2 + Math.random() * 96;
+    const startX = 4 + Math.random() * 92;
     el.style.position = 'absolute';
     el.style.left = startX + '%';
-    el.style.top = (-40 - Math.random() * 60) + 'px';
+    el.style.top = (-40 - Math.random() * 40) + 'px';
     layer.appendChild(el);
 
-    const dx = (Math.random() - 0.5) * (110 + thanksHype * 12);
-    const rot = (Math.random() - 0.5) * (720 + thanksHype * 90);
-    const dur = Math.max(460, 820 - thanksHype * 22) + Math.random() * 280;
-    const spreadDelay = Math.min(520, (i / Math.max(1, totalDrops)) * 460) + Math.random() * 90;
+    const dx = (Math.random() - 0.5) * (isRushing ? 90 + rush * 10 : 60);
+    const rot = (Math.random() - 0.5) * (isRushing ? 640 + rush * 70 : 420);
+    const dur = Math.max(480, 920 - rush * 25) + Math.random() * 240;
+    const spreadDelay = isRushing ? Math.min(360, (i / Math.max(1, totalDrops)) * 320) : (i * 85);
 
     el.animate([
-      {transform:'translate(0,0) rotate(0) scale(.82)',opacity:1},
-      {transform:`translate(${dx}px,${innerHeight - 24}px) rotate(${rot}deg) scale(1.24)`,opacity:1,offset:.82},
-      {transform:`translate(${dx * 1.15}px,${innerHeight - 58}px) rotate(${rot * 1.1}deg) scale(1.06)`,opacity:.92,offset:.91},
-      {transform:`translate(${dx * 1.25}px,${innerHeight + 42}px) rotate(${rot * 1.2}deg) scale(.85)`,opacity:0}
+      {transform:'translate(0,0) rotate(0) scale(.85)',opacity:1},
+      {transform:`translate(${dx}px,${innerHeight - 24}px) rotate(${rot}deg) scale(1.2)`,opacity:1,offset:.82},
+      {transform:`translate(${dx * 1.12}px,${innerHeight - 54}px) rotate(${rot * 1.08}deg) scale(1.05)`,opacity:.9,offset:.91},
+      {transform:`translate(${dx * 1.2}px,${innerHeight + 40}px) rotate(${rot * 1.15}deg) scale(.85)`,opacity:0}
     ],{
       duration: dur,
       delay: spreadDelay,
@@ -3025,29 +3040,29 @@ function spawnArcadeDropAndSurrounding(layer, burstMultiplier = 1){
     }).onfinish = () => el.remove();
   }
 
-  // 2) 周囲にきらめくハートと星（連打で増加）
-  const surroundCount = Math.min(36, 8 + Math.round(Math.pow(1.2, thanksHype) * 2));
+  // 2) 周囲のきらめき（通常は控えめ、連打中だけ増加）
+  const surroundCount = isRushing ? Math.min(32, 4 + Math.round(Math.pow(1.22, rush) * 2)) : 4;
   for(let j = 0; j < surroundCount; j++){
     const orb = document.createElement('div');
     const col = rainbowColors[j % rainbowColors.length];
-    orb.innerHTML = j % 2 === 0 ? heartOrb(col, 26) : star(col, 26);
-    const px = 4 + Math.random() * 92;
-    const py = 8 + Math.random() * 82;
+    orb.innerHTML = j % 2 === 0 ? heartOrb(col, 24) : star(col, 24);
+    const px = 6 + Math.random() * 88;
+    const py = 10 + Math.random() * 78;
     orb.style.cssText = `position:absolute;left:${px}%;top:${py}%;transform:translate(-50%,-50%)`;
     layer.appendChild(orb);
     orb.animate([
       {transform:'translate(-50%,-50%) scale(.1) rotate(0)',opacity:0},
-      {transform:'translate(-50%,-50%) scale(1.38) rotate(140deg)',opacity:1,offset:.45},
+      {transform:'translate(-50%,-50%) scale(1.32) rotate(140deg)',opacity:1,offset:.45},
       {transform:'translate(-50%,-50%) scale(.2) rotate(260deg)',opacity:0}
     ],{
-      duration: 920,
-      delay: j * 45,
+      duration: 880,
+      delay: j * 50,
       easing: 'ease-out',
       fill: 'forwards'
     }).onfinish = () => orb.remove();
   }
 
-  if(thanksHype >= 4){
+  if(isRushing && rush >= 5){
     launchFireworkBurst(layer);
   }
 }
@@ -3058,33 +3073,40 @@ function onThanksStageTap(e){
   const dt = now - lastThanksTapAt;
   lastThanksTapAt = now;
 
-  // 連打間隔が短いほど指数的に急上昇
-  const gain = dt < 240 ? 2.4 : (dt < 500 ? 1.5 : 1.0);
-  thanksHype = Math.min(18, thanksHype + gain);
+  // 連打中のみrushを上げ、止まったらすぐ0へ戻す
+  if(dt <= 420){
+    thanksRush = Math.min(16, thanksRush + (dt < 220 ? 2.2 : 1.35));
+  } else {
+    thanksRush = 1;
+  }
 
   ensureAudio();
-  SFX.arcadeRush(thanksHype);
-  playTone(620 + Math.min(900, thanksHype * 65), 'triangle', 0.11, 0, 0.11, 1180 + thanksHype * 70);
+  SFX.arcadeRush(thanksRush);
+  playTone(620 + Math.min(850, thanksRush * 65), 'triangle', 0.1, 0, 0.11, 1180 + thanksRush * 70);
 
   const stageEl = $('#thanksMainStage');
   if(stageEl){
-    const scaleBoost = 1 + Math.min(0.24, thanksHype * 0.014);
+    const scaleBoost = 1 + Math.min(0.22, thanksRush * 0.014);
     stageEl.animate([
       {transform:`scale(${scaleBoost})`},
       {transform:'scale(1)'}
-    ],{duration:150,easing:'ease-out'});
+    ],{duration:140,easing:'ease-out'});
   }
 
   const layer = $('#thanksFx');
   if(layer){
-    spawnArcadeDropAndSurrounding(layer, 0.65);
+    // このタップ瞬間だけ、連打の指数カーブに応じた量を追加落下
+    const tapBurstCount = Math.min(140, Math.max(6, Math.round(4 * Math.pow(1.32, thanksRush))));
+    spawnArcadeDropAndSurrounding(layer, tapBurstCount);
   }
 
-  // 一定時間で徐々に落ち着く減衰タイマー
+  // 430ms後にタップが途切れていたら即座に0に戻す
   clearTimeout(thanksDecayT);
   thanksDecayT = setTimeout(() => {
-    thanksHype = Math.max(0, thanksHype - 2.5);
-  }, 1400);
+    if(Date.now() - lastThanksTapAt >= 420){
+      thanksRush = 0;
+    }
+  }, 430);
 }
 
 function clearThanksTimers(){
@@ -3092,7 +3114,8 @@ function clearThanksTimers(){
   thanksT = null;
   clearTimeout(thanksDecayT);
   thanksDecayT = null;
-  thanksHype = 0;
+  thanksRush = 0;
+  lastThanksTapAt = 0;
 }
 
 function celebrateThanks(instant = false){
@@ -3113,11 +3136,13 @@ function celebrateThanks(instant = false){
 
   if(navigator.vibrate) navigator.vibrate([180,80,180,80,260]);
   if(layer){
-    spawnArcadeDropAndSurrounding(layer, 1.3);
+    // 初期表示は通常量（7個）でスタート
+    spawnArcadeDropAndSurrounding(layer, 7);
     thanksT = setInterval(() => {
-      SFX.arcadeRush(thanksHype);
-      spawnArcadeDropAndSurrounding(layer, 1);
-    }, 680);
+      const currentRush = getCurrentRushLevel();
+      SFX.arcadeRush(currentRush);
+      spawnArcadeDropAndSurrounding(layer);
+    }, 760);
   }
 }
 

@@ -170,7 +170,7 @@ body.home-mode #startScreen{
   75%{transform:translateY(4px) scaleX(1.08) scaleY(.92)}
 }
 
-.bg-shuriken-练{
+.bg-shuriken-train{
   position:absolute;
   top:24%;
   left:-40px;
@@ -482,6 +482,7 @@ body.host .viewer-only{display:none!important}
 
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.open{display:flex!important;pointer-events:auto!important}
+.ov.confirm-ov{z-index:130}
 
 body.host #startScreen{display:none!important;pointer-events:none!important}
 body.host:not(.authed) #login{
@@ -535,6 +536,8 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 
 .sheet .x{margin-top:12px;width:100%;height:48px;border:2.5px solid #ffffff;border-radius:999px;background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);color:#451a03;font-weight:900;font-size:1rem;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #d97706}
 .sheet .x:active{transform:translateY(2px);box-shadow:0 1px 0 #d97706}
+.sheet .x.cancel-btn{background:var(--panel-sub);color:var(--ink);border-color:var(--line);box-shadow:none}
+.sheet .x.danger-btn{background:linear-gradient(180deg,#fb7185 0%,#e11d48 100%);color:#ffffff;box-shadow:0 4px 0 #9f1239}
 .ov input[type="password"]{width:100%;height:48px;border-radius:14px;border:2px solid var(--line);padding:0 12px;font-size:1rem;background:var(--panel-sub);color:var(--ink);touch-action:manipulation}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
@@ -567,9 +570,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:5px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.6);
 }
 
-/* =========================================================
-   感謝演出：七色半円アーチ・両端の雲・虹の上で横一列中央配置・内側忍者
-   ========================================================= */
 #thanksParty{
   position:fixed;inset:0;z-index:110;
   display:none;flex-direction:column;align-items:center;justify-content:space-between;
@@ -630,7 +630,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding-bottom:14px;
 }
 
-/* 虹の上（アーチの頂上より少し上）に横一列・中央配置する2つの文章 */
 .thanks-banners-top{
   position:relative;
   z-index:8;
@@ -669,7 +668,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   color:#1e1b4b;
 }
 
-/* 大きな半円の七色虹アーチ（赤・橙・黄・緑・水色・青・紫） */
 .rainbow-semicircle{
   position:relative;
   width:min(84vw, 376px);
@@ -693,7 +691,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   flex-shrink:0;
 }
 
-/* 虹アーチの両端に配置する可愛い雲 */
 .arch-cloud{
   position:absolute;
   bottom:0;
@@ -711,7 +708,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   left:calc(50% + min(42vw, 188px) - 54px);
 }
 
-/* 半円アーチの内側に並ぶ4色の忍者 */
 .arch-ninjas{
   position:absolute;
   left:50%;
@@ -732,7 +728,6 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .arch-ninjas .tsum-wrap:nth-child(3){animation-delay:.24s}
 .arch-ninjas .tsum-wrap:nth-child(4){animation-delay:.36s}
 
-/* 下部：シンプルに🏠のみ＆右下に日付（1列）＋スタッフ一同より */
 .thanks-bottom-bar{
   position:relative;
   z-index:8;
@@ -798,7 +793,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-练,.light-rays,.arch-ninjas .tsum-wrap{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-train,.light-rays,.arch-ninjas .tsum-wrap{animation:none}}
 </style>
 </head>
 <body class="started">
@@ -857,7 +852,7 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="bg-train-top-left" id="bgTrainTopLeft"></div>
     <div class="bg-train-top-right" id="bgTrainTopRight"></div>
-    <div class="bg-shuriken-练" id="bgShurikenTrain"></div>
+    <div class="bg-shuriken-train" id="bgShurikenTrain"></div>
     <div class="bg-peek-left" id="bgPeekLeft"></div>
     <div class="bg-peek-right" id="bgPeekRight"></div>
     <div class="bg-ground"></div>
@@ -891,7 +886,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <button type="button" id="cg" aria-label="おめでとう" title="おめでとう" disabled>💣</button>
-    <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joing ！！ / 参加してくれてありがとう♪" disabled>🌈</button>
+    <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joining ！！ / 参加してくれてありがとう♪" disabled>🌈</button>
     <button type="button" id="gear" aria-label="設定" title="設定" disabled>🔑</button>
     <button type="button" id="reset" aria-label="リセット" title="リセット" disabled>↺</button>
     <button type="button" id="hostHomeBtn" aria-label="ログイン画面に戻る" title="ログイン画面に戻る">🏠</button>
@@ -959,6 +954,17 @@ window.addEventListener('unhandledrejection', function(e){
       <input type="checkbox" id="skipAnim">
     </div>
     <button type="button" class="x" id="closeOv">とじる</button>
+  </div>
+</div>
+
+<div class="ov confirm-ov" id="resetConfirmOv">
+  <div class="sheet">
+    <h2>抽選結果のリセット</h2>
+    <p>これまでの抽選履歴をすべてリセットしますか？この操作は元に戻せません。</p>
+    <div class="row2">
+      <button type="button" class="x cancel-btn" id="cancelResetBtn">キャンセル</button>
+      <button type="button" class="x danger-btn" id="confirmResetBtn">リセットする</button>
+    </div>
   </div>
 </div>
 
@@ -1143,21 +1149,18 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
-<div id="thanksParty" aria-label="Thank you for joing ！！ / 参加してくれてありがとう♪">
+<div id="thanksParty" aria-label="Thank you for joining ！！ / 参加してくれてありがとう♪">
   <div class="light-rays" aria-hidden="true"></div>
   <div class="thanks-fx-layer" id="thanksFx" aria-hidden="true"></div>
 
   <div class="thanks-main-stage" id="thanksMainStage">
-    <!-- 虹の上：横一列・中央配置の2つの文章 -->
     <div class="thanks-banners-top">
-      <div class="thanks-line-banner en">Thank you for joing ！！</div>
+      <div class="thanks-line-banner en">Thank you for joining ！！</div>
       <div class="thanks-line-banner jp">参加してくれてありがとう♪</div>
     </div>
 
-    <!-- 大きな半円の七色虹アーチ（赤・橙・黄・緑・水色・青・紫） -->
     <div class="rainbow-semicircle" aria-hidden="true"></div>
 
-    <!-- 両端の可愛い雲 -->
     <svg class="arch-cloud left" viewBox="0 0 92 54" aria-hidden="true">
       <circle cx="26" cy="32" r="15" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
       <circle cx="46" cy="24" r="19" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
@@ -1180,7 +1183,6 @@ window.addEventListener('unhandledrejection', function(e){
       <ellipse cx="60" cy="38" rx="3.4" ry="1.8" fill="#fda4af" opacity=".8"/>
     </svg>
 
-    <!-- 半円アーチの内側に並ぶ4色の忍者 -->
     <div class="arch-ninjas" id="thanksNinjas"></div>
   </div>
 
@@ -1326,6 +1328,7 @@ function enforceAuthState(){
       $('#gear').disabled = true;
       $('#reset').disabled = true;
       if($('#ov')) $('#ov').classList.remove('open');
+      if($('#resetConfirmOv')) $('#resetConfirmOv').classList.remove('open');
       if(loginEl){
         loginEl.style.display = 'flex';
         loginEl.style.zIndex = '2147483646';
@@ -1394,6 +1397,7 @@ async function returnHostToLoginFromStart(){
   closeParty();
   closeThanksParty();
   if($('#ov')) $('#ov').classList.remove('open');
+  if($('#resetConfirmOv')) $('#resetConfirmOv').classList.remove('open');
   if(account){
     try{ await account.deleteSession('current'); }catch(_){}
   }
@@ -1408,9 +1412,6 @@ async function returnHostToLoginFromStart(){
   st('認証待ち');
 }
 
-/* =========================================================
-   効果音＆BGMバリエーション（Web Audio API）
-   ========================================================= */
 let audioCtx = null;
 let bgmTimer = null;
 let bgmStep = 0;
@@ -2143,8 +2144,14 @@ const PATTERNS = [
     await bomb.animate([{transform:'translateY(-28px) scale(.8)'},{transform:'translateY(24px) scale(1.25)'}],{duration:280,fill:'forwards'}).finished;
     bomb.remove();
     shockwave('50%','45%','#ffffff',3.8);
-    for(let i=0;i<16;i++){ const a=(i/16)*Math.PI*2; const p=put('','left:50%;top:45%;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 40%,#cbd5e1 80%,transparent);z-index:5');
-      p.animate([{transform:'translate(-50%,-50%) scale(.25)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(ang)*95}px),calc(-50% + ${Math.sin(ang)*62}px)) scale(1.9)`,opacity:0}],{duration:780,fill:'forwards'}); }
+    for(let i=0;i<16;i++){
+      const a=(i/16)*Math.PI*2;
+      const p=put('','left:50%;top:45%;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 40%,#cbd5e1 80%,transparent);z-index:5');
+      p.animate([
+        {transform:'translate(-50%,-50%) scale(.25)',opacity:1},
+        {transform:`translate(calc(-50% + ${Math.cos(a)*95}px),calc(-50% + ${Math.sin(a)*62}px)) scale(1.9)`,opacity:0}
+      ],{duration:780,fill:'forwards'});
+    }
     await wait(740);
   }},
   { id:'P34', onlyColor:null, async run(b){
@@ -2969,14 +2976,10 @@ function spawnKobanAndSparkles(layer){
   }
 }
 
-/* =========================================================
-   連打中だけ指数カーブで増加（連打をやめたらすぐ通常量に戻る）
-   ========================================================= */
 let thanksRush = 0;
 let lastThanksTapAt = 0;
 
 function getCurrentRushLevel(now = Date.now()){
-  // 420ms以上タップ間隔が空いたら「連打終了」とみなし、0に戻す
   if(now - lastThanksTapAt > 420){
     thanksRush = 0;
   }
@@ -2986,10 +2989,8 @@ function getCurrentRushLevel(now = Date.now()){
 function getExponentialDropCount(){
   const rush = getCurrentRushLevel();
   if(rush <= 0){
-    // 通常時（連打していない時）：常に控えめな通常量（7個）
     return 7;
   }
-  // 連打中だけ指数カーブで急増：7 * (1.34 ^ rush)
   return Math.min(180, Math.round(7 * Math.pow(1.34, rush)));
 }
 
@@ -2999,7 +3000,6 @@ function spawnArcadeDropAndSurrounding(layer, forceCount = null){
   const isRushing = rush > 0;
   const totalDrops = forceCount !== null ? forceCount : getExponentialDropCount();
 
-  // 1) 上から落ちてくるゲーセンのメダル・コイン・小判など（通常は控えめ、連打中だけ指数カーブで増加）
   for(let i = 0; i < totalDrops; i++){
     const el = document.createElement('div');
     const kind = i % 6;
@@ -3040,7 +3040,6 @@ function spawnArcadeDropAndSurrounding(layer, forceCount = null){
     }).onfinish = () => el.remove();
   }
 
-  // 2) 周囲のきらめき（通常は控えめ、連打中だけ増加）
   const surroundCount = isRushing ? Math.min(32, 4 + Math.round(Math.pow(1.22, rush) * 2)) : 4;
   for(let j = 0; j < surroundCount; j++){
     const orb = document.createElement('div');
@@ -3073,7 +3072,6 @@ function onThanksStageTap(e){
   const dt = now - lastThanksTapAt;
   lastThanksTapAt = now;
 
-  // 連打中のみrushを上げ、止まったらすぐ0へ戻す
   if(dt <= 420){
     thanksRush = Math.min(16, thanksRush + (dt < 220 ? 2.2 : 1.35));
   } else {
@@ -3095,12 +3093,10 @@ function onThanksStageTap(e){
 
   const layer = $('#thanksFx');
   if(layer){
-    // このタップ瞬間だけ、連打の指数カーブに応じた量を追加落下
     const tapBurstCount = Math.min(140, Math.max(6, Math.round(4 * Math.pow(1.32, thanksRush))));
     spawnArcadeDropAndSurrounding(layer, tapBurstCount);
   }
 
-  // 430ms後にタップが途切れていたら即座に0に戻す
   clearTimeout(thanksDecayT);
   thanksDecayT = setTimeout(() => {
     if(Date.now() - lastThanksTapAt >= 420){
@@ -3136,7 +3132,6 @@ function celebrateThanks(instant = false){
 
   if(navigator.vibrate) navigator.vibrate([180,80,180,80,260]);
   if(layer){
-    // 初期表示は通常量（7個）でスタート
     spawnArcadeDropAndSurrounding(layer, 7);
     thanksT = setInterval(() => {
       const currentRush = getCurrentRushLevel();
@@ -3399,6 +3394,11 @@ function setupNinjaStartBg(){
   });
 }
 
+function closeResetConfirm(){
+  const ov = $('#resetConfirmOv');
+  if(ov) ov.classList.remove('open');
+}
+
 function bindUI(){
   setupNinjaStartBg();
   $('#startBtn').onclick = window.__dismissStartScreen;
@@ -3501,10 +3501,18 @@ function bindUI(){
     if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
     skipMode = !!e.target.checked;
   };
+
   $('#reset').onclick = async () => {
     if(busy || !drawn.length) return;
     if(!await requireHostAuth()) return;
-    if(!confirm('抽選結果をすべてリセットしますか？')) return;
+    $('#resetConfirmOv').classList.add('open');
+  };
+  $('#cancelResetBtn').onclick = closeResetConfirm;
+  $('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) closeResetConfirm(); };
+  $('#confirmResetBtn').onclick = async () => {
+    closeResetConfirm();
+    if(busy || !drawn.length) return;
+    if(!await requireHostAuth()) return;
     seq++;
     thanksUnlockedByHost = false;
     usedPatternIds = [];
@@ -3515,6 +3523,7 @@ function bindUI(){
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
     render(); done();
   };
+
   $('#cg').onclick = async () => {
     if(busy) return;
     if(!await requireHostAuth()) return;

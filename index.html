@@ -167,37 +167,23 @@ body.started .scroll-wrap{display:none!important}
 #idle svg{width:48px;animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .abs{position:absolute}
-.boom{
-  position:absolute;font-weight:900;font-size:1.52rem;letter-spacing:.03em;
-  color:#fef08a;-webkit-text-stroke:1.8px #0284c7;paint-order:stroke fill;
-  text-shadow:0 3px 8px rgba(2,132,199,.35);
-  pointer-events:none;z-index:8;
-  white-space:nowrap;
-}
 
-/* スリル＆ドキドキの数字ルーレット */
+/* スリル＆ドキドキの数字ルーレット（文字説明なし・数字と国旗コードのみ） */
 .roulette-box{
   position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
   z-index:6;
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:14px 22px;border-radius:24px;
-  background:rgba(15,23,42,.82);
-  border:3px solid #ffffff;
-  box-shadow:0 0 0 3px rgba(250,204,21,.75), 0 12px 28px rgba(15,23,42,.42);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:16px 26px;border-radius:26px;
+  background:rgba(15,23,42,.88);
+  border:3.5px solid #ffffff;
+  box-shadow:0 0 0 4px rgba(250,204,21,.85), 0 0 32px rgba(250,204,21,.65), 0 14px 32px rgba(15,23,42,.5);
   color:#ffffff;
-  min-width:210px;
-}
-.roulette-tag{
-  font-size:.72rem;font-weight:900;letter-spacing:.12em;
-  color:#fde047;text-transform:uppercase;
+  min-width:190px;
 }
 .roulette-num{
-  font-size:clamp(2.2rem,8vw,3.1rem);font-weight:900;line-height:1.05;
-  color:#ffffff;text-shadow:0 0 16px rgba(250,204,21,.85);
-  letter-spacing:.04em;
-}
-.roulette-sub{
-  font-size:.82rem;font-weight:800;color:#e0f2fe;
+  font-size:clamp(2.4rem,9vw,3.4rem);font-weight:900;line-height:1.05;
+  color:#fde047;text-shadow:0 0 20px rgba(250,204,21,.95);
+  letter-spacing:.06em;
 }
 
 /* 抽選結果カード：常時ステージ中央＆全体バランス調整 */
@@ -208,8 +194,8 @@ body.started .scroll-wrap{display:none!important}
   border:3px solid #ffffff;
   box-shadow:
     0 0 0 2.5px var(--c,#fbbf24),
-    0 0 20px var(--c,rgba(251,191,36,.65)),
-    0 10px 22px rgba(15,23,42,.25);
+    0 0 22px var(--c,rgba(251,191,36,.75)),
+    0 12px 24px rgba(15,23,42,.28);
   border-radius:22px;padding:12px 14px;display:none;align-items:center;gap:12px;
 }
 .card .tsum-wrap{width:64px;flex-shrink:0}
@@ -443,44 +429,38 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
-/* お祝い画面（4人連携・合体・10パターン対応） */
+/* お祝い画面（文字は「BINGO!!」「おめでとうございます」のみ） */
 #party{
   position:fixed;inset:0;z-index:90;
   background:
-    radial-gradient(circle at 50% 42%, rgba(254,240,138,.28), transparent 62%),
-    linear-gradient(180deg, #090d1e 0%, #17153b 55%, #2e236c 100%);
+    radial-gradient(circle at 50% 42%, rgba(254,240,138,.3), transparent 62%),
+    linear-gradient(180deg, #060916 0%, #131130 55%, #271c5c 100%);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;color:#ffffff;overflow:hidden;padding:16px;cursor:pointer;
 }
 #party.on{display:flex}
 .party-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .party-combo-stage{
-  position:relative;width:100%;max-width:520px;height:190px;
+  position:relative;width:100%;max-width:540px;height:210px;
   display:flex;align-items:center;justify-content:center;
-  margin-top:8px;z-index:3;
+  margin-top:12px;z-index:3;
 }
 .party-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;max-width:680px;width:100%}
 #party .bn{
-  font-size:clamp(2.8rem,14vw,5.4rem);font-weight:900;letter-spacing:.06em;
+  font-size:clamp(3rem,14.5vw,5.6rem);font-weight:900;letter-spacing:.06em;
   color:#fef08a;-webkit-text-stroke:3px #ffffff;paint-order:stroke fill;
-  text-shadow:0 0 26px rgba(254,240,138,.9), 0 6px 18px rgba(0,0,0,.5);
+  text-shadow:0 0 28px rgba(254,240,138,.95), 0 6px 20px rgba(0,0,0,.55);
   animation:tsumBounce .85s ease-in-out infinite alternate;
 }
 #party .sub{
-  font-size:1.05rem;font-weight:900;color:#ffffff;margin-top:4px;letter-spacing:.05em;
+  font-size:1.15rem;font-weight:900;color:#ffffff;margin-top:6px;letter-spacing:.06em;
   background:rgba(255,255,255,.18);backdrop-filter:blur(4px);
-  padding:4px 16px;border-radius:999px;border:2px solid rgba(255,255,255,.55);
-}
-.party-pattern-badge{
-  margin-top:6px;font-size:.82rem;font-weight:900;color:#fde047;
-  background:rgba(15,23,42,.55);padding:3px 12px;border-radius:999px;
-  border:1.5px solid rgba(253,224,71,.65);
+  padding:5px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.6);
 }
 @keyframes tsumBounce{
   from{transform:translateY(0) scaleX(1.03) scaleY(.97)}
   to{transform:translateY(-14px) scaleX(.97) scaleY(1.04)}
 }
-#party small{margin-top:12px;opacity:.9;font-size:.8rem;position:relative;z-index:3;font-weight:800}
 
 #debugBar{
   position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
@@ -574,25 +554,25 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="sec-label">抽選カラー指定（偏り調整用）</div>
     <div class="color-modes" id="colorModes">
       <button type="button" data-c="all" class="on">おまかせ（全色ランダム）</button>
-      <button type="button" data-c="0">赤：南山（火遁専用）</button>
-      <button type="button" data-c="1">水色：名工大（水遁専用）</button>
-      <button type="button" data-c="2">黄：名大（雷遁専用）</button>
-      <button type="button" data-c="3">緑：岐阜＆豊橋（風遁専用）</button>
+      <button type="button" data-c="0">赤：南山</button>
+      <button type="button" data-c="1">水色：名工大</button>
+      <button type="button" data-c="2">黄：名大</button>
+      <button type="button" data-c="3">緑：岐阜＆豊橋</button>
     </div>
 
     <div class="sec-label">商品・残数登録</div>
     <div class="prize-editor">
       <form class="prize-form" id="prizeForm" onsubmit="return false;">
-        <input type="text" id="prizeNameInput" placeholder="商品名（例：手裏剣キーホルダー）" maxlength="40">
+        <input type="text" id="prizeNameInput" placeholder="商品名" maxlength="40">
         <input type="number" id="prizeQtyInput" value="5" min="0" max="999">
         <button type="submit" class="prize-add-btn" id="prizeAddBtn">追加</button>
       </form>
       <div class="prize-list" id="prizeList"></div>
     </div>
 
-    <div class="sec-label">抽選演出（ルーレット溜め＋43種重複なし）</div>
+    <div class="sec-label">演出パターン</div>
     <div class="modes" id="modes">
-      <button type="button" data-m="auto43" class="on">スリル抽選＋43種重複なし</button>
+      <button type="button" data-m="auto43" class="on">全43種（重複なし自動進行）</button>
     </div>
 
     <div class="toggle-box">
@@ -721,9 +701,7 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="party-content">
     <div class="bn">BINGO!!</div>
     <div class="sub" id="partySub">おめでとうございます</div>
-    <div class="party-pattern-badge" id="partyPatternTitle"></div>
     <div class="party-combo-stage" id="ns"></div>
-    <small>タップで閉じる</small>
   </div>
 </div>
 
@@ -774,10 +752,10 @@ document.body.classList.remove('host', 'viewer');
 document.body.classList.add(HOST ? 'host' : 'viewer');
 
 /*
-  0: 赤（火遁専用）
-  1: 水色（水遁専用）
-  2: 黄色（雷遁専用）
-  3: 緑色（風遁専用）
+  0: 赤（南山）
+  1: 水色（名工大）
+  2: 黄色（名大）
+  3: 緑色（岐阜＆豊橋）
 */
 const D = [
   ['南山','Nanzan University','#fb7185','Malaysia,Japan,USA,Peru','rgba(251,113,133,.16)','rgba(251,113,133,.85)'],
@@ -788,10 +766,10 @@ const D = [
 
 const COLOR_LABELS = {
   all: '色: おまかせ',
-  '0': '色: 赤（南山）',
-  '1': '色: 水色（名工大）',
-  '2': '色: 黄（名大）',
-  '3': '色: 緑（岐阜＆豊橋）'
+  '0': '色: 赤',
+  '1': '色: 水色',
+  '2': '色: 黄',
+  '3': '色: 緑'
 };
 
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
@@ -837,29 +815,37 @@ function playTone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.12, en
 }
 
 const SFX = {
-  tick(pitch = 680){ playTone(pitch, 'triangle', 0.055, 0, 0.085, pitch * 1.15); },
-  lock(){ playTone(440, 'sawtooth', 0.12, 0, 0.12, 880); playTone(880, 'triangle', 0.18, 0.08, 0.12, 1174); },
-  shuriken(){ playTone(920, 'triangle', 0.12, 0, 0.11, 340); playTone(1240, 'sine', 0.09, 0.05, 0.08, 520); },
-  kunai(){ playTone(1380, 'sawtooth', 0.08, 0, 0.08, 460); playTone(1620, 'triangle', 0.07, 0.06, 0.07, 620); },
-  smokeBomb(){ playTone(220, 'sine', 0.24, 0, 0.12, 95); },
-  fire(){ playTone(190, 'sawtooth', 0.26, 0, 0.12, 75); playTone(360, 'triangle', 0.2, 0.08, 0.1, 160); },
-  water(){ playTone(520, 'sine', 0.22, 0, 0.12, 880); playTone(760, 'sine', 0.18, 0.09, 0.1, 420); },
-  thunder(){ playTone(140, 'sawtooth', 0.09, 0, 0.16, 55); playTone(1180, 'square', 0.14, 0.04, 0.09, 260); },
-  wind(){ playTone(380, 'sine', 0.28, 0, 0.11, 740); playTone(620, 'triangle', 0.24, 0.08, 0.08, 310); },
-  pop(){ playTone(440, 'sine', 0.1, 0, 0.12, 680); },
-  cheer(){ playTone(587.33, 'triangle', 0.12, 0, 0.11); playTone(880, 'triangle', 0.18, 0.09, 0.12); },
-  trip(){ playTone(520, 'triangle', 0.11, 0, 0.11, 210); playTone(260, 'sine', 0.14, 0.12, 0.12, 390); },
-  drum(){ playTone(130, 'sine', 0.18, 0, 0.18, 52); },
-  reveal(){ playTone(523.25, 'triangle', 0.12, 0, 0.11); playTone(659.25, 'triangle', 0.12, 0.08, 0.11); playTone(783.99, 'triangle', 0.22, 0.16, 0.12); },
-  firework(){ playTone(240, 'sine', 0.2, 0, 0.11, 920); playTone(880, 'triangle', 0.28, 0.18, 0.12, 220); },
+  tick(pitch = 680){ playTone(pitch, 'triangle', 0.055, 0, 0.095, pitch * 1.18); },
+  lock(){
+    playTone(150, 'sawtooth', 0.22, 0, 0.18, 55);
+    playTone(587.33, 'triangle', 0.14, 0.04, 0.14, 880);
+    playTone(880, 'triangle', 0.22, 0.12, 0.14, 1318.5);
+  },
+  blast(baseFreq = 220){
+    playTone(baseFreq, 'sawtooth', 0.28, 0, 0.16, 60);
+    playTone(baseFreq * 2.2, 'triangle', 0.24, 0.06, 0.13, baseFreq * 0.8);
+  },
+  shuriken(){ playTone(980, 'triangle', 0.14, 0, 0.13, 320); playTone(1420, 'sawtooth', 0.1, 0.05, 0.09, 540); },
+  kunai(){ playTone(1480, 'sawtooth', 0.09, 0, 0.1, 440); playTone(1760, 'triangle', 0.08, 0.06, 0.09, 680); },
+  smokeBomb(){ playTone(180, 'sine', 0.28, 0, 0.16, 65); },
+  fire(){ SFX.blast(210); playTone(440, 'sawtooth', 0.22, 0.08, 0.11, 140); },
+  water(){ playTone(480, 'sine', 0.26, 0, 0.15, 960); playTone(820, 'triangle', 0.22, 0.09, 0.12, 380); },
+  thunder(){ playTone(115, 'sawtooth', 0.14, 0, 0.2, 45); playTone(1260, 'square', 0.16, 0.03, 0.11, 240); },
+  wind(){ playTone(360, 'sine', 0.32, 0, 0.14, 820); playTone(680, 'triangle', 0.26, 0.08, 0.11, 290); },
+  pop(){ playTone(460, 'sine', 0.12, 0, 0.14, 780); },
+  cheer(){ playTone(587.33, 'triangle', 0.14, 0, 0.14); playTone(880, 'triangle', 0.22, 0.09, 0.15); },
+  trip(){ playTone(540, 'triangle', 0.12, 0, 0.13, 190); playTone(240, 'sine', 0.16, 0.12, 0.14, 420); },
+  drum(){ playTone(110, 'sine', 0.22, 0, 0.22, 42); playTone(165, 'triangle', 0.14, 0.02, 0.12, 65); },
+  reveal(){ playTone(523.25, 'triangle', 0.14, 0, 0.14); playTone(659.25, 'triangle', 0.14, 0.08, 0.14); playTone(1046.5, 'triangle', 0.26, 0.16, 0.15); },
+  firework(){ playTone(220, 'sine', 0.22, 0, 0.13, 980); playTone(920, 'triangle', 0.3, 0.16, 0.14, 190); },
   comboFanfare(){
-    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => {
-      playTone(n, 'triangle', 0.2, idx * 0.09, 0.14);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
+      playTone(n, 'triangle', 0.22, idx * 0.08, 0.16);
     });
   },
   bingo(){
     const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, idx) => playTone(n, 'triangle', 0.18, idx * 0.1, 0.13));
+    notes.forEach((n, idx) => playTone(n, 'triangle', 0.2, idx * 0.1, 0.15));
   }
 };
 
@@ -964,10 +950,25 @@ const kunaiSvg=(s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><cir
 const heartOrb=(fill='#fb7185',s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 28C16 28 4 20 4 11.5C4 7.5 7.2 4.5 11 4.5C13.4 4.5 15.1 5.8 16 7.5C16.9 5.8 18.6 4.5 21 4.5C24.8 4.5 28 7.5 28 11.5C28 20 16 28 16 28Z" fill="${fill}" stroke="#ffffff" stroke-width="2"/></svg>`;
 
 function put(html,css){const d=document.createElement('div');d.className='abs';d.style.cssText=css||'';d.innerHTML=html;fx.appendChild(d);return d}
-function boom(t,x,y){const b=document.createElement('div');b.className='boom';b.textContent=t;b.style.left=x;b.style.top=y;fx.appendChild(b);b.animate([{transform:'scale(.2) rotate(-8deg)',opacity:0},{transform:'scale(1.22) rotate(-3deg)',opacity:1,offset:.4},{transform:'scale(1) rotate(-3deg)',opacity:1}],{duration:360,fill:'forwards'});return b}
-const dist=(a,b)=>{const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();return[q.left+q.width/2-p.left-p.width/2,q.top+q.height/2-p.top-p.height/2]};
 
-function heartPoints(count, cx = 50, cy = 44, sx = 2.1, sy = 2.2){
+function shockwave(x, y, color, maxScale = 3.2, delay = 0){
+  const ring = put('','left:'+x+';top:'+y+';width:68px;height:68px;margin-left:-34px;margin-top:-34px;border-radius:50%;border:4px solid #ffffff;box-shadow:0 0 22px '+color+', inset 0 0 14px '+color+';z-index:3');
+  ring.animate([
+    {transform:'scale(.15)',opacity:1},
+    {transform:`scale(${maxScale})`,opacity:0}
+  ],{duration:680,delay,easing:'cubic-bezier(.16,.88,.32,1)',fill:'forwards'}).onfinish = () => ring.remove();
+}
+
+function stageFlash(color = '#ffffff', peak = 0.55){
+  const fl = put('','inset:0;background:'+color+';opacity:0;z-index:6');
+  fl.animate([
+    {opacity:0},
+    {opacity:peak,offset:.25},
+    {opacity:0}
+  ],{duration:320,fill:'forwards'}).onfinish = () => fl.remove();
+}
+
+function heartPoints(count, cx = 50, cy = 44, sx = 2.2, sy = 2.3){
   const pts = [];
   for(let i = 0; i < count; i++){
     const t = (i / count) * Math.PI * 2;
@@ -978,493 +979,544 @@ function heartPoints(count, cx = 50, cy = 44, sx = 2.1, sy = 2.2){
   return pts;
 }
 
-/* スリル＆ドキドキの「数字ルーレット＋溜め」演出 */
+/* スリル＆ドキドキの数字ルーレット（文字説明なし） */
 async function runSuspenseRoulette(targetB){
   const box = document.createElement('div');
   box.className = 'roulette-box';
-  box.innerHTML = `<div class="roulette-tag">ROULETTE</div><div class="roulette-num" id="rlNum">01</div><div class="roulette-sub" id="rlSub">運命の番号を抽選中…</div>`;
+  box.innerHTML = `<div class="roulette-num" id="rlNum">01</div>`;
   fx.appendChild(box);
   const numEl = box.querySelector('#rlNum');
-  const subEl = box.querySelector('#rlSub');
 
   const steps = [
-    { d: 65, p: 640, t: 'ぐるぐる回転中…' },
-    { d: 75, p: 710, t: 'ぐるぐる回転中…' },
-    { d: 85, p: 760, t: 'だんだん減速…！' },
-    { d: 105, p: 820, t: 'だんだん減速…！' },
-    { d: 130, p: 880, t: 'どこで止まる！？' },
-    { d: 165, p: 940, t: 'どこで止まる！？' },
-    { d: 215, p: 1020, t: 'ドキドキ…！' },
-    { d: 280, p: 1120, t: 'もうすぐ決定…！' }
+    { d: 60, p: 620 },
+    { d: 70, p: 680 },
+    { d: 80, p: 740 },
+    { d: 100, p: 800 },
+    { d: 125, p: 870 },
+    { d: 160, p: 950 },
+    { d: 210, p: 1040 },
+    { d: 270, p: 1150 }
   ];
 
   for(let i = 0; i < steps.length; i++){
     const stp = steps[i];
     const randItem = B[Math.floor(Math.random() * B.length)];
-    const dispNum = String(((i * 7 + Math.floor(Math.random() * 19)) % 99) + 1).padStart(2, '0');
+    const dispNum = String(((i * 9 + Math.floor(Math.random() * 23)) % 99) + 1).padStart(2, '0');
     if(numEl) numEl.textContent = `${dispNum} ・ ${I[randItem.n] || randItem.n}`;
-    if(subEl) subEl.textContent = stp.t;
     SFX.tick(stp.p);
-    box.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(1.07)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:stp.d});
+    box.animate([
+      {transform:'translate(-50%,-50%) scale(1)'},
+      {transform:'translate(-50%,-50%) scale(1.12)'},
+      {transform:'translate(-50%,-50%) scale(1)'}
+    ],{duration:stp.d});
     await wait(stp.d);
   }
 
-  // 決定直前の溜め
   if(numEl){
     numEl.textContent = `★ ${I[targetB.n] || targetB.n} ★`;
-    numEl.style.color = '#fde047';
+    numEl.style.color = '#ffffff';
   }
-  if(subEl) subEl.textContent = 'ピタッ！！忍びの技発動！';
   SFX.lock();
-  box.animate([{transform:'translate(-50%,-50%) scale(1.22)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:360,fill:'forwards'});
+  stageFlash('#fde047', 0.45);
+  shockwave('50%', '48%', '#fde047', 3.4, 0);
+  box.animate([
+    {transform:'translate(-50%,-50%) scale(1.28)'},
+    {transform:'translate(-50%,-50%) scale(1)'}
+  ],{duration:380,fill:'forwards'});
   await wait(440);
   box.remove();
 }
 
-/* 全43種類の固有パフォーマンス */
+/* 全43種類の文字なし高迫力パフォーマンス */
 const PATTERNS = [
-  { id:'P01', onlyColor:0, label:'火遁・恋ハート火玉', async run(b){
-    SFX.fire(); const c = put(ninja('#fb7185',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    heartPoints(12).forEach((p,i)=>{ const o = put(heartOrb(i%2?'#fb7185':'#fde047',24),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
-      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2)',opacity:1,offset:.55},{transform:'translate(-50%,-68%) scale(.6)',opacity:0}],{duration:880,delay:i*32,fill:'forwards'}); });
-    boom('火遁・恋ハート！','26%','8%'); await wait(880); c.remove();
+  { id:'P01', onlyColor:0, async run(b){
+    SFX.fire(); stageFlash('#fb7185', 0.35); shockwave('50%','45%','#fb7185',3.2);
+    const c = put(ninja('#fb7185',82,2),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    heartPoints(16).forEach((p,i)=>{ const o = put(heartOrb(i%2?'#fb7185':'#fde047',28),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
+      o.animate([{transform:'translate(-50%,-50%) scale(.1)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35)',opacity:1,offset:.5},{transform:'translate(-50%,-72%) scale(.5)',opacity:0}],{duration:920,delay:i*28,fill:'forwards'}); });
+    await wait(940); c.remove();
   }},
-  { id:'P02', onlyColor:0, label:'火遁・大小15連火玉', async run(b){
-    SFX.fire(); const c = put(ninja('#fb7185',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<15;i++){ const sz=14+(i%4)*7; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fef08a,#fb923c 55%,#ef4444);border:2px solid #fff"></div>`,`left:${8+Math.random()*84}%;bottom:-24px;z-index:3`);
-      f.animate([{transform:'translateY(0) scale(.5)',opacity:1},{transform:`translate(${(Math.random()-.5)*70}px,-${95+Math.random()*100}px) scale(1.2)`,opacity:0}],{duration:760+i*25,delay:i*30,fill:'forwards'}); }
-    boom('火遁・15連火玉！','26%','10%'); await wait(880); c.remove();
+  { id:'P02', onlyColor:0, async run(b){
+    SFX.fire(); shockwave('50%','60%','#fb923c',3.5);
+    const c = put(ninja('#fb7185',82,1),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<22;i++){ const sz=18+(i%4)*9; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#ffffff,#fef08a 35%,#fb923c 65%,#ef4444);border:2px solid #fff;box-shadow:0 0 14px #fb7185"></div>`,`left:${5+Math.random()*90}%;bottom:-28px;z-index:4`);
+      f.animate([{transform:'translateY(0) scale(.5)',opacity:1},{transform:`translate(${(Math.random()-.5)*110}px,-${130+Math.random()*120}px) scale(1.35)`,opacity:0}],{duration:780+i*22,delay:i*24,fill:'forwards'}); }
+    await wait(920); c.remove();
   }},
-  { id:'P03', onlyColor:0, label:'火遁・ダブルリング火炎', async run(b){
-    SFX.fire(); const c = put(ninja('#fb7185',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<12;i++){ const ang=(i/12)*Math.PI*2; const sz=i%2===0?28:15; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fff,#fb7185);border:2px solid #fde047"></div>`,`left:50%;top:42%;margin-left:-${sz/2}px;margin-top:-${sz/2}px;z-index:3`);
-      f.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(ang)*92}px,${Math.sin(ang)*58}px) scale(1.15)`,opacity:0}],{duration:820,fill:'forwards'}); }
-    boom('火遁・炎の輪！','28%','10%'); await wait(850); c.remove();
+  { id:'P03', onlyColor:0, async run(b){
+    SFX.fire(); shockwave('50%','42%','#fb7185',3.6); shockwave('50%','42%','#fde047',2.6,140);
+    const c = put(ninja('#fb7185',82,3),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<18;i++){ const ang=(i/18)*Math.PI*2; const sz=i%2===0?32:18; const f=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:radial-gradient(#fff,#fb7185);border:2.5px solid #fde047;box-shadow:0 0 14px #fb7185"></div>`,`left:50%;top:42%;margin-left:-${sz/2}px;margin-top:-${sz/2}px;z-index:4`);
+      f.animate([{transform:'translate(0,0) scale(.25)',opacity:1},{transform:`translate(${Math.cos(ang)*125}px,${Math.sin(ang)*78}px) scale(1.3)`,opacity:0}],{duration:860,fill:'forwards'}); }
+    await wait(880); c.remove();
   }},
-  { id:'P04', onlyColor:0, label:'火遁・上空花火火玉', async run(b){
-    SFX.fire(); const c = put(ninja('#fb7185',72,0),'left:16%;bottom:6%;z-index:4');
-    for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2; const s=put(star('#fde047',24),'left:62%;top:32%;z-index:3');
-      s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*76}px,${Math.sin(a)*54}px) rotate(180deg) scale(1.1)`,opacity:0}],{duration:760,fill:'forwards'}); }
-    boom('火遁・星火！','32%','10%'); await wait(820); c.remove();
+  { id:'P04', onlyColor:0, async run(b){
+    SFX.fire(); shockwave('62%','30%','#fde047',3.2);
+    const c = put(ninja('#fb7185',80,0),'left:14%;bottom:5%;z-index:5');
+    for(let i=0;i<16;i++){ const a=(i/16)*Math.PI*2; const s=put(star(i%2?'#fde047':'#fb7185',28),'left:62%;top:30%;z-index:4');
+      s.animate([{transform:'translate(0,0) scale(.2)',opacity:1},{transform:`translate(${Math.cos(a)*112}px,${Math.sin(a)*76}px) rotate(360deg) scale(1.25)`,opacity:0}],{duration:820,fill:'forwards'}); }
+    await wait(860); c.remove();
   }},
-  { id:'P05', onlyColor:0, label:'火遁・ぽかぽか焚き火', async run(b){
-    SFX.fire(); const c = put(ninja('#fb7185',74,2),'left:50%;bottom:6%;margin-left:-37px;z-index:4');
-    for(let i=0;i<8;i++){ const f=put(heartOrb('#fb923c',22+(i%3)*5),`left:${30+i*5}%;bottom:24%;z-index:3`);
-      f.animate([{transform:'translateY(0) scale(.7)',opacity:1},{transform:`translate(${(i-3.5)*14}px,-75px) scale(1.15)`,opacity:0}],{duration:780,delay:i*45,fill:'forwards'}); }
-    boom('火遁・ぬくもり！','28%','10%'); await wait(820); c.remove();
-  }},
-
-  { id:'P06', onlyColor:1, label:'水遁・ハート水滴', async run(b){
-    SFX.water(); const c = put(ninja('#38bdf8',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    heartPoints(10).forEach((p,i)=>{ const o=put(heartOrb('#38bdf8',22+(i%2)*6),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:3');
-      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.18)',opacity:1,offset:.5},{transform:'translate(-50%,-30%) scale(.7)',opacity:0}],{duration:860,delay:i*38,fill:'forwards'}); });
-    boom('水遁・雫ハート！','26%','8%'); await wait(880); c.remove();
-  }},
-  { id:'P07', onlyColor:1, label:'水遁・三重波紋', async run(b){
-    SFX.water(); const c = put(ninja('#38bdf8',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let r=0;r<3;r++){ const ring=put('','left:50%;top:44%;width:62px;height:62px;margin-left:-31px;margin-top:-31px;border-radius:50%;border:3.5px solid #fff;box-shadow:0 0 14px rgba(56,189,248,.9);z-index:3');
-      ring.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(2.5)',opacity:0}],{duration:760,delay:r*150,fill:'forwards'}); }
-    boom('水遁・波紋！','32%','10%'); await wait(860); c.remove();
-  }},
-  { id:'P08', onlyColor:1, label:'水遁・きらきらシャワー', async run(b){
-    SFX.water(); const c = put(ninja('#38bdf8',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<16;i++){ const w=12+(i%3)*6; const d=put(`<div style="width:${w}px;height:${Math.round(w*1.3)}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#38bdf8);border:2px solid #fff"></div>`,`left:${6+Math.random()*88}%;top:-24px;z-index:3`);
-      d.animate([{transform:'translate(0,0) scale(.7)',opacity:1},{transform:`translate(${(Math.random()-.5)*80}px,160px) scale(1.15)`,opacity:0}],{duration:740+i*25,delay:i*30,fill:'forwards'}); }
-    boom('水遁・シャワー！','26%','10%'); await wait(860); c.remove();
-  }},
-  { id:'P09', onlyColor:1, label:'水遁・バブルジャンプ', async run(b){
-    SFX.pop(); const c = put(ninja('#38bdf8',72,2),'left:50%;bottom:6%;margin-left:-36px;z-index:4');
-    for(let i=0;i<9;i++){ const sz=18+(i%3)*10; const bbl=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:rgba(255,255,255,.55);border:2.5px solid #fff"></div>`,`left:${18+i*8}%;bottom:18%;z-index:3`);
-      bbl.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translateY(-${110+i*8}px) scale(1.15)`,opacity:0}],{duration:800,delay:i*40,fill:'forwards'}); }
-    boom('水遁・泡あわ！','28%','10%'); await wait(820); c.remove();
-  }},
-  { id:'P10', onlyColor:1, label:'水遁・虹しぶきアーチ', async run(b){
-    SFX.water(); const c = put(ninja('#38bdf8',72,1),'left:15%;bottom:6%;z-index:4');
-    for(let i=0;i<11;i++){ const t=i/10; const x=22+t*56; const y=58-Math.sin(t*Math.PI)*34;
-      const d=put(`<div style="width:16px;height:16px;border-radius:50%;background:#e0f2fe;border:2px solid #38bdf8"></div>`,`left:${x}%;top:${y}%;z-index:3`);
-      d.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.5},{transform:'scale(.5)',opacity:0}],{duration:760,delay:i*40,fill:'forwards'}); }
-    boom('水遁・虹しぶき！','28%','10%'); await wait(820); c.remove();
+  { id:'P05', onlyColor:0, async run(b){
+    SFX.fire(); shockwave('50%','50%','#fb923c',3.0);
+    const c = put(ninja('#fb7185',82,2),'left:50%;bottom:5%;margin-left:-41px;z-index:5');
+    for(let i=0;i<14;i++){ const f=put(heartOrb(i%2?'#fb923c':'#fb7185',26+(i%3)*6),`left:${22+i*4}%;bottom:24%;z-index:4`);
+      f.animate([{transform:'translateY(0) scale(.6)',opacity:1},{transform:`translate(${(i-6.5)*16}px,-115px) scale(1.3)`,opacity:0}],{duration:840,delay:i*35,fill:'forwards'}); }
+    await wait(880); c.remove();
   }},
 
-  { id:'P11', onlyColor:2, label:'雷遁・二連スパーク', async run(b){
-    SFX.thunder(); const c = put(ninja('#facc15',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    const fl = put('','inset:0;background:#fef9c3;opacity:0;z-index:4');
-    for(let i=0;i<2;i++){ const bolt=put('<svg width="74" height="150" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="3.5"/></svg>',`left:${34+i*32}%;top:-8px;margin-left:-37px;z-index:5`);
-      fl.animate([{opacity:0},{opacity:.65},{opacity:0}],{duration:150});
-      bolt.animate([{opacity:0},{opacity:1},{opacity:0}],{duration:210,fill:'forwards'}); await wait(210); }
-    boom('雷遁・二連閃！','28%','12%'); await wait(620); c.remove();
+  { id:'P06', onlyColor:1, async run(b){
+    SFX.water(); stageFlash('#38bdf8', 0.35); shockwave('50%','44%','#38bdf8',3.4);
+    const c = put(ninja('#38bdf8',82,1),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    heartPoints(16).forEach((p,i)=>{ const o=put(heartOrb(i%2?'#38bdf8':'#e0f2fe',26+(i%2)*6),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
+      o.animate([{transform:'translate(-50%,-50%) scale(.15)',opacity:0},{transform:'translate(-50%,-50%) scale(1.32)',opacity:1,offset:.5},{transform:'translate(-50%,-25%) scale(.5)',opacity:0}],{duration:900,delay:i*28,fill:'forwards'}); });
+    await wait(920); c.remove();
   }},
-  { id:'P12', onlyColor:2, label:'雷遁・星電サークル', async run(b){
-    SFX.thunder(); const c = put(ninja('#facc15',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<8;i++){ const a=(i/8)*Math.PI*2; const s=put(star('#fde047',24),'left:50%;top:40%;margin-left:-12px;margin-top:-12px;z-index:4');
-      s.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:`translate(${Math.cos(a)*84}px,${Math.sin(a)*56}px) rotate(240deg) scale(1.15)`,opacity:0}],{duration:740,fill:'forwards'}); }
-    boom('雷遁・星電！','30%','10%'); await wait(760); c.remove();
+  { id:'P07', onlyColor:1, async run(b){
+    SFX.water();
+    const c = put(ninja('#38bdf8',82,0),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let r=0;r<4;r++){ shockwave('50%','44%','#38bdf8',3.6,r*140); }
+    await wait(920); c.remove();
   }},
-  { id:'P13', onlyColor:2, label:'雷遁・ハート閃光', async run(b){
-    SFX.thunder(); const c = put(ninja('#facc15',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    heartPoints(10).forEach((p,i)=>{ const o=put(star('#fde047',20),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
-      o.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(.4)',opacity:0}],{duration:780,delay:i*35,fill:'forwards'}); });
-    boom('雷遁・ハート閃！','26%','8%'); await wait(780); c.remove();
+  { id:'P08', onlyColor:1, async run(b){
+    SFX.water(); shockwave('50%','40%','#38bdf8',3.2);
+    const c = put(ninja('#38bdf8',82,3),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<22;i++){ const w=16+(i%3)*8; const d=put(`<div style="width:${w}px;height:${Math.round(w*1.35)}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#38bdf8);border:2px solid #fff;box-shadow:0 0 12px #38bdf8"></div>`,`left:${4+Math.random()*92}%;top:-26px;z-index:4`);
+      d.animate([{transform:'translate(0,0) scale(.7)',opacity:1},{transform:`translate(${(Math.random()-.5)*110}px,195px) scale(1.25)`,opacity:0}],{duration:760+i*20,delay:i*25,fill:'forwards'}); }
+    await wait(900); c.remove();
   }},
-  { id:'P14', onlyColor:2, label:'雷遁・ジグザグ走る電光', async run(b){
-    SFX.thunder(); const c = put(ninja('#facc15',72,1),'left:16%;bottom:6%;z-index:4');
-    const z = put('<svg width="160" height="60" viewBox="0 0 160 60"><polyline points="6,45 36,14 68,46 102,12 136,44 154,18" fill="none" stroke="#fde047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>','left:34%;top:26%;z-index:4');
-    z.animate([{strokeDasharray:'0 300',opacity:1},{strokeDasharray:'300 0',opacity:1,offset:.7},{opacity:0}],{duration:720,fill:'forwards'});
-    boom('雷遁・疾走電！','28%','10%'); await wait(740); c.remove();
+  { id:'P09', onlyColor:1, async run(b){
+    SFX.pop(); shockwave('50%','55%','#7dd3fc',3.1);
+    const c = put(ninja('#38bdf8',82,2),'left:50%;bottom:5%;margin-left:-41px;z-index:5');
+    for(let i=0;i<14;i++){ const sz=22+(i%3)*12; const bbl=put(`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:rgba(255,255,255,.65);border:2.5px solid #fff;box-shadow:0 0 12px #38bdf8"></div>`,`left:${10+i*6}%;bottom:16%;z-index:4`);
+      bbl.animate([{transform:'translateY(0) scale(.5)',opacity:1},{transform:`translateY(-${145+i*8}px) scale(1.25)`,opacity:0}],{duration:820,delay:i*32,fill:'forwards'}); }
+    await wait(880); c.remove();
   }},
-  { id:'P15', onlyColor:2, label:'雷遁・三連ライトニング', async run(b){
-    SFX.thunder(); const c = put(ninja('#facc15',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    [24,50,76].forEach((lx,idx)=>{ const bEl=put('<svg width="56" height="120" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="3"/></svg>',`left:${lx}%;top:0;margin-left:-28px;z-index:4`);
-      bEl.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'translateY(0)',offset:.4},{opacity:0}],{duration:420,delay:idx*120,fill:'forwards'}); });
-    boom('雷遁・三閃！','32%','12%'); await wait(760); c.remove();
-  }},
-
-  { id:'P16', onlyColor:3, label:'風遁・右向き疾風', async run(b){
-    SFX.wind(); const c = put(ninja('#34d399',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<8;i++){ const g=put(`<div style="width:110px;height:8px;border-radius:999px;background:linear-gradient(90deg,transparent,#34d399,#fff)"></div>`,`left:-120px;top:${16+i*9}%;z-index:3`);
-      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(240px)',opacity:.95,offset:.5},{transform:'translateX(500px)',opacity:0}],{duration:580+i*35,delay:i*40,fill:'forwards'}); }
-    boom('風遁・右疾風！','28%','10%'); await wait(840); c.remove();
-  }},
-  { id:'P17', onlyColor:3, label:'風遁・左向きつむじ風', async run(b){
-    SFX.wind(); const c = put(ninja('#34d399',72,1),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<8;i++){ const g=put(`<div style="width:110px;height:8px;border-radius:999px;background:linear-gradient(270deg,transparent,#34d399,#fff)"></div>`,`left:105%;top:${16+i*9}%;z-index:3`);
-      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(-240px)',opacity:.95,offset:.5},{transform:'translateX(-500px)',opacity:0}],{duration:580+i*35,delay:i*40,fill:'forwards'}); }
-    boom('風遁・左旋風！','28%','10%'); await wait(840); c.remove();
-  }},
-  { id:'P18', onlyColor:3, label:'風遁・桜吹雪ハート', async run(b){
-    SFX.wind(); const c = put(ninja('#34d399',72,2),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    heartPoints(12).forEach((p,i)=>{ const s=put(sakuraPetal(22),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:4');
-      s.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2) rotate(180deg)',opacity:1,offset:.5},{transform:'translate(60px,-50px) rotate(360deg)',opacity:0}],{duration:880,delay:i*35,fill:'forwards'}); });
-    boom('風遁・桜ハート！','26%','8%'); await wait(880); c.remove();
-  }},
-  { id:'P19', onlyColor:3, label:'風遁・そよ風くるくる', async run(b){
-    SFX.wind(); const c = put(ninja('#34d399',72,3),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<7;i++){ const p=put(star('#bbf7d0',22),`left:${15+i*11}%;top:28%;z-index:3`);
-      p.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${i%2?-42:42}px) rotate(540deg)`,opacity:0}],{duration:820,delay:i*55,fill:'forwards'}); }
-    boom('風遁・そよ風！','30%','10%'); await wait(820); c.remove();
-  }},
-  { id:'P20', onlyColor:3, label:'風遁・リーフダンス', async run(b){
-    SFX.wind(); const c = put(ninja('#34d399',72,0),'left:50%;bottom:5%;margin-left:-36px;z-index:4');
-    for(let i=0;i<10;i++){ const leaf=put(`<div style="width:16px;height:10px;border-radius:100% 0 100% 0;background:#34d399;border:1.5px solid #fff"></div>`,`left:${10+Math.random()*80}%;top:15%;z-index:3`);
-      leaf.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*140}px,110px) rotate(420deg)`,opacity:0}],{duration:840,delay:i*45,fill:'forwards'}); }
-    boom('風遁・葉舞！','32%','10%'); await wait(840); c.remove();
+  { id:'P10', onlyColor:1, async run(b){
+    SFX.water(); shockwave('50%','42%','#38bdf8',3.4);
+    const c = put(ninja('#38bdf8',80,1),'left:14%;bottom:5%;z-index:5');
+    for(let i=0;i<16;i++){ const t=i/15; const x=18+t*64; const y=62-Math.sin(t*Math.PI)*42;
+      const d=put(`<div style="width:20px;height:20px;border-radius:50%;background:#ffffff;border:2.5px solid #38bdf8;box-shadow:0 0 12px #38bdf8"></div>`,`left:${x}%;top:${y}%;z-index:4`);
+      d.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1.35)',opacity:1,offset:.5},{transform:'scale(.4)',opacity:0}],{duration:800,delay:i*32,fill:'forwards'}); }
+    await wait(880); c.remove();
   }},
 
-  { id:'P21', onlyColor:null, label:'友情ハイタッチ協力', async run(b){
+  { id:'P11', onlyColor:2, async run(b){
+    SFX.thunder(); const c = put(ninja('#facc15',82,3),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<3;i++){
+      stageFlash('#fef08a', 0.65); shockwave(`${28+i*22}%`,'38%','#facc15',3.2);
+      const bolt=put('<svg width="86" height="175" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="4"/></svg>',`left:${28+i*22}%;top:-10px;margin-left:-43px;z-index:6`);
+      bolt.animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'scale(1.15)'},{opacity:0,transform:'scale(.9)'}],{duration:220,fill:'forwards'}); await wait(210);
+    }
+    await wait(520); c.remove();
+  }},
+  { id:'P12', onlyColor:2, async run(b){
+    SFX.thunder(); stageFlash('#fde047', 0.4); shockwave('50%','40%','#facc15',3.5);
+    const c = put(ninja('#facc15',82,2),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<14;i++){ const a=(i/14)*Math.PI*2; const s=put(star('#fde047',28),'left:50%;top:40%;margin-left:-14px;margin-top:-14px;z-index:5');
+      s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*122}px,${Math.sin(a)*80}px) rotate(360deg) scale(1.3)`,opacity:0}],{duration:780,fill:'forwards'}); }
+    await wait(820); c.remove();
+  }},
+  { id:'P13', onlyColor:2, async run(b){
+    SFX.thunder(); stageFlash('#fef08a', 0.42); shockwave('50%','44%','#facc15',3.3);
+    const c = put(ninja('#facc15',82,0),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    heartPoints(16).forEach((p,i)=>{ const o=put(star('#fde047',24),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:5');
+      o.animate([{transform:'translate(-50%,-50%) scale(.15)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(.3)',opacity:0}],{duration:820,delay:i*28,fill:'forwards'}); });
+    await wait(860); c.remove();
+  }},
+  { id:'P14', onlyColor:2, async run(b){
+    SFX.thunder(); stageFlash('#fde047', 0.45); shockwave('50%','35%','#facc15',3.3);
+    const c = put(ninja('#facc15',80,1),'left:14%;bottom:5%;z-index:5');
+    const z = put('<svg width="210" height="76" viewBox="0 0 160 60"><polyline points="6,48 36,10 68,50 102,8 136,48 154,14" fill="none" stroke="#fde047" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>','left:30%;top:24%;z-index:5');
+    z.animate([{strokeDasharray:'0 340',opacity:1},{strokeDasharray:'340 0',opacity:1,offset:.7},{opacity:0}],{duration:760,fill:'forwards'});
+    await wait(780); c.remove();
+  }},
+  { id:'P15', onlyColor:2, async run(b){
+    SFX.thunder(); stageFlash('#fef9c3', 0.55);
+    const c = put(ninja('#facc15',82,3),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    [22,50,78].forEach((lx,idx)=>{ shockwave(`${lx}%`,'45%','#facc15',2.8,idx*110); const bEl=put('<svg width="68" height="145" viewBox="0 0 60 150"><path d="M38 0L8 80H28L14 150L52 60H32Z" fill="#fde047" stroke="#fff" stroke-width="3.5"/></svg>',`left:${lx}%;top:-6px;margin-left:-34px;z-index:5`);
+      bEl.animate([{opacity:0,transform:'translateY(-18px) scale(.8)'},{opacity:1,transform:'translateY(0) scale(1.15)',offset:.4},{opacity:0}],{duration:440,delay:idx*110,fill:'forwards'}); });
+    await wait(800); c.remove();
+  }},
+
+  { id:'P16', onlyColor:3, async run(b){
+    SFX.wind(); stageFlash('#34d399', 0.32); shockwave('55%','42%','#34d399',3.5);
+    const c = put(ninja('#34d399',82,0),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<12;i++){ const g=put(`<div style="width:150px;height:10px;border-radius:999px;background:linear-gradient(90deg,transparent,#34d399,#fff);box-shadow:0 0 12px #34d399"></div>`,`left:-160px;top:${10+i*7}%;z-index:4`);
+      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(320px)',opacity:1,offset:.5},{transform:'translateX(640px)',opacity:0}],{duration:560+i*28,delay:i*32,fill:'forwards'}); }
+    await wait(880); c.remove();
+  }},
+  { id:'P17', onlyColor:3, async run(b){
+    SFX.wind(); stageFlash('#34d399', 0.32); shockwave('45%','42%','#34d399',3.5);
+    const c = put(ninja('#34d399',82,1),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<12;i++){ const g=put(`<div style="width:150px;height:10px;border-radius:999px;background:linear-gradient(270deg,transparent,#34d399,#fff);box-shadow:0 0 12px #34d399"></div>`,`left:108%;top:${10+i*7}%;z-index:4`);
+      g.animate([{transform:'translateX(0)',opacity:0},{transform:'translateX(-320px)',opacity:1,offset:.5},{transform:'translateX(-640px)',opacity:0}],{duration:560+i*28,delay:i*32,fill:'forwards'}); }
+    await wait(880); c.remove();
+  }},
+  { id:'P18', onlyColor:3, async run(b){
+    SFX.wind(); shockwave('50%','44%','#34d399',3.3);
+    const c = put(ninja('#34d399',82,2),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    heartPoints(16).forEach((p,i)=>{ const s=put(sakuraPetal(26),'left:'+p.x+'%;top:'+p.y+'%;transform:translate(-50%,-50%);z-index:5');
+      s.animate([{transform:'translate(-50%,-50%) scale(.15) rotate(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35) rotate(240deg)',opacity:1,offset:.5},{transform:'translate(90px,-65px) rotate(420deg)',opacity:0}],{duration:900,delay:i*28,fill:'forwards'}); });
+    await wait(920); c.remove();
+  }},
+  { id:'P19', onlyColor:3, async run(b){
+    SFX.wind(); shockwave('50%','42%','#34d399',3.2);
+    const c = put(ninja('#34d399',82,3),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<11;i++){ const p=put(star('#bbf7d0',26),`left:${10+i*8}%;top:28%;z-index:4`);
+      p.animate([{transform:'translateY(0) rotate(0) scale(.6)',opacity:1},{transform:`translateY(${i%2?-62:62}px) rotate(720deg) scale(1.25)`,opacity:0}],{duration:840,delay:i*40,fill:'forwards'}); }
+    await wait(880); c.remove();
+  }},
+  { id:'P20', onlyColor:3, async run(b){
+    SFX.wind(); shockwave('50%','42%','#34d399',3.3);
+    const c = put(ninja('#34d399',82,0),'left:50%;bottom:4%;margin-left:-41px;z-index:5');
+    for(let i=0;i<16;i++){ const leaf=put(`<div style="width:20px;height:12px;border-radius:100% 0 100% 0;background:#34d399;border:2px solid #fff;box-shadow:0 0 10px #34d399"></div>`,`left:${8+Math.random()*84}%;top:12%;z-index:4`);
+      leaf.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*190}px,140px) rotate(540deg) scale(1.2)`,opacity:0}],{duration:860,delay:i*35,fill:'forwards'}); }
+    await wait(900); c.remove();
+  }},
+
+  { id:'P21', onlyColor:null, async run(b){
     SFX.cheer(); const col = D[b.k][2]; const buddy = D[(b.k+1)%4][2];
-    const l = put(ninja(col,72,3),'left:14%;top:32%;z-index:4');
-    const r = put(ninja(buddy,72,0),'right:14%;top:32%;z-index:4');
+    const l = put(ninja(col,80,3),'left:12%;top:30%;z-index:5');
+    const r = put(ninja(buddy,80,0),'right:12%;top:30%;z-index:5');
     await Promise.all([
-      l.animate([{transform:'translateX(0)'},{transform:'translateX(44px) rotate(8deg)'},{transform:'translateX(32px)'}],{duration:560,fill:'forwards'}).finished,
-      r.animate([{transform:'translateX(0)'},{transform:'translateX(-44px) rotate(-8deg)'},{transform:'translateX(-32px)'}],{duration:560,fill:'forwards'}).finished
+      l.animate([{transform:'translateX(0)'},{transform:'translateX(62px) rotate(12deg) scale(1.1)'},{transform:'translateX(44px)'}],{duration:540,fill:'forwards'}).finished,
+      r.animate([{transform:'translateX(0)'},{transform:'translateX(-62px) rotate(-12deg) scale(1.1)'},{transform:'translateX(-44px)'}],{duration:540,fill:'forwards'}).finished
     ]);
-    const h = put(heartOrb('#fb7185',32),'left:50%;top:18%;margin-left:-16px;z-index:6');
-    h.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.5},{transform:'translateY(-18px) scale(1)',opacity:0}],{duration:620,fill:'forwards'});
-    boom('ナイス協力！','28%','7%'); await wait(540);
+    shockwave('50%','35%','#fb7185',3.4);
+    const h = put(heartOrb('#fb7185',42),'left:50%;top:16%;margin-left:-21px;z-index:6');
+    h.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.4)',opacity:1,offset:.5},{transform:'translateY(-24px) scale(1.1)',opacity:0}],{duration:640,fill:'forwards'});
+    await wait(580);
   }},
-  { id:'P22', onlyColor:null, label:'4色なかよし手つなぎ輪', async run(b){
-    SFX.cheer(); const g = put('<div style="display:flex;gap:6px;align-items:flex-end"></div>','left:50%;top:28%;transform:translateX(-50%);z-index:4');
-    g.innerHTML = D.map((d,idx)=>`<div style="animation:tsumBounce .45s ease-in-out ${idx*.08}s infinite alternate">${ninja(d[2],56,idx)}</div>`).join('');
-    boom('みんななかよし！','25%','7%'); await wait(880);
+  { id:'P22', onlyColor:null, async run(b){
+    SFX.cheer(); shockwave('50%','45%','#fde047',3.5);
+    const g = put('<div style="display:flex;gap:8px;align-items:flex-end"></div>','left:50%;top:26%;transform:translateX(-50%);z-index:5');
+    g.innerHTML = D.map((d,idx)=>`<div style="animation:tsumBounce .42s ease-in-out ${idx*.08}s infinite alternate">${ninja(d[2],64,idx)}</div>`).join('');
+    await wait(920);
   }},
-  { id:'P23', onlyColor:null, label:'手裏剣パス連携リレー', async run(b){
+  { id:'P23', onlyColor:null, async run(b){
     SFX.shuriken(); const col = D[b.k][2]; const buddy = D[(b.k+2)%4][2];
-    put(ninja(col,68,3),'left:10%;top:34%;z-index:4');
-    put(ninja(buddy,68,0),'right:10%;top:34%;z-index:4');
-    const s = put(star('#fde047',34),'left:24%;top:40%;z-index:5');
-    await s.animate([{transform:'translateX(0) rotate(0)'},{transform:'translateX(185px) translateY(-22px) rotate(540deg)'}],{duration:520,fill:'forwards'}).finished;
-    boom('連携パス！','30%','9%'); await wait(560);
+    put(ninja(col,76,3),'left:10%;top:32%;z-index:5');
+    put(ninja(buddy,76,0),'right:10%;top:32%;z-index:5');
+    const s = put(star('#fde047',44),'left:24%;top:38%;z-index:6');
+    await s.animate([{transform:'translateX(0) rotate(0) scale(1)'},{transform:'translateX(220px) translateY(-28px) rotate(720deg) scale(1.35)'}],{duration:540,fill:'forwards'}).finished;
+    shockwave('72%','38%','#fde047',2.8);
+    await wait(560);
   }},
-  { id:'P24', onlyColor:null, label:'おすそ分け金小判プレゼント', async run(b){
-    SFX.pop(); const col = D[b.k][2]; put(ninja(col,72,1),'left:20%;top:32%;z-index:4');
-    for(let i=0;i<5;i++){ const kEl=put(verticalKoban(30),`left:${44+i*7}%;top:34%;z-index:5`);
-      kEl.animate([{transform:'scale(.4)',opacity:0},{transform:'translateY(-22px) scale(1.1)',opacity:1,offset:.5},{transform:'translateY(18px) scale(.9)',opacity:0}],{duration:720,delay:i*75,fill:'forwards'}); }
-    boom('おすそ分け！','28%','9%'); await wait(760);
+  { id:'P24', onlyColor:null, async run(b){
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,80,1),'left:18%;top:30%;z-index:5');
+    shockwave('56%','38%','#fde047',3.1);
+    for(let i=0;i<9;i++){ const kEl=put(verticalKoban(36),`left:${40+i*5.5}%;top:32%;z-index:6`);
+      kEl.animate([{transform:'scale(.3) rotate(0)',opacity:0},{transform:'translateY(-34px) rotate(180deg) scale(1.25)',opacity:1,offset:.5},{transform:'translateY(28px) rotate(360deg) scale(.85)',opacity:0}],{duration:760,delay:i*55,fill:'forwards'}); }
+    await wait(820);
   }},
-  { id:'P25', onlyColor:null, label:'応援エールぽんぽん', async run(b){
-    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,74,2),'left:50%;top:30%;margin-left:-37px;z-index:4');
-    for(let i=0;i<6;i++){ const s=put(star(i%2?'#fde047':'#fbcfe8',24),`left:${18+i*12}%;top:${18+(i%2)*14}%;z-index:3`);
-      s.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.25) rotate(90deg)',opacity:1,offset:.5},{transform:'scale(.5)',opacity:0}],{duration:720,delay:i*50,fill:'forwards'}); }
-    boom('応援エール！','30%','8%'); await wait(760);
+  { id:'P25', onlyColor:null, async run(b){
+    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,82,2),'left:50%;top:28%;margin-left:-41px;z-index:5');
+    shockwave('50%','35%','#fde047',3.3);
+    for(let i=0;i<10;i++){ const s=put(star(i%2?'#fde047':'#fbcfe8',30),`left:${12+i*8}%;top:${14+(i%2)*18}%;z-index:4`);
+      s.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.35) rotate(180deg)',opacity:1,offset:.5},{transform:'scale(.4)',opacity:0}],{duration:760,delay:i*40,fill:'forwards'}); }
+    await wait(800);
   }},
-  { id:'P26', onlyColor:null, label:'お団子シェアお茶目タイム', async run(b){
-    SFX.pop(); const col = D[b.k][2]; put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
-    const dango = put('<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="width:18px;height:18px;border-radius:50%;background:#fbcfe8;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#fef9c3;border:2px solid #fff"></span><span style="width:18px;height:18px;border-radius:50%;background:#bbf7d0;border:2px solid #fff"></span></div>','right:20%;top:32%;z-index:5');
-    dango.animate([{transform:'scale(.4) rotate(-12deg)',opacity:0},{transform:'scale(1.15) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:520,fill:'forwards'});
-    boom('もぐもぐ交流！','26%','8%'); await wait(720);
+  { id:'P26', onlyColor:null, async run(b){
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,82,0),'left:50%;top:28%;margin-left:-41px;z-index:5');
+    shockwave('68%','38%','#fbcfe8',2.8);
+    const dango = put('<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span style="width:22px;height:22px;border-radius:50%;background:#fbcfe8;border:2.5px solid #fff"></span><span style="width:22px;height:22px;border-radius:50%;background:#fef9c3;border:2.5px solid #fff"></span><span style="width:22px;height:22px;border-radius:50%;background:#bbf7d0;border:2.5px solid #fff"></span></div>','right:18%;top:30%;z-index:6');
+    dango.animate([{transform:'scale(.3) rotate(-18deg)',opacity:0},{transform:'scale(1.28) rotate(12deg)',opacity:1,offset:.6},{transform:'scale(1.1) rotate(0)',opacity:1}],{duration:540,fill:'forwards'});
+    await wait(760);
   }},
-  { id:'P27', onlyColor:null, label:'合体ポーズ・ハート結成', async run(b){
-    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,74,3),'left:50%;top:32%;margin-left:-37px;z-index:4');
-    const h = put(heartOrb('#fb7185',46),'left:50%;top:10%;margin-left:-23px;z-index:5');
-    h.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.5},{transform:'scale(1)',opacity:1}],{duration:560,fill:'forwards'});
-    boom('ハッピー交流！','26%','7%'); await wait(740);
+  { id:'P27', onlyColor:null, async run(b){
+    SFX.cheer(); const col = D[b.k][2]; put(ninja(col,82,3),'left:50%;top:30%;margin-left:-41px;z-index:5');
+    shockwave('50%','20%','#fb7185',3.4);
+    const h = put(heartOrb('#fb7185',54),'left:50%;top:8%;margin-left:-27px;z-index:6');
+    h.animate([{transform:'scale(.15)',opacity:0},{transform:'scale(1.38)',opacity:1,offset:.5},{transform:'scale(1.15)',opacity:1}],{duration:580,fill:'forwards'});
+    await wait(780);
   }},
-  { id:'P28', onlyColor:null, label:'花道エスコート登場', async run(b){
-    SFX.pop(); const col = D[b.k][2]; put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
-    for(let i=0;i<10;i++){ const p=put(sakuraPetal(20),`left:${12+i*8}%;top:${14+(i%3)*12}%;z-index:3`);
-      p.animate([{transform:'translateY(-10px) rotate(0)',opacity:0},{transform:'translateY(36px) rotate(220deg)',opacity:1,offset:.5},{transform:'translateY(75px) rotate(420deg)',opacity:0}],{duration:820,delay:i*45,fill:'forwards'}); }
-    boom('ようこそ！','32%','8%'); await wait(780);
+  { id:'P28', onlyColor:null, async run(b){
+    SFX.pop(); const col = D[b.k][2]; put(ninja(col,82,1),'left:50%;top:28%;margin-left:-41px;z-index:5');
+    shockwave('50%','35%','#fbcfe8',3.2);
+    for(let i=0;i<16;i++){ const p=put(sakuraPetal(26),`left:${8+i*5.5}%;top:${10+(i%3)*14}%;z-index:4`);
+      p.animate([{transform:'translateY(-14px) rotate(0) scale(.5)',opacity:0},{transform:'translateY(45px) rotate(280deg) scale(1.25)',opacity:1,offset:.5},{transform:'translateY(95px) rotate(520deg) scale(.7)',opacity:0}],{duration:840,delay:i*35,fill:'forwards'}); }
+    await wait(820);
   }},
-  { id:'P29', onlyColor:null, label:'2人組シンクロジャンプ', async run(b){
+  { id:'P29', onlyColor:null, async run(b){
     SFX.pop(); const col = D[b.k][2]; const buddy = D[(b.k+3)%4][2];
-    const a = put(ninja(col,68,2),'left:28%;top:32%;z-index:4');
-    const c = put(ninja(buddy,68,2),'right:28%;top:32%;z-index:4');
+    const a = put(ninja(col,76,2),'left:24%;top:30%;z-index:5');
+    const c = put(ninja(buddy,76,2),'right:24%;top:30%;z-index:5');
+    shockwave('50%','35%','#38bdf8',3.0);
     await Promise.all([
-      a.animate([{transform:'translateY(0)'},{transform:'translateY(-28px)'},{transform:'translateY(0)'}],{duration:520,iterations:2}).finished,
-      c.animate([{transform:'translateY(0)'},{transform:'translateY(-28px)'},{transform:'translateY(0)'}],{duration:520,iterations:2}).finished
+      a.animate([{transform:'translateY(0)'},{transform:'translateY(-36px) scale(1.12)'},{transform:'translateY(0)'}],{duration:480,iterations:2}).finished,
+      c.animate([{transform:'translateY(0)'},{transform:'translateY(-36px) scale(1.12)'},{transform:'translateY(0)'}],{duration:480,iterations:2}).finished
     ]);
-    boom('ぴょんっ！','34%','8%'); await wait(320);
+    await wait(260);
   }},
-  { id:'P30', onlyColor:null, label:'みんなで万歳ウェーブ', async run(b){
-    SFX.cheer(); const w = put('<div style="display:flex;gap:8px;align-items:flex-end"></div>','left:50%;top:28%;transform:translateX(-50%);z-index:4');
-    w.innerHTML = D.map((d,i)=>`<div style="animation:tsumBounce .38s ease-in-out ${i*.12}s infinite alternate">${ninja(d[2],54,i)}</div>`).join('');
-    boom('わーい！','34%','7%'); await wait(860);
+  { id:'P30', onlyColor:null, async run(b){
+    SFX.cheer(); shockwave('50%','42%','#fde047',3.6);
+    const w = put('<div style="display:flex;gap:10px;align-items:flex-end"></div>','left:50%;top:26%;transform:translateX(-50%);z-index:5');
+    w.innerHTML = D.map((d,i)=>`<div style="animation:tsumBounce .36s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],62,i)}</div>`).join('');
+    await wait(900);
   }},
 
-  { id:'P31', onlyColor:null, label:'忍びバトル・一騎打ち', async run(b){
+  { id:'P31', onlyColor:null, async run(b){
     SFX.shuriken(); const col = D[b.k][2];
-    const l = put(ninja('#94a3b8',74,2),'left:-80px;top:33%;z-index:3');
-    const r = put(ninja(col,74,0),'right:-80px;top:33%;z-index:3');
+    const l = put(ninja('#94a3b8',80,2),'left:-90px;top:30%;z-index:4');
+    const r = put(ninja(col,80,0),'right:-90px;top:30%;z-index:4');
     await Promise.all([
-      l.animate([{left:'-80px'},{left:'22%'},{left:'17%'},{left:'25%'}],{duration:520,fill:'forwards'}).finished,
-      r.animate([{right:'-80px'},{right:'22%'},{right:'17%'},{right:'25%'}],{duration:520,fill:'forwards'}).finished
+      l.animate([{left:'-90px'},{left:'24%'},{left:'16%'},{left:'26%'}],{duration:500,fill:'forwards'}).finished,
+      r.animate([{right:'-90px'},{right:'24%'},{right:'16%'},{right:'26%'}],{duration:500,fill:'forwards'}).finished
     ]);
-    const sp = put(star('#fde047',58),'left:50%;top:32%;margin-left:-29px;z-index:6');
-    sp.animate([{transform:'scale(.2) rotate(0)',opacity:1},{transform:'scale(1.3) rotate(90deg)',opacity:0}],{duration:440,fill:'forwards'});
-    boom('忍びバトル！','26%','8%'); await wait(560);
+    stageFlash('#fde047', 0.5); shockwave('50%','40%','#fde047',3.6);
+    const sp = put(star('#fde047',72),'left:50%;top:30%;margin-left:-36px;z-index:6');
+    sp.animate([{transform:'scale(.2) rotate(0)',opacity:1},{transform:'scale(1.5) rotate(180deg)',opacity:0}],{duration:480,fill:'forwards'});
+    await wait(520);
   }},
-  { id:'P32', onlyColor:null, label:'クナイ三連投げ', async run(b){
-    SFX.kunai(); const col = D[b.k][2]; const n = put(ninja(col,70,3),'left:8%;bottom:8%;z-index:4');
-    for(let i=0;i<3;i++){ const kEl=put(kunaiSvg(36),`left:18%;top:${28+i*12}%;z-index:5`);
-      kEl.animate([{transform:'translate(0,0) rotate(-10deg)',opacity:1},{transform:'translate(220px,0) rotate(15deg) scale(1.1)',opacity:0}],{duration:460,delay:i*90,fill:'forwards'}); }
-    boom('クナイ三連！','30%','10%'); await wait(760); n.remove();
+  { id:'P32', onlyColor:null, async run(b){
+    SFX.kunai(); const col = D[b.k][2]; const n = put(ninja(col,78,3),'left:8%;bottom:6%;z-index:5');
+    for(let i=0;i<5;i++){ const kEl=put(kunaiSvg(44),`left:18%;top:${18+i*11}%;z-index:6`);
+      kEl.animate([{transform:'translate(0,0) rotate(-14deg) scale(.8)',opacity:1},{transform:'translate(280px,0) rotate(18deg) scale(1.25)',opacity:0}],{duration:460,delay:i*70,fill:'forwards'}); }
+    shockwave('65%','40%','#fde047',3.1,220);
+    await wait(800); n.remove();
   }},
-  { id:'P33', onlyColor:null, label:'煙玉ドロン出現', async run(b){
+  { id:'P33', onlyColor:null, async run(b){
     SFX.smokeBomb();
-    const bomb = put('<div style="width:26px;height:26px;border-radius:50%;background:#334155;border:2.5px solid #fff"></div>','left:50%;top:36%;margin-left:-13px;z-index:4');
-    await bomb.animate([{transform:'translateY(-24px)'},{transform:'translateY(20px) scale(1.1)'}],{duration:300,fill:'forwards'}).finished;
+    const bomb = put('<div style="width:32px;height:32px;border-radius:50%;background:#1e293b;border:3px solid #fff;box-shadow:0 0 14px #0f172a"></div>','left:50%;top:34%;margin-left:-16px;z-index:5');
+    await bomb.animate([{transform:'translateY(-28px) scale(.8)'},{transform:'translateY(24px) scale(1.25)'}],{duration:280,fill:'forwards'}).finished;
     bomb.remove();
-    for(let i=0;i<12;i++){ const a=(i/12)*Math.PI*2; const p=put('','left:50%;top:45%;width:60px;height:60px;border-radius:50%;background:radial-gradient(#fff 35%,#e2e8f0 75%,transparent);z-index:5');
-      p.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:`translate(calc(-50% + ${Math.cos(a)*70}px),calc(-50% + ${Math.sin(a)*48}px)) scale(1.75)`,opacity:0}],{duration:740,fill:'forwards'}); }
-    boom('煙玉ドロン！','28%','10%'); await wait(680);
+    shockwave('50%','45%','#ffffff',3.8);
+    for(let i=0;i<16;i++){ const a=(i/16)*Math.PI*2; const p=put('','left:50%;top:45%;width:72px;height:72px;border-radius:50%;background:radial-gradient(#fff 40%,#cbd5e1 80%,transparent);z-index:5');
+      p.animate([{transform:'translate(-50%,-50%) scale(.25)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*95}px),calc(-50% + ${Math.sin(a)*62}px)) scale(1.9)`,opacity:0}],{duration:780,fill:'forwards'}); }
+    await wait(740);
   }},
-  { id:'P34', onlyColor:null, label:'へんげの術・ぷっくり変身', async run(b){
+  { id:'P34', onlyColor:null, async run(b){
     SFX.pop(); const col = D[b.k][2];
-    const tag = put('<div style="padding:7px 14px;border-radius:999px;background:#fef08a;border:2.5px solid #fff;color:#451a03;font-weight:900;font-size:1rem">へんげ中…</div>','left:50%;top:40%;transform:translateX(-50%);z-index:4');
-    await tag.animate([{transform:'translateX(-50%) scale(.6)'},{transform:'translateX(-50%) scale(1.12)'}],{duration:420,fill:'forwards'}).finished;
+    const tag = put('<div style="width:54px;height:54px;border-radius:50%;background:radial-gradient(#fff,#fde047);border:3px solid #fff;box-shadow:0 0 22px #fde047"></div>','left:50%;top:36%;margin-left:-27px;z-index:5');
+    await tag.animate([{transform:'scale(.4) rotate(0)'},{transform:'scale(1.45) rotate(180deg)'}],{duration:420,fill:'forwards'}).finished;
     tag.remove();
-    const n = put(ninja(col,76,1),'left:50%;top:30%;margin-left:-38px;z-index:5');
-    n.animate([{transform:'scale(.2) rotate(-20deg)',opacity:0},{transform:'scale(1.15) rotate(6deg)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,fill:'forwards'});
-    boom('へんげ成功！','30%','8%'); await wait(680);
+    stageFlash(col, 0.38); shockwave('50%','42%',col,3.5);
+    const n = put(ninja(col,84,1),'left:50%;top:28%;margin-left:-42px;z-index:6');
+    n.animate([{transform:'scale(.15) rotate(-25deg)',opacity:0},{transform:'scale(1.28) rotate(8deg)',opacity:1,offset:.6},{transform:'scale(1.08) rotate(0)',opacity:1}],{duration:400,fill:'forwards'});
+    await wait(700);
   }},
-  { id:'P35', onlyColor:null, label:'変わり身の術・丸太入れ替わり', async run(b){
+  { id:'P35', onlyColor:null, async run(b){
     SFX.shuriken(); const col = D[b.k][2];
-    const log = put('<svg width="88" height="48" viewBox="0 0 100 56"><rect x="10" y="14" width="80" height="28" rx="14" fill="#d97706" stroke="#fff" stroke-width="3"/><ellipse cx="16" cy="28" rx="7" ry="13" fill="#fef3c7" stroke="#92400e" stroke-width="2"/></svg>','left:50%;top:42%;margin-left:-44px;z-index:4');
-    await log.animate([{transform:'rotate(0)'},{transform:'rotate(-18deg)'},{transform:'rotate(16deg) scale(.4)',opacity:0}],{duration:440,fill:'forwards'}).finished;
+    const log = put('<svg width="102" height="54" viewBox="0 0 100 56"><rect x="10" y="14" width="80" height="28" rx="14" fill="#d97706" stroke="#fff" stroke-width="3"/><ellipse cx="16" cy="28" rx="7" ry="13" fill="#fef3c7" stroke="#92400e" stroke-width="2"/></svg>','left:50%;top:40%;margin-left:-51px;z-index:5');
+    await log.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(-22deg) scale(1.1)'},{transform:'rotate(22deg) scale(.3)',opacity:0}],{duration:420,fill:'forwards'}).finished;
     log.remove();
-    const n = put(ninja(col,76,0),'left:50%;top:30%;margin-left:-38px;z-index:5');
-    n.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(0) scale(1.1)',opacity:1}],{duration:340,fill:'forwards'});
-    boom('変わり身！','32%','8%'); await wait(660);
+    shockwave('50%','42%',col,3.4);
+    const n = put(ninja(col,84,0),'left:50%;top:28%;margin-left:-42px;z-index:6');
+    n.animate([{transform:'translateY(28px) scale(.6)',opacity:0},{transform:'translateY(0) scale(1.22)',opacity:1}],{duration:360,fill:'forwards'});
+    await wait(680);
   }},
-  { id:'P36', onlyColor:null, label:'お茶目・つまずきドジっ子', async run(b){
-    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,74,2),'left:15%;top:32%;z-index:4');
-    await n.animate([{transform:'translateX(0)'},{transform:'translateX(70px) rotate(12deg)'},{transform:'translateX(110px) translateY(14px) rotate(-40deg)'},{transform:'translateX(130px) translateY(0) rotate(0)'}],{duration:720,fill:'forwards'}).finished;
-    boom('おっとっと！','30%','8%'); await wait(560);
+  { id:'P36', onlyColor:null, async run(b){
+    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,80,2),'left:12%;top:30%;z-index:5');
+    await n.animate([{transform:'translateX(0)'},{transform:'translateX(85px) rotate(16deg) scale(1.1)'},{transform:'translateX(135px) translateY(20px) rotate(-52deg)'},{transform:'translateX(165px) translateY(0) rotate(0)'}],{duration:740,fill:'forwards'}).finished;
+    shockwave('45%','45%',col,2.6);
+    await wait(520);
   }},
-  { id:'P37', onlyColor:null, label:'お茶目・くるくる目回り', async run(b){
-    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,74,1),'left:50%;top:30%;margin-left:-37px;z-index:4');
-    await n.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(360deg) scale(1.12)'},{transform:'rotate(720deg) scale(1)'}],{duration:680,fill:'forwards'}).finished;
-    boom('目がまわる〜！','26%','8%'); await wait(520);
+  { id:'P37', onlyColor:null, async run(b){
+    SFX.trip(); const col = D[b.k][2]; const n = put(ninja(col,80,1),'left:50%;top:28%;margin-left:-40px;z-index:5');
+    shockwave('50%','42%',col,3.2);
+    await n.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(360deg) scale(1.25)'},{transform:'rotate(720deg) scale(1.05)'}],{duration:720,fill:'forwards'}).finished;
+    await wait(500);
   }},
-  { id:'P38', onlyColor:null, label:'連続技・手裏剣→飛び込み', async run(b){
+  { id:'P38', onlyColor:null, async run(b){
     SFX.shuriken(); const col = D[b.k][2];
-    const s = put(star('#fde047',36),'left:16%;top:38%;z-index:4');
-    await s.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(210px,-16px) rotate(720deg)',opacity:0}],{duration:440,fill:'forwards'}).finished;
-    SFX.pop();
-    const n = put(ninja(col,76,3),'left:50%;top:28%;margin-left:-38px;z-index:5');
-    n.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.16)',opacity:1}],{duration:360,fill:'forwards'});
-    boom('連続コンボ！','28%','8%'); await wait(620);
+    const s = put(star('#fde047',46),'left:14%;top:36%;z-index:5');
+    await s.animate([{transform:'translate(0,0) rotate(0)'},{transform:'translate(250px,-20px) rotate(900deg) scale(1.3)',opacity:0}],{duration:440,fill:'forwards'}).finished;
+    SFX.pop(); stageFlash(col, 0.35); shockwave('50%','40%',col,3.5);
+    const n = put(ninja(col,84,3),'left:50%;top:26%;margin-left:-42px;z-index:6');
+    n.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.28)',opacity:1}],{duration:360,fill:'forwards'});
+    await wait(620);
   }},
-  { id:'P39', onlyColor:null, label:'連続技・バウンド3連跳ね', async run(b){
-    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,74,0),'left:50%;top:30%;margin-left:-37px;z-index:4');
+  { id:'P39', onlyColor:null, async run(b){
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,80,0),'left:50%;top:28%;margin-left:-40px;z-index:5');
     await n.animate([
-      {transform:'translateY(0) scaleX(1.05) scaleY(.95)'},
-      {transform:'translateY(-24px) scaleX(.95) scaleY(1.06)',offset:.25},
-      {transform:'translateY(0) scaleX(1.06) scaleY(.94)',offset:.5},
-      {transform:'translateY(-18px) scaleX(.96) scaleY(1.04)',offset:.75},
-      {transform:'translateY(0) scale(1)'}
-    ],{duration:720,fill:'forwards'}).finished;
-    boom('3段バウンド！','28%','8%'); await wait(460);
+      {transform:'translateY(0) scaleX(1.06) scaleY(.94)'},
+      {transform:'translateY(-36px) scaleX(.92) scaleY(1.12)',offset:.25},
+      {transform:'translateY(0) scaleX(1.1) scaleY(.9)',offset:.5},
+      {transform:'translateY(-26px) scaleX(.94) scaleY(1.08)',offset:.75},
+      {transform:'translateY(0) scale(1.05)'}
+    ],{duration:760,fill:'forwards'}).finished;
+    shockwave('50%','48%',col,3.0);
+    await wait(440);
   }},
-  { id:'P40', onlyColor:null, label:'必殺技・黄金スターバースト', async run(b){
-    SFX.reveal(); const col = D[b.k][2]; put(ninja(col,76,3),'left:50%;top:30%;margin-left:-38px;z-index:5');
-    for(let i=0;i<10;i++){ const a=(i/10)*Math.PI*2; const s=put(star('#fde047',24),'left:50%;top:42%;margin-left:-12px;margin-top:-12px;z-index:4');
-      s.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*96}px,${Math.sin(a)*64}px) rotate(360deg) scale(1.2)`,opacity:0}],{duration:820,fill:'forwards'}); }
-    boom('必殺・星乱舞！','25%','8%'); await wait(780);
+  { id:'P40', onlyColor:null, async run(b){
+    SFX.reveal(); stageFlash('#fde047', 0.48); shockwave('50%','42%','#fde047',3.8);
+    const col = D[b.k][2]; put(ninja(col,84,3),'left:50%;top:28%;margin-left:-42px;z-index:6');
+    for(let i=0;i<16;i++){ const a=(i/16)*Math.PI*2; const s=put(star('#fde047',28),'left:50%;top:42%;margin-left:-14px;margin-top:-14px;z-index:5');
+      s.animate([{transform:'translate(0,0) scale(.25)',opacity:1},{transform:`translate(${Math.cos(a)*135}px,${Math.sin(a)*88}px) rotate(540deg) scale(1.35)`,opacity:0}],{duration:860,fill:'forwards'}); }
+    await wait(820);
   }},
-  { id:'P41', onlyColor:null, label:'必殺技・八方分身フィニッシュ', async run(b){
-    SFX.pop(); const ring = put('','left:50%;top:46%;width:0;height:0;z-index:4');
+  { id:'P41', onlyColor:null, async run(b){
+    SFX.pop(); stageFlash('#ffffff', 0.35); shockwave('50%','46%','#38bdf8',3.7);
+    const ring = put('','left:50%;top:46%;width:0;height:0;z-index:5');
     const cols = ['#fb7185','#38bdf8','#facc15','#34d399'];
     for(let i=0;i<8;i++){ const a=i/8*360; const el=document.createElement('div');
-      el.style.cssText = `position:absolute;left:-25px;top:-25px;transform:rotate(${a}deg) translateY(-58px) rotate(${-a}deg)`;
-      el.innerHTML = ninja(cols[i%4],50,i); ring.appendChild(el); }
-    ring.animate([{transform:'rotate(0) scale(.25)',opacity:0},{transform:'rotate(360deg) scale(1.05)',opacity:1,offset:.5},{transform:'rotate(720deg) scale(.3)',opacity:0}],{duration:1150,fill:'forwards'});
-    boom('必殺・八方陣！','25%','8%'); await wait(980);
+      el.style.cssText = `position:absolute;left:-28px;top:-28px;transform:rotate(${a}deg) translateY(-68px) rotate(${-a}deg)`;
+      el.innerHTML = ninja(cols[i%4],56,i); ring.appendChild(el); }
+    ring.animate([{transform:'rotate(0) scale(.2)',opacity:0},{transform:'rotate(360deg) scale(1.18)',opacity:1,offset:.5},{transform:'rotate(720deg) scale(.25)',opacity:0}],{duration:1180,fill:'forwards'});
+    await wait(1020);
   }},
-  { id:'P42', onlyColor:null, label:'得意技・和太鼓ドドン連打', async run(b){
-    const d = put('<svg width="118" viewBox="0 0 100 90"><ellipse cx="50" cy="20" rx="42" ry="14" fill="#fef9c3" stroke="#fff" stroke-width="3"/><path d="M8 20V62Q50 82 92 62V20Q50 40 8 20Z" fill="#fb7185" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:32%;margin-left:-59px;z-index:4');
-    for(let i=0;i<3;i++){ SFX.drum(); d.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:170}); boom(i<2?'ドン！':'ドドン！',`${16+i*24}%`,'9%'); await wait(280); }
+  { id:'P42', onlyColor:null, async run(b){
+    const d = put('<svg width="132" viewBox="0 0 100 90"><ellipse cx="50" cy="20" rx="42" ry="14" fill="#fef9c3" stroke="#fff" stroke-width="3"/><path d="M8 20V62Q50 82 92 62V20Q50 40 8 20Z" fill="#fb7185" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:30%;margin-left:-66px;z-index:5');
+    for(let i=0;i<3;i++){
+      SFX.drum(); shockwave('50%','45%',i===2?'#fde047':'#fb7185',2.6+i*.5);
+      d.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:180});
+      await wait(280);
+    }
   }},
-  { id:'P43', onlyColor:null, label:'得意技・宝箱お宝オープン', async run(b){
+  { id:'P43', onlyColor:null, async run(b){
     SFX.pop();
-    const c = put('<svg width="120" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="10" fill="#fbbf24" stroke="#fff" stroke-width="3"/><rect x="10" y="48" width="80" height="6" fill="#fef08a"/></svg>','left:50%;top:38%;transform:translateX(-50%);z-index:3');
-    const lid = put('<svg width="120" viewBox="0 0 100 80"><path d="M10 34 Q10 8 50 8 Q90 8 90 34Z" fill="#fde047" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:38%;transform:translateX(-50%);transform-origin:12% 100%;z-index:4');
-    await Promise.all([c,lid].map(e=>e.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-54%) rotate(-5deg)'},{transform:'translateX(-46%) rotate(5deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:180,iterations:2}).finished));
-    lid.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-65deg)'}],{duration:240,fill:'forwards'});
-    boom('お宝ゲット！','28%','8%'); await wait(480);
+    const c = put('<svg width="132" viewBox="0 0 100 80"><rect x="10" y="34" width="80" height="40" rx="10" fill="#fbbf24" stroke="#fff" stroke-width="3"/><rect x="10" y="48" width="80" height="6" fill="#fef08a"/></svg>','left:50%;top:36%;transform:translateX(-50%);z-index:4');
+    const lid = put('<svg width="132" viewBox="0 0 100 80"><path d="M10 34 Q10 8 50 8 Q90 8 90 34Z" fill="#fde047" stroke="#fff" stroke-width="3"/></svg>','left:50%;top:36%;transform:translateX(-50%);transform-origin:12% 100%;z-index:5');
+    await Promise.all([c,lid].map(e=>e.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-55%) rotate(-7deg)'},{transform:'translateX(-45%) rotate(7deg)'},{transform:'translateX(-50%) rotate(0)'}],{duration:170,iterations:2}).finished));
+    lid.animate([{transform:'translateX(-50%) rotate(0)'},{transform:'translateX(-50%) rotate(-72deg)'}],{duration:220,fill:'forwards'});
+    stageFlash('#fde047', 0.45); shockwave('50%','40%','#fde047',3.6);
+    for(let i=0;i<10;i++){ const s=put(star('#fde047',26),`left:${24+i*5.5}%;top:32%;z-index:6`);
+      s.animate([{transform:'translateY(0) scale(.3)',opacity:1},{transform:`translate(${(i-4.5)*22}px,-75px) rotate(360deg) scale(1.3)`,opacity:0}],{duration:650,delay:i*25,fill:'forwards'}); }
+    await wait(540);
   }}
 ];
 
 const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
 
-/* お祝い画面（💣）10パターンの4人連携・合体・造形演出 */
+/* お祝い画面（💣）10パターンの4人連携・合体・造形演出（文字なし） */
 const PARTY_PATTERNS = [
-  { id:'C01', title:'① 四属性同時連携「クアッド・ハート造形」', run(stageEl, layerEl){
+  { id:'C01', run(stageEl, layerEl){
     SFX.comboFanfare();
-    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:4px;animation:tsumBounce .55s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],62,i)}</div>`).join('');
-    heartPoints(16, 50, 42, 1.85, 1.85).forEach((p,idx)=>{
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${11+i*25.5}%;bottom:4px;animation:tsumBounce .48s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],66,i)}</div>`).join('');
+    heartPoints(20, 50, 40, 2.0, 2.0).forEach((p,idx)=>{
       const el = document.createElement('div');
-      el.innerHTML = heartOrb(D[idx%4][2], 24);
+      el.innerHTML = heartOrb(D[idx%4][2], 26);
       el.style.cssText = `position:absolute;left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%)`;
       layerEl.appendChild(el);
-      el.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1)',opacity:.95}],{duration:1200,delay:idx*40,fill:'forwards'});
+      el.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1.05)',opacity:1}],{duration:1250,delay:idx*30,fill:'forwards'});
     });
   }},
-  { id:'C02', title:'② 4人連続バトンコンボ＆光波フィニッシュ', run(stageEl, layerEl){
+  { id:'C02', run(stageEl, layerEl){
     SFX.comboFanfare();
-    stageEl.innerHTML = D.map((d,i)=>`<div id="relayN${i}" style="position:absolute;left:${10+i*25}%;bottom:8px">${ninja(d[2],64,i)}</div>`).join('');
+    stageEl.innerHTML = D.map((d,i)=>`<div id="relayN${i}" style="position:absolute;left:${10+i*25.5}%;bottom:8px">${ninja(d[2],68,i)}</div>`).join('');
     [0,1,2,3].forEach((i)=>{
       setTimeout(()=>{
         const nEl = stageEl.querySelector(`#relayN${i}`);
-        if(nEl) nEl.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-26px) scale(1.22)'},{transform:'translateY(0) scale(1)'}],{duration:460});
+        if(nEl) nEl.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-32px) scale(1.28)'},{transform:'translateY(0) scale(1)'}],{duration:460});
         const orb = document.createElement('div');
-        orb.innerHTML = star(D[i][2], 32);
-        orb.style.cssText = `position:absolute;left:${16+i*24}%;top:48%`;
+        orb.innerHTML = star(D[i][2], 38);
+        orb.style.cssText = `position:absolute;left:${15+i*24}%;top:48%`;
         layerEl.appendChild(orb);
-        orb.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:'translate(0,-95px) rotate(360deg) scale(1.35)',opacity:0}],{duration:720,fill:'forwards'}).onfinish = () => orb.remove();
-      }, i * 240);
+        orb.animate([{transform:'translate(0,0) scale(.4)',opacity:1},{transform:'translate(0,-115px) rotate(540deg) scale(1.45)',opacity:0}],{duration:760,fill:'forwards'}).onfinish = () => orb.remove();
+      }, i * 210);
     });
   }},
-  { id:'C03', title:'③ 火遁（赤）× 風遁（緑）「炎風オーロラ渦巻合体」', run(stageEl, layerEl){
+  { id:'C03', run(stageEl, layerEl){
     SFX.fire(); SFX.wind();
-    stageEl.innerHTML = `<div style="position:absolute;left:18%;bottom:8px">${ninja('#fb7185',68,2)}</div><div style="position:absolute;right:18%;bottom:8px">${ninja('#34d399',68,0)}</div>`;
-    for(let i=0;i<18;i++){
-      const ang = (i/18)*Math.PI*4;
-      const rad = 18 + i*5.2;
+    stageEl.innerHTML = `<div style="position:absolute;left:16%;bottom:8px;animation:tsumBounce .45s ease-in-out infinite alternate">${ninja('#fb7185',72,2)}</div><div style="position:absolute;right:16%;bottom:8px;animation:tsumBounce .45s ease-in-out .15s infinite alternate">${ninja('#34d399',72,0)}</div>`;
+    for(let i=0;i<24;i++){
+      const ang = (i/24)*Math.PI*5;
+      const rad = 16 + i*4.8;
       const dot = document.createElement('div');
       const isFire = i%2===0;
-      dot.style.cssText = `position:absolute;left:50%;top:42%;width:${isFire?18:14}px;height:${isFire?18:14}px;border-radius:50%;background:${isFire?'radial-gradient(#fef08a,#fb7185)':'radial-gradient(#bbf7d0,#34d399)'};border:2px solid #fff`;
+      dot.style.cssText = `position:absolute;left:50%;top:42%;width:${isFire?20:16}px;height:${isFire?20:16}px;border-radius:50%;background:${isFire?'radial-gradient(#fef08a,#fb7185)':'radial-gradient(#bbf7d0,#34d399)'};border:2px solid #fff;box-shadow:0 0 14px ${isFire?'#fb7185':'#34d399'}`;
       layerEl.appendChild(dot);
       dot.animate([
         {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
-        {transform:`translate(calc(-50% + ${Math.cos(ang)*rad}px),calc(-50% + ${Math.sin(ang)*rad*.75}px)) scale(1.2)`,opacity:1,offset:.6},
-        {transform:`translate(calc(-50% + ${Math.cos(ang+1)*rad*1.25}px),calc(-50% + ${Math.sin(ang+1)*rad}px)) scale(.3)`,opacity:0}
-      ],{duration:1350,delay:i*45,fill:'forwards'}).onfinish = () => dot.remove();
+        {transform:`translate(calc(-50% + ${Math.cos(ang)*rad}px),calc(-50% + ${Math.sin(ang)*rad*.78}px)) scale(1.3)`,opacity:1,offset:.6},
+        {transform:`translate(calc(-50% + ${Math.cos(ang+1.2)*rad*1.35}px),calc(-50% + ${Math.sin(ang+1.2)*rad}px)) scale(.25)`,opacity:0}
+      ],{duration:1400,delay:i*35,fill:'forwards'}).onfinish = () => dot.remove();
     }
   }},
-  { id:'C04', title:'④ 水遁（水色）× 雷遁（黄）「雷雨プリズムリング合体」', run(stageEl, layerEl){
+  { id:'C04', run(stageEl, layerEl){
     SFX.water(); SFX.thunder();
-    stageEl.innerHTML = `<div style="position:absolute;left:18%;bottom:8px">${ninja('#38bdf8',68,1)}</div><div style="position:absolute;right:18%;bottom:8px">${ninja('#facc15',68,3)}</div>`;
-    for(let r=0;r<4;r++){
+    stageEl.innerHTML = `<div style="position:absolute;left:16%;bottom:8px;animation:tsumBounce .44s ease-in-out infinite alternate">${ninja('#38bdf8',72,1)}</div><div style="position:absolute;right:16%;bottom:8px;animation:tsumBounce .44s ease-in-out .14s infinite alternate">${ninja('#facc15',72,3)}</div>`;
+    for(let r=0;r<5;r++){
       const ring = document.createElement('div');
-      ring.style.cssText = `position:absolute;left:50%;top:42%;width:84px;height:84px;margin-left:-42px;margin-top:-42px;border-radius:50%;border:4px solid ${r%2===0?'#38bdf8':'#fde047'};box-shadow:0 0 18px #ffffff`;
+      ring.style.cssText = `position:absolute;left:50%;top:42%;width:92px;height:92px;margin-left:-46px;margin-top:-46px;border-radius:50%;border:4.5px solid ${r%2===0?'#38bdf8':'#fde047'};box-shadow:0 0 22px #ffffff`;
       layerEl.appendChild(ring);
-      ring.animate([{transform:'scale(.25)',opacity:1},{transform:'scale(2.6)',opacity:0}],{duration:950,delay:r*180,fill:'forwards'}).onfinish = () => ring.remove();
+      ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(2.9)',opacity:0}],{duration:980,delay:r*150,fill:'forwards'}).onfinish = () => ring.remove();
     }
   }},
-  { id:'C05', title:'⑤ 4人合体・四神エネルギー円陣＆黄金星', run(stageEl, layerEl){
+  { id:'C05', run(stageEl, layerEl){
     SFX.comboFanfare();
     const positions = [
-      {left:'24%', top:'14%'},
-      {right:'24%', top:'14%'},
-      {left:'24%', bottom:'10%'},
-      {right:'24%', bottom:'10%'}
+      {left:'22%', top:'12%'},
+      {right:'22%', top:'12%'},
+      {left:'22%', bottom:'8%'},
+      {right:'22%', bottom:'8%'}
     ];
     stageEl.innerHTML = D.map((d,i)=>{
       const p = positions[i];
       const css = Object.entries(p).map(([k,v])=>`${k}:${v}`).join(';');
-      return `<div style="position:absolute;${css}">${ninja(d[2],60,i)}</div>`;
+      return `<div style="position:absolute;${css};animation:tsumBounce .5s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],64,i)}</div>`;
     }).join('');
     const core = document.createElement('div');
-    core.innerHTML = star('#fde047', 68);
-    core.style.cssText = 'position:absolute;left:50%;top:44%;margin-left:-34px;margin-top:-34px';
+    core.innerHTML = star('#fde047', 80);
+    core.style.cssText = 'position:absolute;left:50%;top:44%;margin-left:-40px;margin-top:-40px';
     layerEl.appendChild(core);
-    core.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1.35) rotate(180deg)',opacity:1,offset:.55},{transform:'scale(1.1) rotate(360deg)',opacity:1}],{duration:1100,fill:'forwards'});
+    core.animate([{transform:'scale(.15) rotate(0)',opacity:0},{transform:'scale(1.45) rotate(180deg)',opacity:1,offset:.55},{transform:'scale(1.2) rotate(360deg)',opacity:1}],{duration:1150,fill:'forwards'});
   }},
-  { id:'C06', title:'⑥ 4方向クロス手裏剣＆クナイ結晶フォーメーション', run(stageEl, layerEl){
+  { id:'C06', run(stageEl, layerEl){
     SFX.shuriken(); SFX.kunai();
-    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:6px">${ninja(d[2],58,i)}</div>`).join('');
-    for(let i=0;i<8;i++){
-      const ang = (i/8)*Math.PI*2;
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${11+i*25.5}%;bottom:6px;animation:tsumBounce .45s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],62,i)}</div>`).join('');
+    for(let i=0;i<12;i++){
+      const ang = (i/12)*Math.PI*2;
       const el = document.createElement('div');
-      el.innerHTML = i%2===0 ? star(D[i%4][2], 32) : kunaiSvg(30);
-      el.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-16px;margin-top:-16px';
+      el.innerHTML = i%2===0 ? star(D[i%4][2], 36) : kunaiSvg(34);
+      el.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-18px;margin-top:-18px';
       layerEl.appendChild(el);
       el.animate([
-        {transform:`translate(${Math.cos(ang)*140}px,${Math.sin(ang)*95}px) rotate(0)`,opacity:0},
-        {transform:'translate(0,0) rotate(540deg) scale(1.2)',opacity:1,offset:.65},
-        {transform:`translate(${Math.cos(ang)*55}px,${Math.sin(ang)*38}px) rotate(720deg) scale(.8)`,opacity:0}
-      ],{duration:1150,delay:i*50,fill:'forwards'}).onfinish = () => el.remove();
+        {transform:`translate(${Math.cos(ang)*165}px,${Math.sin(ang)*110}px) rotate(0)`,opacity:0},
+        {transform:'translate(0,0) rotate(720deg) scale(1.3)',opacity:1,offset:.6},
+        {transform:`translate(${Math.cos(ang)*75}px,${Math.sin(ang)*50}px) rotate(900deg) scale(.7)`,opacity:0}
+      ],{duration:1200,delay:i*40,fill:'forwards'}).onfinish = () => el.remove();
     }
   }},
-  { id:'C07', title:'⑦ 4人シンクロウェーブ＆桜吹雪アーチ', run(stageEl, layerEl){
+  { id:'C07', run(stageEl, layerEl){
     SFX.wind(); SFX.cheer();
-    stageEl.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-end">${D.map((d,i)=>`<div style="animation:tsumBounce .42s ease-in-out ${i*.13}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('')}</div>`;
-    for(let i=0;i<14;i++){
-      const t = i/13;
+    stageEl.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-end">${D.map((d,i)=>`<div style="animation:tsumBounce .4s ease-in-out ${i*.12}s infinite alternate">${ninja(d[2],68,i)}</div>`).join('')}</div>`;
+    for(let i=0;i<18;i++){
+      const t = i/17;
       const p = document.createElement('div');
-      p.innerHTML = sakuraPetal(24);
-      p.style.cssText = `position:absolute;left:${14+t*72}%;top:${52-Math.sin(t*Math.PI)*34}%`;
+      p.innerHTML = sakuraPetal(28);
+      p.style.cssText = `position:absolute;left:${12+t*76}%;top:${54-Math.sin(t*Math.PI)*38}%`;
       layerEl.appendChild(p);
-      p.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1.25) rotate(240deg)',opacity:1,offset:.5},{transform:'translateY(-24px) scale(.8)',opacity:0}],{duration:1100,delay:i*55,fill:'forwards'}).onfinish = () => p.remove();
+      p.animate([{transform:'scale(.2) rotate(0)',opacity:0},{transform:'scale(1.35) rotate(320deg)',opacity:1,offset:.5},{transform:'translateY(-30px) scale(.8)',opacity:0}],{duration:1150,delay:i*45,fill:'forwards'}).onfinish = () => p.remove();
     }
   }},
-  { id:'C08', title:'⑧ 4人一斉ドドン太鼓＆黄金小判シャワー', run(stageEl, layerEl){
+  { id:'C08', run(stageEl, layerEl){
     SFX.drum();
-    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${11+i*25}%;bottom:8px;animation:tsumBounce .36s ease-in-out ${i*.09}s infinite alternate">${ninja(d[2],60,i)}</div>`).join('');
-    for(let i=0;i<12;i++){
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${10+i*25.5}%;bottom:8px;animation:tsumBounce .34s ease-in-out ${i*.08}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('');
+    for(let i=0;i<16;i++){
       const k = document.createElement('div');
-      k.innerHTML = verticalKoban(34);
-      k.style.cssText = `position:absolute;left:${15+i*6}%;top:22%`;
+      k.innerHTML = verticalKoban(38);
+      k.style.cssText = `position:absolute;left:${10+i*5.5}%;top:20%`;
       layerEl.appendChild(k);
-      k.animate([{transform:'translateY(-30px) rotate(0) scale(.5)',opacity:0},{transform:'translateY(10px) rotate(180deg) scale(1.15)',opacity:1,offset:.5},{transform:'translateY(70px) rotate(360deg) scale(.8)',opacity:0}],{duration:1100,delay:i*50,fill:'forwards'}).onfinish = () => k.remove();
+      k.animate([{transform:'translateY(-36px) rotate(0) scale(.5)',opacity:0},{transform:'translateY(14px) rotate(220deg) scale(1.25)',opacity:1,offset:.5},{transform:'translateY(80px) rotate(420deg) scale(.8)',opacity:0}],{duration:1150,delay:i*40,fill:'forwards'}).onfinish = () => k.remove();
     }
   }},
-  { id:'C09', title:'⑨ 4色トライアングル＆ダブルハート結界', run(stageEl, layerEl){
+  { id:'C09', run(stageEl, layerEl){
     SFX.comboFanfare();
-    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${12+i*25}%;bottom:6px">${ninja(d[2],60,i)}</div>`).join('');
-    heartPoints(12, 50, 40, 1.4, 1.4).forEach((pt, idx)=>{
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${11+i*25.5}%;bottom:6px;animation:tsumBounce .44s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('');
+    heartPoints(16, 50, 40, 1.65, 1.65).forEach((pt, idx)=>{
       const h = document.createElement('div');
-      h.innerHTML = heartOrb(idx%2?'#fb7185':'#fbcfe8', 22);
+      h.innerHTML = heartOrb(idx%2?'#fb7185':'#fbcfe8', 26);
       h.style.cssText = `position:absolute;left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%)`;
       layerEl.appendChild(h);
-      h.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:1100,delay:idx*45,fill:'forwards'});
+      h.animate([{transform:'translate(-50%,-50%) scale(.15)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35)',opacity:1,offset:.6},{transform:'translate(-50%,-50%) scale(1.1)',opacity:1}],{duration:1150,delay:idx*35,fill:'forwards'});
     });
   }},
-  { id:'C10', title:'⑩ グランド・クアッド・フィナーレ（四属性全開）', run(stageEl, layerEl){
+  { id:'C10', run(stageEl, layerEl){
     SFX.comboFanfare(); SFX.firework();
-    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${10+i*25}%;bottom:6px;animation:tsumBounce .4s ease-in-out ${i*.1}s infinite alternate">${ninja(d[2],64,i)}</div>`).join('');
-    for(let i=0;i<16;i++){
-      const ang = (i/16)*Math.PI*2;
+    stageEl.innerHTML = D.map((d,i)=>`<div style="position:absolute;left:${10+i*25.5}%;bottom:6px;animation:tsumBounce .36s ease-in-out ${i*.09}s infinite alternate">${ninja(d[2],68,i)}</div>`).join('');
+    for(let i=0;i<20;i++){
+      const ang = (i/20)*Math.PI*2;
       const s = document.createElement('div');
-      s.innerHTML = i%2===0 ? star(D[i%4][2], 28) : verticalKoban(28);
-      s.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-14px;margin-top:-14px';
+      s.innerHTML = i%2===0 ? star(D[i%4][2], 32) : verticalKoban(32);
+      s.style.cssText = 'position:absolute;left:50%;top:42%;margin-left:-16px;margin-top:-16px';
       layerEl.appendChild(s);
       s.animate([
         {transform:'translate(0,0) scale(.2)',opacity:0},
-        {transform:`translate(${Math.cos(ang)*115}px,${Math.sin(ang)*75}px) rotate(360deg) scale(1.25)`,opacity:1,offset:.6},
-        {transform:`translate(${Math.cos(ang)*155}px,${Math.sin(ang)*105}px) rotate(540deg) scale(.4)`,opacity:0}
-      ],{duration:1250,delay:i*35,fill:'forwards'}).onfinish = () => s.remove();
+        {transform:`translate(${Math.cos(ang)*135}px,${Math.sin(ang)*88}px) rotate(360deg) scale(1.35)`,opacity:1,offset:.6},
+        {transform:`translate(${Math.cos(ang)*180}px,${Math.sin(ang)*118}px) rotate(540deg) scale(.35)`,opacity:0}
+      ],{duration:1300,delay:i*30,fill:'forwards'}).onfinish = () => s.remove();
     }
   }}
 ];
@@ -1512,7 +1564,7 @@ function reveal(b,quiet){
 
 function confetti(){
   const items = [verticalKoban(24), sakuraPetal(20), star('#fef08a', 20), heartOrb('#fb7185', 20)];
-  for(let i=0;i<16;i++){
+  for(let i=0;i<18;i++){
     const p = document.createElement('div');
     p.className = 'abs';
     p.innerHTML = items[i % items.length];
@@ -1936,53 +1988,53 @@ function applyRow(row){
 function launchFireworkBurst(layer){
   const palette = ['#fb7185','#38bdf8','#facc15','#34d399','#f472b6','#c084fc','#ffffff'];
   const color = palette[Math.floor(Math.random() * palette.length)];
-  const cx = 14 + Math.random() * 72;
-  const cy = 14 + Math.random() * 44;
+  const cx = 12 + Math.random() * 76;
+  const cy = 12 + Math.random() * 46;
 
   const trail = document.createElement('div');
-  trail.style.cssText = `position:absolute;left:${cx}%;bottom:0;width:4px;height:18px;border-radius:999px;background:${color};box-shadow:0 0 10px ${color}`;
+  trail.style.cssText = `position:absolute;left:${cx}%;bottom:0;width:5px;height:22px;border-radius:999px;background:${color};box-shadow:0 0 14px ${color}`;
   layer.appendChild(trail);
   const riseDist = Math.max(120, innerHeight * (1 - cy / 100));
   trail.animate([
     {transform:'translateY(0)',opacity:1},
     {transform:`translateY(-${riseDist}px)`,opacity:0}
-  ],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
+  ],{duration:400,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
 
-  const sparks = 18;
-  const radius = 58 + Math.random() * 48;
+  const sparks = 24;
+  const radius = 70 + Math.random() * 58;
   for(let i = 0; i < sparks; i++){
     const ang = (i / sparks) * Math.PI * 2;
     const dot = document.createElement('div');
-    const sz = 7 + (i % 3) * 3;
-    dot.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px;margin-top:-${sz/2}px;border-radius:50%;background:${i%4===0?'#ffffff':color};box-shadow:0 0 12px ${color}`;
+    const sz = 8 + (i % 3) * 3;
+    dot.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px;margin-top:-${sz/2}px;border-radius:50%;background:${i%4===0?'#ffffff':color};box-shadow:0 0 14px ${color}`;
     layer.appendChild(dot);
     const tx = Math.cos(ang) * radius;
-    const ty = Math.sin(ang) * radius + 16;
+    const ty = Math.sin(ang) * radius + 18;
     dot.animate([
       {transform:'translate(0,0) scale(.3)',opacity:1},
-      {transform:`translate(${tx*.75}px,${ty*.75}px) scale(1.25)`,opacity:1,offset:.6},
-      {transform:`translate(${tx}px,${ty+14}px) scale(.2)`,opacity:0}
-    ],{duration:780+Math.random()*260,delay:360,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
+      {transform:`translate(${tx*.75}px,${ty*.75}px) scale(1.35)`,opacity:1,offset:.6},
+      {transform:`translate(${tx}px,${ty+16}px) scale(.2)`,opacity:0}
+    ],{duration:820+Math.random()*260,delay:340,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
   }
 }
 
 function spawnKobanAndSparkles(layer){
   launchFireworkBurst(layer);
 
-  for(let i = 0; i < 4; i++){
+  for(let i = 0; i < 6; i++){
     const kEl = document.createElement('div');
-    const sz = 32 + Math.floor(Math.random() * 14);
-    kEl.innerHTML = i % 2 === 0 ? verticalKoban(sz) : sakuraPetal(sz * 0.72);
-    kEl.style.cssText = `position:absolute;left:${4 + Math.random()*90}%;top:-48px;filter:drop-shadow(0 0 10px rgba(254,240,138,.75))`;
+    const sz = 34 + Math.floor(Math.random() * 14);
+    kEl.innerHTML = i % 2 === 0 ? verticalKoban(sz) : sakuraPetal(sz * 0.75);
+    kEl.style.cssText = `position:absolute;left:${4 + Math.random()*90}%;top:-48px;filter:drop-shadow(0 0 12px rgba(254,240,138,.85))`;
     layer.appendChild(kEl);
-    const driftX = (Math.random() - 0.5) * 120;
+    const driftX = (Math.random() - 0.5) * 140;
     const rotDeg = (Math.random() - 0.5) * 720;
     kEl.animate([
       {transform:'translate(0,0) rotate(0) scale(.85)',opacity:1},
-      {transform:`translate(${driftX}px,${innerHeight + 60}px) rotate(${rotDeg}deg) scale(1.05)`,opacity:.95}
+      {transform:`translate(${driftX}px,${innerHeight + 60}px) rotate(${rotDeg}deg) scale(1.1)`,opacity:.95}
     ],{
-      duration: 1800 + Math.random() * 900,
-      delay: Math.random() * 200,
+      duration: 1700 + Math.random() * 850,
+      delay: Math.random() * 180,
       easing: 'ease-in',
       fill: 'forwards'
     }).onfinish = () => kEl.remove();
@@ -1995,14 +2047,12 @@ function celebrate(instant = false, forcedPartyId = null){
   const p = $('#party');
   const layer = $('#partyFx');
   const stageEl = $('#ns');
-  const titleEl = $('#partyPatternTitle');
 
   const pat = forcedPartyId
     ? (PARTY_PATTERNS.find(x => x.id === forcedPartyId) || pickNextPartyPattern())
     : pickNextPartyPattern();
 
   $('#partySub').textContent = 'おめでとうございます';
-  if(titleEl) titleEl.textContent = pat.title;
   if(stageEl) stageEl.innerHTML = '';
   if(layer) layer.innerHTML = '';
   p.classList.add('on');
@@ -2016,12 +2066,13 @@ function celebrate(instant = false, forcedPartyId = null){
   let ticks = 0;
   if(layer){
     launchFireworkBurst(layer);
+    launchFireworkBurst(layer);
     spawnKobanAndSparkles(layer);
     partyT = setInterval(() => {
       SFX.firework();
       spawnKobanAndSparkles(layer);
       if(++ticks >= 22) clearInterval(partyT);
-    }, 450);
+    }, 420);
   }
   partyX = setTimeout(closeParty, 11000);
 }

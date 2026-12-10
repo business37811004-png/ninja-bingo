@@ -168,25 +168,19 @@ body.started .scroll-wrap{display:none!important}
 @keyframes spin{to{transform:rotate(360deg)}}
 .abs{position:absolute}
 
-/* スリル＆ドキドキの数字ルーレット（文字説明なし・数字と国旗コードのみ） */
+/* ビジュアルルーレット枠（文字・ドットなし） */
 .roulette-box{
   position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
   z-index:6;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
   padding:16px 26px;border-radius:26px;
   background:rgba(15,23,42,.88);
   border:3.5px solid #ffffff;
-  box-shadow:0 0 0 4px rgba(250,204,21,.85), 0 0 32px rgba(250,204,21,.65), 0 14px 32px rgba(15,23,42,.5);
-  color:#ffffff;
-  min-width:190px;
-}
-.roulette-num{
-  font-size:clamp(2.4rem,9vw,3.4rem);font-weight:900;line-height:1.05;
-  color:#fde047;text-shadow:0 0 20px rgba(250,204,21,.95);
-  letter-spacing:.06em;
+  box-shadow:0 0 0 4px var(--rc, #fde047), 0 0 32px var(--rc, rgba(250,204,21,.7)), 0 14px 32px rgba(15,23,42,.5);
+  min-width:168px;
 }
 
-/* 抽選結果カード：常時ステージ中央＆全体バランス調整 */
+/* 抽選結果カード */
 .card{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   z-index:9;width:min(90%,360px);
@@ -776,6 +770,7 @@ const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id
 let drawn = [], busy = false, colorMode = 'all', skipMode = false, prizes = [];
 let soundEnabled = true;
 let usedPatternIds = [];
+let usedIntroIds = [];
 let usedPartyIds = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
@@ -828,6 +823,9 @@ const SFX = {
   shuriken(){ playTone(980, 'triangle', 0.14, 0, 0.13, 320); playTone(1420, 'sawtooth', 0.1, 0.05, 0.09, 540); },
   kunai(){ playTone(1480, 'sawtooth', 0.09, 0, 0.1, 440); playTone(1760, 'triangle', 0.08, 0.06, 0.09, 680); },
   smokeBomb(){ playTone(180, 'sine', 0.28, 0, 0.16, 65); },
+  scrollUnroll(){ playTone(320, 'triangle', 0.26, 0, 0.13, 920); },
+  targetHit(){ playTone(880, 'square', 0.12, 0, 0.12, 1320); playTone(1320, 'triangle', 0.18, 0.06, 0.14, 1760); },
+  fusumaSlide(){ playTone(190, 'triangle', 0.22, 0, 0.12, 110); },
   fire(){ SFX.blast(210); playTone(440, 'sawtooth', 0.22, 0.08, 0.11, 140); },
   water(){ playTone(480, 'sine', 0.26, 0, 0.15, 960); playTone(820, 'triangle', 0.22, 0.09, 0.12, 380); },
   thunder(){ playTone(115, 'sawtooth', 0.14, 0, 0.2, 45); playTone(1260, 'square', 0.16, 0.03, 0.11, 240); },
@@ -899,7 +897,7 @@ IT:Vs('#009246','#fff','#ce2b37')};
 const flag=(n,w=26)=>`<svg viewBox="0 0 30 20" width="${w}" height="${w*2/3}" style="vertical-align:middle;border-radius:4px;border:1.5px solid rgba(0,0,0,.18)">${FL[I[n]]||''}</svg>`;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-function ninja(c, s = 74, pose = 0) {
+function ninja(c, s = 74, pose = 0, silhouette = false) {
   const shadeMap = {
     '#fb7185': '#e11d48',
     '#38bdf8': '#0284c7',
@@ -907,38 +905,44 @@ function ninja(c, s = 74, pose = 0) {
     '#34d399': '#059669',
     '#94a3b8': '#475569'
   };
-  const shade = shadeMap[c] || '#334155';
+  const bodyFill = silhouette ? '#0f172a' : c;
+  const shade = silhouette ? '#0f172a' : (shadeMap[c] || '#334155');
+  const strokeCol = silhouette ? c : '#1e293b';
   const cheek = '#fda4af';
   const skin = (c === '#facc15') ? '#d49a6a' : '#ffedd5';
   const p = pose % 4;
   const miniHand = p === 0
-    ? `<circle cx="15" cy="48" r="6.5" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/><circle cx="77" cy="58" r="6" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>`
+    ? `<circle cx="15" cy="48" r="6.5" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/><circle cx="77" cy="58" r="6" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/>`
     : p === 1
-    ? `<circle cx="15" cy="52" r="6.2" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/><circle cx="77" cy="52" r="6.2" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>`
+    ? `<circle cx="15" cy="52" r="6.2" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/><circle cx="77" cy="52" r="6.2" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/>`
     : p === 2
-    ? `<circle cx="17" cy="60" r="6" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/><circle cx="75" cy="60" r="6" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>`
-    : `<circle cx="16" cy="54" r="6" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/><circle cx="78" cy="47" r="6.2" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>`;
+    ? `<circle cx="17" cy="60" r="6" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/><circle cx="75" cy="60" r="6" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/>`
+    : `<circle cx="16" cy="54" r="6" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/><circle cx="78" cy="47" r="6.2" fill="${silhouette ? '#0f172a' : skin}" stroke="${strokeCol}" stroke-width="2.4"/>`;
+
+  const faceLayer = silhouette
+    ? `<circle cx="36" cy="45.5" r="3.4" fill="${c}"/><circle cx="56" cy="45.5" r="3.4" fill="${c}"/>`
+    : `<rect x="24" y="38" width="44" height="17" rx="8.5" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>
+       <path d="M23 50 Q46 54 69 50 Q66 67 46 68 Q26 67 23 50 Z" fill="${shade}" stroke="#1e293b" stroke-width="2.4"/>
+       <ellipse cx="29" cy="49" rx="4.2" ry="2.5" fill="${cheek}" opacity=".75"/>
+       <ellipse cx="63" cy="49" rx="4.2" ry="2.5" fill="${cheek}" opacity=".75"/>
+       <circle cx="36" cy="45.5" r="3.8" fill="#1e293b"/>
+       <circle cx="56" cy="45.5" r="3.8" fill="#1e293b"/>
+       <circle cx="37.3" cy="44.2" r="1.4" fill="#ffffff"/>
+       <circle cx="57.3" cy="44.2" r="1.4" fill="#ffffff"/>
+       <ellipse cx="33" cy="26" rx="11" ry="4.5" transform="rotate(-12 33 26)" fill="rgba(255,255,255,.45)"/>`;
 
   return `<span class="tsum-wrap" style="display:inline-flex;align-items:center;justify-content:center;width:${s}px">
     <svg width="${s}" viewBox="0 0 92 88" aria-hidden="true">
       <ellipse cx="46" cy="81" rx="30" ry="5.5" fill="rgba(15,23,42,.18)"/>
-      <path d="M72 24 Q86 16 88 26 Q80 31 72 30 Z" fill="${shade}" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M72 24 Q86 16 88 26 Q80 31 72 30 Z" fill="${shade}" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round"/>
       ${miniHand}
-      <ellipse cx="32" cy="76" rx="9" ry="6" fill="${shade}" stroke="#1e293b" stroke-width="2.4"/>
-      <ellipse cx="60" cy="76" rx="9" ry="6" fill="${shade}" stroke="#1e293b" stroke-width="2.4"/>
-      <ellipse cx="46" cy="50" rx="33" ry="27" fill="${c}" stroke="#1e293b" stroke-width="2.8"/>
-      <path d="M16 58 Q46 77 76 58 Q68 75 46 76 Q24 75 16 58 Z" fill="${shade}" opacity=".45"/>
-      <path d="M16 36 Q46 28 76 36" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
-      <ellipse cx="46" cy="31" rx="8" ry="4.2" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
-      <rect x="24" y="38" width="44" height="17" rx="8.5" fill="${skin}" stroke="#1e293b" stroke-width="2.4"/>
-      <path d="M23 50 Q46 54 69 50 Q66 67 46 68 Q26 67 23 50 Z" fill="${shade}" stroke="#1e293b" stroke-width="2.4"/>
-      <ellipse cx="29" cy="49" rx="4.2" ry="2.5" fill="${cheek}" opacity=".75"/>
-      <ellipse cx="63" cy="49" rx="4.2" ry="2.5" fill="${cheek}" opacity=".75"/>
-      <circle cx="36" cy="45.5" r="3.8" fill="#1e293b"/>
-      <circle cx="56" cy="45.5" r="3.8" fill="#1e293b"/>
-      <circle cx="37.3" cy="44.2" r="1.4" fill="#ffffff"/>
-      <circle cx="57.3" cy="44.2" r="1.4" fill="#ffffff"/>
-      <ellipse cx="33" cy="26" rx="11" ry="4.5" transform="rotate(-12 33 26)" fill="rgba(255,255,255,.45)"/>
+      <ellipse cx="32" cy="76" rx="9" ry="6" fill="${shade}" stroke="${strokeCol}" stroke-width="2.4"/>
+      <ellipse cx="60" cy="76" rx="9" ry="6" fill="${shade}" stroke="${strokeCol}" stroke-width="2.4"/>
+      <ellipse cx="46" cy="50" rx="33" ry="27" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="2.8"/>
+      ${silhouette ? '' : `<path d="M16 58 Q46 77 76 58 Q68 75 46 76 Q24 75 16 58 Z" fill="${shade}" opacity=".45"/>`}
+      <path d="M16 36 Q46 28 76 36" fill="none" stroke="${strokeCol}" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="46" cy="31" rx="8" ry="4.2" fill="${silhouette ? c : '#ffffff'}" stroke="${strokeCol}" stroke-width="2"/>
+      ${faceLayer}
     </svg>
   </span>`;
 }
@@ -979,52 +983,228 @@ function heartPoints(count, cx = 50, cy = 44, sx = 2.2, sy = 2.3){
   return pts;
 }
 
-/* スリル＆ドキドキの数字ルーレット（文字説明なし） */
-async function runSuspenseRoulette(targetB){
-  const box = document.createElement('div');
-  box.className = 'roulette-box';
-  box.innerHTML = `<div class="roulette-num" id="rlNum">01</div>`;
-  fx.appendChild(box);
-  const numEl = box.querySelector('#rlNum');
-
-  const steps = [
-    { d: 60, p: 620 },
-    { d: 70, p: 680 },
-    { d: 80, p: 740 },
-    { d: 100, p: 800 },
-    { d: 125, p: 870 },
-    { d: 160, p: 950 },
-    { d: 210, p: 1040 },
-    { d: 270, p: 1150 }
-  ];
-
-  for(let i = 0; i < steps.length; i++){
-    const stp = steps[i];
-    const randItem = B[Math.floor(Math.random() * B.length)];
-    const dispNum = String(((i * 9 + Math.floor(Math.random() * 23)) % 99) + 1).padStart(2, '0');
-    if(numEl) numEl.textContent = `${dispNum} ・ ${I[randItem.n] || randItem.n}`;
-    SFX.tick(stp.p);
+/* 6種類の文字なし導入演出 */
+const INTRO_PATTERNS = [
+  { id:'I01', async run(targetB){
+    const box = document.createElement('div');
+    box.className = 'roulette-box';
+    fx.appendChild(box);
+    const steps = [65, 75, 90, 110, 140, 180, 230, 290];
+    for(let i = 0; i < steps.length; i++){
+      const randItem = B[Math.floor(Math.random() * B.length)];
+      const col = D[randItem.k][2];
+      box.style.setProperty('--rc', col);
+      box.innerHTML = `${ninja(col, 56, i)}<div>${flag(randItem.n, 64)}</div>`;
+      SFX.tick(620 + i * 65);
+      box.animate([
+        {transform:'translate(-50%,-50%) scale(.96)'},
+        {transform:'translate(-50%,-50%) scale(1.12)'},
+        {transform:'translate(-50%,-50%) scale(1)'}
+      ],{duration:steps[i]});
+      await wait(steps[i]);
+    }
+    const winCol = D[targetB.k][2];
+    box.style.setProperty('--rc', winCol);
+    box.innerHTML = `${ninja(winCol, 64, targetB.k)}<div>${flag(targetB.n, 74)}</div>`;
+    SFX.lock();
+    stageFlash(winCol, 0.48);
+    shockwave('50%', '46%', winCol, 3.6, 0);
     box.animate([
-      {transform:'translate(-50%,-50%) scale(1)'},
-      {transform:'translate(-50%,-50%) scale(1.12)'},
+      {transform:'translate(-50%,-50%) scale(1.3)'},
       {transform:'translate(-50%,-50%) scale(1)'}
-    ],{duration:stp.d});
-    await wait(stp.d);
-  }
+    ],{duration:380,fill:'forwards'});
+    await wait(440);
+    box.remove();
+  }},
 
-  if(numEl){
-    numEl.textContent = `★ ${I[targetB.n] || targetB.n} ★`;
-    numEl.style.color = '#ffffff';
+  { id:'I02', async run(targetB){
+    const winCol = D[targetB.k][2];
+    SFX.drum();
+    const wrap = put('','left:50%;top:45%;transform:translate(-50%,-50%);width:280px;height:110px;display:flex;align-items:center;justify-content:center;z-index:6');
+    const paper = document.createElement('div');
+    paper.style.cssText = 'width:22px;height:94px;background:linear-gradient(180deg,#fefce8,#fef08a);border-top:4px solid #b45309;border-bottom:4px solid #b45309;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden';
+    paper.innerHTML = `${ninja(winCol, 56, targetB.k)}${flag(targetB.n, 60)}`;
+    const leftRoller = document.createElement('div');
+    leftRoller.style.cssText = 'width:18px;height:112px;border-radius:8px;background:linear-gradient(90deg,#78350f,#d97706,#78350f);border:2px solid #fef3c7;box-shadow:0 4px 12px rgba(0,0,0,.4);flex-shrink:0';
+    const rightRoller = leftRoller.cloneNode();
+    wrap.append(leftRoller, paper, rightRoller);
+
+    await wrap.animate([
+      {transform:'translate(-50%,-50%) scale(.3) rotate(-6deg)'},
+      {transform:'translate(-50%,-50%) scale(1.08) rotate(5deg)'},
+      {transform:'translate(-50%,-50%) scale(1) rotate(-4deg)'},
+      {transform:'translate(-50%,-50%) scale(1) rotate(0)'}
+    ],{duration:480}).finished;
+
+    SFX.scrollUnroll();
+    await paper.animate([
+      {width:'12px',opacity:.7},
+      {width:'226px',opacity:1}
+    ],{duration:460,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).finished;
+
+    SFX.lock();
+    stageFlash(winCol, 0.42);
+    shockwave('50%','45%',winCol,3.4);
+    await wait(440);
+    wrap.remove();
+  }},
+
+  { id:'I03', async run(targetB){
+    SFX.smokeBomb();
+    const bomb = put('<div style="width:34px;height:34px;border-radius:50%;background:#1e293b;border:3px solid #fff;box-shadow:0 0 14px #0f172a"></div>','left:50%;top:18%;margin-left:-17px;z-index:6');
+    await bomb.animate([
+      {transform:'translateY(0) scale(.8)'},
+      {transform:'translateY(65px) scale(1.25)'}
+    ],{duration:260,fill:'forwards'}).finished;
+    bomb.remove();
+
+    SFX.blast(190);
+    const smokeGroup = put('','left:50%;top:45%;width:0;height:0;z-index:5');
+    for(let i=0;i<14;i++){
+      const ang = (i/14)*Math.PI*2;
+      const dist = 24 + (i%3)*26;
+      const puff = document.createElement('div');
+      puff.style.cssText = `position:absolute;left:${Math.cos(ang)*dist - 44}px;top:${Math.sin(ang)*dist*0.7 - 44}px;width:88px;height:88px;border-radius:50%;background:radial-gradient(#ffffff 45%,rgba(241,245,249,.85) 80%,transparent)`;
+      smokeGroup.appendChild(puff);
+    }
+    smokeGroup.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.15)',opacity:.95}],{duration:260,fill:'forwards'});
+
+    const sil = put('','left:50%;top:45%;transform:translate(-50%,-50%);z-index:6');
+    for(let i=0;i<7;i++){
+      const col = D[i%4][2];
+      sil.innerHTML = ninja(col, 86, i, true);
+      SFX.tick(680 + i*70);
+      await wait(115);
+    }
+
+    const winCol = D[targetB.k][2];
+    sil.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${ninja(winCol, 78, targetB.k, false)}${flag(targetB.n, 64)}</div>`;
+    SFX.lock();
+    stageFlash(winCol, 0.45);
+    shockwave('50%','45%',winCol,3.5);
+    smokeGroup.animate([{opacity:.95,transform:'scale(1.15)'},{opacity:0,transform:'scale(1.8)'}],{duration:360,fill:'forwards'});
+    await wait(440);
+    sil.remove();
+    smokeGroup.remove();
+  }},
+
+  { id:'I04', async run(targetB){
+    const winCol = D[targetB.k][2];
+    const targetsWrap = put('','left:50%;top:36%;transform:translate(-50%,-50%);display:flex;gap:14px;align-items:center;z-index:5');
+    targetsWrap.innerHTML = D.map((d, idx) => `
+      <div id="tgt_${idx}" style="width:62px;height:62px;border-radius:50%;background:radial-gradient(#ffffff 18%,${d[2]} 20% 48%,#ffffff 50% 66%,${d[2]} 68%);border:3px solid #ffffff;box-shadow:0 0 16px ${d[2]};display:grid;place-items:center">
+        <div style="width:12px;height:12px;border-radius:50%;background:#1e293b"></div>
+      </div>
+    `).join('');
+
+    await targetsWrap.animate([
+      {transform:'translate(-50%,-50%) scale(.2)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.7},
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1}
+    ],{duration:360,fill:'forwards'}).finished;
+
+    SFX.shuriken();
+    const targetX = [24, 41, 59, 76][targetB.k];
+    const shurikenEl = put(star('#fde047', 48), 'left:50%;bottom:-30px;margin-left:-24px;z-index:7');
+    await shurikenEl.animate([
+      {left:'50%',bottom:'-30px',transform:'rotate(0) scale(1.2)'},
+      {left:`${targetX}%`,bottom:'54%',transform:'rotate(720deg) scale(.95)'}
+    ],{duration:360,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).finished;
+
+    SFX.targetHit();
+    stageFlash(winCol, 0.45);
+    shockwave(`${targetX}%`, '36%', winCol, 3.2);
+    const hitTgt = targetsWrap.querySelector(`#tgt_${targetB.k}`);
+    if(hitTgt){
+      hitTgt.animate([
+        {transform:'scale(1)'},
+        {transform:'scale(1.38)'},
+        {transform:'scale(1.18)'}
+      ],{duration:340,fill:'forwards'});
+    }
+    await wait(440);
+    shurikenEl.remove();
+    targetsWrap.remove();
+  }},
+
+  { id:'I05', async run(targetB){
+    const peekWrap = put('','left:0;right:0;bottom:8px;height:95px;z-index:3');
+    peekWrap.innerHTML = D.map((d, idx) => `
+      <div id="peek_${idx}" style="position:absolute;left:${14 + idx*21}%;bottom:-56px">${ninja(d[2], 68, idx)}</div>
+    `).join('');
+
+    const order = [0, 2, 1, 3, (targetB.k + 1) % 4];
+    for(let i = 0; i < order.length; i++){
+      const idx = order[i];
+      const el = peekWrap.querySelector(`#peek_${idx}`);
+      if(el){
+        SFX.pop();
+        el.animate([
+          {bottom:'-56px'},
+          {bottom:'10px',offset:.45},
+          {bottom:'-56px'}
+        ],{duration:260});
+      }
+      await wait(165);
+    }
+
+    const winEl = peekWrap.querySelector(`#peek_${targetB.k}`);
+    const winCol = D[targetB.k][2];
+    if(winEl){
+      SFX.lock();
+      stageFlash(winCol, 0.42);
+      shockwave('50%','45%',winCol,3.4);
+      await winEl.animate([
+        {bottom:'-56px',left:`${14 + targetB.k*21}%`,transform:'scale(1)'},
+        {bottom:'74px',left:'44%',transform:'scale(1.35) rotate(360deg)'}
+      ],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).finished;
+    }
+    await wait(320);
+    peekWrap.remove();
+  }},
+
+  { id:'I06', async run(targetB){
+    const winCol = D[targetB.k][2];
+    SFX.fusumaSlide();
+    const leftDoor = put('','left:-52%;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#fefce8 0 36px,#d97706 36px 40px),repeating-linear-gradient(0deg,#fefce8 0 36px,#d97706 36px 40px);border-right:6px solid #78350f;box-shadow:6px 0 18px rgba(0,0,0,.35);z-index:7');
+    const rightDoor = put('','right:-52%;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#fefce8 0 36px,#d97706 36px 40px),repeating-linear-gradient(0deg,#fefce8 0 36px,#d97706 36px 40px);border-left:6px solid #78350f;box-shadow:-6px 0 18px rgba(0,0,0,.35);z-index:7');
+
+    await Promise.all([
+      leftDoor.animate([{left:'-52%'},{left:'0%'}],{duration:260,easing:'ease-out',fill:'forwards'}).finished,
+      rightDoor.animate([{right:'-52%'},{right:'0%'}],{duration:260,easing:'ease-out',fill:'forwards'}).finished
+    ]);
+
+    const shadow = put(ninja('#1e293b', 82, 2, true),'left:50%;top:46%;transform:translate(-50%,-50%);opacity:.45;z-index:8');
+    SFX.drum();
+    await shadow.animate([
+      {transform:'translate(-50%,-50%) scale(.85)'},
+      {transform:'translate(-50%,-75%) scale(1.25)'},
+      {transform:'translate(-50%,-50%) scale(1)'}
+    ],{duration:380}).finished;
+    shadow.remove();
+
+    SFX.fusumaSlide();
+    SFX.lock();
+    stageFlash(winCol, 0.45);
+    shockwave('50%','46%',winCol,3.5);
+    await Promise.all([
+      leftDoor.animate([{left:'0%'},{left:'-54%'}],{duration:280,easing:'ease-in',fill:'forwards'}).finished,
+      rightDoor.animate([{right:'0%'},{right:'-54%'}],{duration:280,easing:'ease-in',fill:'forwards'}).finished
+    ]);
+    leftDoor.remove();
+    rightDoor.remove();
+  }}
+];
+
+function pickNextIntro(){
+  let unused = INTRO_PATTERNS.filter(p => !usedIntroIds.includes(p.id));
+  if(!unused.length){
+    usedIntroIds = [];
+    unused = INTRO_PATTERNS;
   }
-  SFX.lock();
-  stageFlash('#fde047', 0.45);
-  shockwave('50%', '48%', '#fde047', 3.4, 0);
-  box.animate([
-    {transform:'translate(-50%,-50%) scale(1.28)'},
-    {transform:'translate(-50%,-50%) scale(1)'}
-  ],{duration:380,fill:'forwards'});
-  await wait(440);
-  box.remove();
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  usedIntroIds.push(chosen.id);
+  return chosen;
 }
 
 /* 全43種類の文字なし高迫力パフォーマンス */
@@ -1649,10 +1829,11 @@ function syncPrizesState(){
     cg: { n: cg, skip: skipMode, pId: null },
     prizes,
     usedPatterns: usedPatternIds,
+    usedIntro: usedIntroIds,
     usedParty: usedPartyIds
   });
   if(HOST && isHost){
-    push({ prizes, usedPatterns: usedPatternIds, usedParty: usedPartyIds });
+    push({ prizes, usedPatterns: usedPatternIds, usedIntro: usedIntroIds, usedParty: usedPartyIds });
   }
 }
 
@@ -1669,7 +1850,7 @@ function updateColorBadge(){
 }
 
 function normalizeState(raw){
-  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, prizes:[], usedPatterns:[], usedParty:[] };
+  if(!raw || typeof raw !== 'object') return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, prizes:[], usedPatterns:[], usedIntro:[], usedParty:[] };
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -1683,6 +1864,7 @@ function normalizeState(raw){
     },
     prizes: normalizePrizes(raw.prizes),
     usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : [],
+    usedIntro: Array.isArray(raw.usedIntro) ? raw.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id)) : [],
     usedParty: Array.isArray(raw.usedParty) ? raw.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id)) : []
   };
 }
@@ -1842,6 +2024,7 @@ function push(partial){
     cg: { n: cg, skip: skipMode, pId: null },
     prizes,
     usedPatterns: usedPatternIds,
+    usedIntro: usedIntroIds,
     usedParty: usedPartyIds,
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null } : { n: cg, skip: skipMode, pId: null }
@@ -1849,16 +2032,20 @@ function push(partial){
   writeRoomState(merged);
 }
 
-async function play(b, patternId, instant = false){
+async function play(b, animToken, instant = false){
   const noAnim = instant || isNoAnimActive();
   busy = true; $('#go').disabled = true; idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
-  let pat = PATTERN_BY_ID[patternId];
+
+  const [introIdRaw, patIdRaw] = String(animToken || '').split(':');
+  const introPat = INTRO_PATTERNS.find(p => p.id === introIdRaw) || pickNextIntro();
+  let pat = PATTERN_BY_ID[patIdRaw || introIdRaw];
   if(!pat || (pat.onlyColor !== null && pat.onlyColor !== b.k)){
     pat = pickUniquePatternForColor(b.k);
   }
+
   if(!noAnim){
     try{
-      await runSuspenseRoulette(b);
+      await introPat.run(b);
       if(pat) await pat.run(b);
     }catch(e){}
   }
@@ -1867,11 +2054,12 @@ async function play(b, patternId, instant = false){
     drawn: drawn.map(x => x.id),
     seq,
     ball: b.id,
-    anim: pat.id,
+    anim: `${introPat.id}:${pat.id}`,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
     prizes,
     usedPatterns: usedPatternIds,
+    usedIntro: usedIntroIds,
     usedParty: usedPartyIds
   });
   reveal(b, noAnim);
@@ -1895,22 +2083,25 @@ async function draw(){
   const pool = coloredRem.length ? coloredRem : rem;
   const a = new Uint32Array(1); crypto.getRandomValues(a);
   const b = pool[a[0] % pool.length];
+  const intro = pickNextIntro();
   const pat = pickUniquePatternForColor(b.k);
+  const token = `${intro.id}:${pat.id}`;
   seq++;
   const nextObj = normalizeState({
     drawn: [...drawn.map(x => x.id), b.id],
     seq,
     ball: b.id,
-    anim: pat.id,
+    anim: token,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
     prizes,
     usedPatterns: usedPatternIds,
+    usedIntro: usedIntroIds,
     usedParty: usedPartyIds
   });
   saveLocalState(nextObj);
   writeRoomState(nextObj);
-  await play(b, pat.id, skipMode);
+  await play(b, token, skipMode);
 }
 
 function restore(d){
@@ -1921,6 +2112,7 @@ function restore(d){
   cg = norm.cg?.n || 0;
   prizes = norm.prizes || [];
   usedPatternIds = norm.usedPatterns || [];
+  usedIntroIds = norm.usedIntro || [];
   usedPartyIds = norm.usedParty || [];
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
@@ -1933,10 +2125,11 @@ function handle(d){
   const ids = d.drawn || [];
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
+  if(Array.isArray(d.usedIntro)) usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
   if(Array.isArray(d.usedParty)) usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
   if(d.ball && ids.length === drawn.length+1 && ids[ids.length-1] === d.ball && !drawn.some(x=>x.id===d.ball)){
     seq = d.seq;
-    play(byId[d.ball], d.anim||'P01', !!d.skip || isNoAnimActive());
+    play(byId[d.ball], d.anim||'I01:P01', !!d.skip || isNoAnimActive());
   } else {
     restore(d);
   }
@@ -1962,6 +2155,9 @@ function onRemote(d){
   }
   if(Array.isArray(d.usedPatterns)){
     usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
+  }
+  if(Array.isArray(d.usedIntro)){
+    usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
   }
   if(Array.isArray(d.usedParty)){
     usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
@@ -2300,6 +2496,7 @@ function bindUI(){
     if(!HOST || !isHost) return;
     const t = e.target.closest('button'); if(!t) return;
     usedPatternIds = [];
+    usedIntroIds = [];
     document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
   };
   $('#skipAnim').onchange = e => {
@@ -2311,8 +2508,9 @@ function bindUI(){
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
     usedPatternIds = [];
+    usedIntroIds = [];
     usedPartyIds = [];
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, prizes, usedPatterns:[], usedParty:[]});
+    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, prizes, usedPatterns:[], usedIntro:[], usedParty:[]});
     saveLocalState(resetObj);
     writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
@@ -2325,7 +2523,7 @@ function bindUI(){
     renderPrizes();
     const chosenParty = pickNextPartyPattern();
     cg++;
-    push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, usedPatterns:usedPatternIds, usedParty:usedPartyIds});
+    push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
     celebrate(skipMode, chosenParty.id);
   };
   $('#party').onclick = closeParty;

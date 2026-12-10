@@ -65,7 +65,7 @@ body{
   }
 }
 
-/* スタート画面 */
+/* スタート画面（忍者背景） */
 #startScreen{
   position:fixed;
   inset:0;
@@ -76,20 +76,94 @@ body{
   justify-content:center;
   padding:20px;
   text-align:center;
+  overflow:hidden;
   background:
-    radial-gradient(circle at 20% 18%, rgba(255,255,255,.85) 0 55px, transparent 58px),
-    radial-gradient(circle at 80% 22%, rgba(254,240,138,.7) 0 48px, transparent 50px),
-    linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #fef3c7 100%);
+    radial-gradient(circle at 82% 18%, rgba(254,240,138,.45) 0 58px, rgba(254,240,138,.12) 95px, transparent 130px),
+    radial-gradient(circle at 18% 22%, rgba(56,189,248,.25) 0 90px, transparent 140px),
+    linear-gradient(180deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
 }
 #startScreen.hide{display:none!important;pointer-events:none!important}
+
+.ninja-bg-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:500;
+}
+.bg-roof{
+  position:absolute;
+  left:-6%;
+  right:-6%;
+  top:-6px;
+  height:96px;
+  opacity:.92;
+}
+.bg-bamboo-left{
+  position:absolute;
+  left:-10px;
+  bottom:0;
+  height:62vh;
+  max-height:420px;
+  opacity:.85;
+}
+.bg-bamboo-right{
+  position:absolute;
+  right:-10px;
+  bottom:0;
+  height:62vh;
+  max-height:420px;
+  transform:scaleX(-1);
+  opacity:.85;
+}
+.bg-ground{
+  position:absolute;
+  left:-8%;
+  right:-8%;
+  bottom:-18px;
+  height:82px;
+  background:linear-gradient(180deg, #1e293b 0%, #090d16 100%);
+  border-top:3px solid rgba(148,163,184,.35);
+  border-radius:50% 50% 0 0;
+}
+.bg-peek-left{
+  position:absolute;
+  left:12px;
+  bottom:26px;
+  animation:peekSideLeft 3.4s ease-in-out infinite;
+}
+.bg-peek-right{
+  position:absolute;
+  right:12px;
+  bottom:26px;
+  animation:peekSideRight 3.8s ease-in-out .7s infinite;
+}
+@keyframes peekSideLeft{
+  0%,100%{transform:translateX(-28px) rotate(-8deg)}
+  50%{transform:translateX(4px) rotate(4deg)}
+}
+@keyframes peekSideRight{
+  0%,100%{transform:translateX(28px) rotate(8deg)}
+  50%{transform:translateX(-4px) rotate(-4deg)}
+}
+.bg-float-item{
+  position:absolute;
+  animation:floatDrift var(--dur, 7s) linear infinite;
+  opacity:.78;
+}
+@keyframes floatDrift{
+  0%{transform:translateY(110vh) rotate(0deg)}
+  100%{transform:translateY(-16vh) rotate(540deg)}
+}
+
 .start-box{
   position:relative;
-  z-index:501;
+  z-index:502;
   width:100%;
   max-width:410px;
   background:var(--panel);
   border:3.5px solid #ffffff;
-  box-shadow:0 0 0 3px rgba(56,189,248,.45), 0 16px 34px rgba(14,116,144,.22);
+  box-shadow:0 0 0 3px rgba(56,189,248,.55), 0 18px 38px rgba(0,0,0,.45);
   border-radius:32px;
   padding:24px 20px 22px;
 }
@@ -115,7 +189,7 @@ body{
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .start-title{color:#fde047;text-shadow:0 2px 8px rgba(0,0,0,.4)}}
 #startBtn{
   position:relative;
-  z-index:502;
+  z-index:503;
   margin-top:20px;
   width:100%;
   height:56px;
@@ -281,8 +355,8 @@ body.started .scroll-wrap{display:none!important}
     border-color:#60a5fa;
   }
 }
-#go:active:not(:disabled),#cg:active,#gear:active,#reset:active,#viewerGear:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
-#go:disabled{opacity:.48}
+#go:active:not(:disabled),#cg:active:not(:disabled),#gear:active:not(:disabled),#reset:active:not(:disabled),#viewerGear:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
+#go:disabled,#cg:disabled,#gear:disabled,#reset:disabled{opacity:.42;cursor:not-allowed}
 
 .viewer-bar{
   display:flex;flex-wrap:nowrap;align-items:stretch;gap:5px;width:100%;
@@ -359,9 +433,16 @@ body.started .scroll-wrap{display:none!important}
   50%{transform:scale(1.18)}
 }
 
+/* 厳格な権限制御 */
 body:not(.host) .host-only{display:none!important}
 body.host:not(.authed) .host-only{display:none!important}
-body.host .viewer-only{display:none}
+body.host:not(.authed) .ctrl,
+body.host:not(.authed) .board,
+body.host:not(.authed) .stage{
+  pointer-events:none!important;
+  user-select:none!important;
+}
+body.host .viewer-only{display:none!important}
 
 /* モーダル・設定シート */
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -373,7 +454,7 @@ body.host:not(.authed) #login{
   position:fixed!important;
   inset:0!important;
   z-index:2147483646!important;
-  background:linear-gradient(180deg,#0284c7 0%,#1e1b4b 100%)!important;
+  background:linear-gradient(180deg,#0f172a 0%,#1e1b4b 100%)!important;
   pointer-events:auto!important;
 }
 body.host.authed #login{display:none!important;pointer-events:none!important}
@@ -462,15 +543,18 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.chips i.l,.bg-peek-left,.bg-peek-right,.bg-float-item{animation:none}}
 </style>
 </head>
 <body>
 
 <div id="debugBar"></div>
 <script>
-if (window.location.hash.includes('host')) {
+const IS_HOST_HASH = window.location.hash.includes('host');
+if (IS_HOST_HASH) {
   document.body.classList.add('host');
+} else {
+  document.body.classList.add('viewer');
 }
 window.__showErr = function(msg){
   const el = document.getElementById('debugBar');
@@ -488,7 +572,40 @@ window.addEventListener('unhandledrejection', function(e){
 });
 </script>
 
+<!-- スタート画面（忍者背景：瓦屋根・竹林・隠れ忍者・浮遊手裏剣/桜） -->
 <div id="startScreen">
+  <div class="ninja-bg-layer" id="ninjaBgLayer" aria-hidden="true">
+    <svg class="bg-roof" viewBox="0 0 800 110" preserveAspectRatio="none">
+      <path d="M0 0 H800 V46 Q680 78 560 52 Q400 20 240 52 Q120 78 0 46 Z" fill="#090d16" stroke="#334155" stroke-width="3"/>
+      <path d="M40 54 H760 M90 66 H710 M160 78 H640" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="bg-bamboo-left" viewBox="0 0 120 420" preserveAspectRatio="none">
+      <rect x="20" y="0" width="14" height="420" rx="5" fill="#064e3b"/>
+      <rect x="46" y="30" width="10" height="390" rx="4" fill="#065f46"/>
+      <line x1="18" y1="90" x2="36" y2="90" stroke="#10b981" stroke-width="3"/>
+      <line x1="18" y1="190" x2="36" y2="190" stroke="#10b981" stroke-width="3"/>
+      <line x1="18" y1="290" x2="36" y2="290" stroke="#10b981" stroke-width="3"/>
+      <path d="M34 85 Q75 68 95 96 Q62 96 34 85 Z" fill="#059669"/>
+      <path d="M34 185 Q78 166 98 196 Q64 196 34 185 Z" fill="#059669"/>
+      <path d="M56 140 Q94 126 110 150 Q80 150 56 140 Z" fill="#10b981"/>
+    </svg>
+
+    <svg class="bg-bamboo-right" viewBox="0 0 120 420" preserveAspectRatio="none">
+      <rect x="20" y="0" width="14" height="420" rx="5" fill="#064e3b"/>
+      <rect x="46" y="30" width="10" height="390" rx="4" fill="#065f46"/>
+      <line x1="18" y1="90" x2="36" y2="90" stroke="#10b981" stroke-width="3"/>
+      <line x1="18" y1="190" x2="36" y2="190" stroke="#10b981" stroke-width="3"/>
+      <line x1="18" y1="290" x2="36" y2="290" stroke="#10b981" stroke-width="3"/>
+      <path d="M34 85 Q75 68 95 96 Q62 96 34 85 Z" fill="#059669"/>
+      <path d="M34 185 Q78 166 98 196 Q64 196 34 185 Z" fill="#059669"/>
+    </svg>
+
+    <div class="bg-peek-left" id="bgPeekLeft"></div>
+    <div class="bg-peek-right" id="bgPeekRight"></div>
+    <div class="bg-ground"></div>
+  </div>
+
   <div class="start-box">
     <div class="start-ninjas" id="startNinjas"></div>
     <div class="start-title">NINJA BINGO</div>
@@ -509,7 +626,7 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ctrl">
   <!-- 運営側 1列 -->
   <div class="row host-only">
-    <button type="button" id="go" aria-label="抽選" title="抽選">
+    <button type="button" id="go" aria-label="抽選" title="抽選" disabled>
       <svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
     </button>
 
@@ -517,9 +634,9 @@ window.addEventListener('unhandledrejection', function(e){
       <div class="prize-mon-list" id="prizeMonitorList"></div>
     </div>
 
-    <button type="button" id="cg" aria-label="おめでとう" title="おめでとう">💣</button>
-    <button type="button" id="gear" aria-label="設定" title="設定">🔑</button>
-    <button type="button" id="reset" aria-label="リセット" title="リセット">↺</button>
+    <button type="button" id="cg" aria-label="おめでとう" title="おめでとう" disabled>💣</button>
+    <button type="button" id="gear" aria-label="設定" title="設定" disabled>🔑</button>
+    <button type="button" id="reset" aria-label="リセット" title="リセット" disabled>↺</button>
   </div>
 
   <!-- 参加者側 1列 -->
@@ -533,7 +650,7 @@ window.addEventListener('unhandledrejection', function(e){
 
   <div class="stat-line">
     <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
-    <span class="host-only" id="st">初期化中...</span>
+    <span class="host-only" id="st">認証確認中...</span>
   </div>
 </div>
 
@@ -598,11 +715,12 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 </div>
 
+<!-- 運営ログイン画面（未認証時は強制表示） -->
 <div class="ov" id="login">
   <form class="sheet" id="loginForm" onsubmit="return false;">
     <h2>運営ログイン</h2>
     <p>運営用パスワードを入力してください。</p>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
+    <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" required>
     <div id="loginMsg"></div>
     <div class="row2">
       <button type="submit" id="loginGo" class="x">ログイン</button>
@@ -615,7 +733,6 @@ window.addEventListener('unhandledrejection', function(e){
   function setStatusText(msg){
     var m = document.getElementById('loginMsg');
     if(m){ m.style.display = 'block'; m.style.color = '#dc2626'; m.textContent = msg; }
-    if(window.__showErr){ window.__showErr(msg); }
   }
 
   var running = false;
@@ -660,6 +777,12 @@ window.addEventListener('unhandledrejection', function(e){
       try{ await account.deleteSession('current'); }catch(_){}
       await account.createEmailPasswordSession(cfg.hostEmail, pw);
 
+      var user = await account.get();
+      if(!user || user.email !== cfg.hostEmail){
+        try{ await account.deleteSession('current'); }catch(_){}
+        throw new Error('運営権限が確認できませんでした');
+      }
+
       if(pwEl) pwEl.value = '';
       if(window.__onHostLoginSuccess){
         await window.__onHostLoginSuccess(client, account, appwrite);
@@ -671,6 +794,7 @@ window.addEventListener('unhandledrejection', function(e){
       setStatusText('');
       if(window.__showErr) window.__showErr('');
     }catch(err){
+      if(window.__onHostLoginFailed) window.__onHostLoginFailed();
       setStatusText('ログイン失敗: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
     }finally{
       running = false;
@@ -685,7 +809,6 @@ window.addEventListener('unhandledrejection', function(e){
   var loginBtn = document.getElementById('loginGo');
   if(loginBtn){
     loginBtn.addEventListener('click', window.__doHostLogin);
-    loginBtn.addEventListener('pointerup', window.__doHostLogin);
   }
 })();
 </script>
@@ -710,6 +833,9 @@ window.addEventListener('unhandledrejection', function(e){
 
 <script>
 window.__dismissStartScreen = function() {
+  if (window.location.hash.includes('host')) {
+    return;
+  }
   document.body.classList.add('started');
   const s = document.getElementById('startScreen');
   if (s) {
@@ -718,16 +844,6 @@ window.__dismissStartScreen = function() {
     s.style.pointerEvents = 'none';
   }
   if (window.unlockAudio) window.unlockAudio();
-  if (window.location.hash.includes('host') && !document.body.classList.contains('authed')) {
-    const l = document.getElementById('login');
-    if (l) {
-      l.style.zIndex = '2147483647';
-      l.style.pointerEvents = 'auto';
-      l.classList.add('open');
-      const pw = document.getElementById('pw');
-      if (pw) setTimeout(() => pw.focus(), 60);
-    }
-  }
 };
 (function bindImmediateStart(){
   const btn = document.getElementById('startBtn');
@@ -773,6 +889,78 @@ let usedPatternIds = [];
 let usedIntroIds = [];
 let usedPartyIds = [];
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
+
+/* 厳格な認証ガード */
+let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
+let isHost = false;
+
+function enforceAuthState(){
+  const authed = HOST && !!isHost && !!account;
+  document.body.classList.toggle('authed', authed);
+  const loginEl = $('#login');
+  if(HOST){
+    if(authed){
+      if(loginEl){
+        loginEl.classList.remove('open');
+        loginEl.style.display = 'none';
+        loginEl.style.pointerEvents = 'none';
+      }
+      $('#go').disabled = busy || drawn.length >= B.length;
+      $('#cg').disabled = busy;
+      $('#gear').disabled = busy;
+      $('#reset').disabled = busy || !drawn.length;
+    } else {
+      $('#go').disabled = true;
+      $('#cg').disabled = true;
+      $('#gear').disabled = true;
+      $('#reset').disabled = true;
+      if($('#ov')) $('#ov').classList.remove('open');
+      if(loginEl){
+        loginEl.style.display = 'flex';
+        loginEl.style.zIndex = '2147483646';
+        loginEl.style.pointerEvents = 'auto';
+        loginEl.classList.add('open');
+      }
+    }
+  } else {
+    if(loginEl){
+      loginEl.classList.remove('open');
+      loginEl.style.display = 'none';
+    }
+  }
+}
+
+async function verifyActiveHostSession(){
+  if(!HOST) return false;
+  if(!account) return false;
+  try{
+    const u = await account.get();
+    const ok = !!u && u.email === APPWRITE_CFG.hostEmail;
+    isHost = ok;
+    enforceAuthState();
+    return ok;
+  }catch(_){
+    isHost = false;
+    enforceAuthState();
+    return false;
+  }
+}
+
+async function requireHostAuth(){
+  if(!HOST) return false;
+  const ok = await verifyActiveHostSession();
+  if(!ok){
+    st('未ログイン');
+    return false;
+  }
+  return true;
+}
+
+window.__onHostLoginFailed = function(){
+  isHost = false;
+  enforceAuthState();
+  st('未ログイン');
+};
 
 /* Web Audio 効果音 */
 let audioCtx = null;
@@ -1759,8 +1947,7 @@ function confetti(){
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
 const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
-let seq = 0, cg = 0, first = true, pending = null, isHost = false, partyT, partyX;
-let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '';
+let seq = 0, cg = 0, first = true, pending = null, partyT, partyX;
 const st = t => { if ($('#st')) $('#st').textContent = t };
 
 function normalizePrizes(list){
@@ -1819,8 +2006,9 @@ function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-function syncPrizesState(){
-  saveLocalState({
+async function syncPrizesState(){
+  if(!await requireHostAuth()) return;
+  const nextObj = normalizeState({
     drawn: drawn.map(x => x.id),
     seq,
     ball: drawn.length ? drawn[drawn.length - 1].id : null,
@@ -1832,9 +2020,7 @@ function syncPrizesState(){
     usedIntro: usedIntroIds,
     usedParty: usedPartyIds
   });
-  if(HOST && isHost){
-    push({ prizes, usedPatterns: usedPatternIds, usedIntro: usedIntroIds, usedParty: usedPartyIds });
-  }
+  await writeRoomState(nextObj);
 }
 
 function updateColorBadge(){
@@ -1882,31 +2068,6 @@ function loadLocalState(){
   }catch(_){
     return null;
   }
-}
-
-function showLoginModal(){
-  const loginEl = $('#login');
-  if(!HOST || isHost || !loginEl) return;
-  loginEl.style.zIndex = '2147483646';
-  loginEl.style.pointerEvents = 'auto';
-  loginEl.classList.add('open');
-}
-
-function setAuthed(ok){
-  isHost = HOST && !!ok;
-  document.body.classList.toggle('authed', isHost);
-  const loginEl = $('#login');
-  if(loginEl){
-    if(isHost){
-      loginEl.classList.remove('open');
-      loginEl.style.pointerEvents = 'none';
-    } else if(HOST){
-      showLoginModal();
-    } else {
-      loginEl.classList.remove('open');
-    }
-  }
-  if(!isHost && $('#ov')) $('#ov').classList.remove('open');
 }
 
 async function readRoomRow(){
@@ -1986,8 +2147,9 @@ async function updateRoomRow(payload){
 }
 
 async function writeRoomState(nextObj){
+  if(!await requireHostAuth()) return;
   saveLocalState(nextObj);
-  if(!store || !HOST || !isHost) return;
+  if(!store) return;
   const payload = {
     data: JSON.stringify(nextObj),
     updatedAt: new Date().toISOString()
@@ -2013,8 +2175,8 @@ async function writeRoomState(nextObj){
   }
 }
 
-function push(partial){
-  if(!HOST || !isHost) return;
+async function push(partial){
+  if(!await requireHostAuth()) return;
   const merged = normalizeState({
     drawn: drawn.map(x => x.id),
     seq,
@@ -2029,12 +2191,14 @@ function push(partial){
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null } : { n: cg, skip: skipMode, pId: null }
   });
-  writeRoomState(merged);
+  await writeRoomState(merged);
 }
 
 async function play(b, animToken, instant = false){
   const noAnim = instant || isNoAnimActive();
-  busy = true; $('#go').disabled = true; idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
+  busy = true;
+  enforceAuthState();
+  idle.style.display = 'none'; card.style.display = 'none'; fx.innerHTML = '';
 
   const [introIdRaw, patIdRaw] = String(animToken || '').split(':');
   const introPat = INTRO_PATTERNS.find(p => p.id === introIdRaw) || pickNextIntro();
@@ -2069,13 +2233,12 @@ async function play(b, animToken, instant = false){
 }
 
 function done(){
-  const f = drawn.length >= B.length;
-  $('#go').disabled = f || (HOST && !isHost);
+  enforceAuthState();
   if(pending){ const d = pending; pending = null; handle(d); }
 }
 
 async function draw(){
-  if(busy || !HOST || !isHost) return;
+  if(busy || !await requireHostAuth()) return;
   ensureAudio();
   const rem = B.filter(b => !drawn.includes(b));
   if(!rem.length) return;
@@ -2099,8 +2262,7 @@ async function draw(){
     usedIntro: usedIntroIds,
     usedParty: usedPartyIds
   });
-  saveLocalState(nextObj);
-  writeRoomState(nextObj);
+  await writeRoomState(nextObj);
   await play(b, token, skipMode);
 }
 
@@ -2345,7 +2507,11 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
     if (mod.TablesDB) { store = new mod.TablesDB(c); useTables = true; }
     else if (mod.Databases) { store = new mod.Databases(c); useTables = false; }
   }
-  setAuthed(true);
+  const verified = await verifyActiveHostSession();
+  if(!verified){
+    st('未ログイン');
+    return;
+  }
   done();
   updateColorBadge();
   renderPrizes();
@@ -2355,15 +2521,17 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
 
 async function startCloud(){
   if(HOST){
-    setAuthed(false);
-    st('未ログイン');
+    isHost = false;
+    enforceAuthState();
+    st('認証確認中...');
   }
 
   const { client: c, account: acc, error } = await ensureAuthClient();
   if (!c || !acc) {
     if(HOST){
+      isHost = false;
+      enforceAuthState();
       st('未ログイン');
-      showLoginModal();
       if(error && window.__showErr){
         window.__showErr('SDK読込エラー: ' + (error?.message || String(error)));
       }
@@ -2385,24 +2553,17 @@ async function startCloud(){
   }
 
   if(HOST){
-    let ok = false;
-    try{
-      const u = await acc.get();
-      ok = !!u && u.email === APPWRITE_CFG.hostEmail;
-    }catch(_){
-      ok = false;
-    }
-    setAuthed(ok);
-    if(!isHost){
-      showLoginModal();
-    }
+    await verifyActiveHostSession();
     done();
     updateColorBadge();
     renderPrizes();
     st(isHost ? '運営' : '未ログイン');
-    await refreshRoomOnce();
+    if(isHost){
+      await refreshRoomOnce();
+    }
   } else {
-    setAuthed(false);
+    isHost = false;
+    enforceAuthState();
     await refreshRoomOnce();
     setInterval(refreshRoomOnce, 3000);
   }
@@ -2421,15 +2582,45 @@ function render(){
     i.classList.toggle('d', drawn.some(b => b.id === i.dataset.id));
     i.classList.toggle('l', !!last && last.id === i.dataset.id);
   });
+  enforceAuthState();
+}
+
+function setupNinjaStartBg(){
+  $('#startNinjas').innerHTML = D.map((d, idx) => ninja(d[2], 60, idx)).join('');
+  $('#bgPeekLeft').innerHTML = ninja('#fb7185', 56, 2, true);
+  $('#bgPeekRight').innerHTML = ninja('#38bdf8', 56, 1, true);
+
+  const layer = $('#ninjaBgLayer');
+  if(!layer) return;
+  const items = [
+    { html: star('#fde047', 24), left: '12%', dur: '8.5s', delay: '-2s' },
+    { html: sakuraPetal(20), left: '26%', dur: '7.2s', delay: '-4s' },
+    { html: star('#38bdf8', 20), left: '72%', dur: '9.2s', delay: '-1s' },
+    { html: sakuraPetal(22), left: '84%', dur: '7.8s', delay: '-5s' },
+    { html: star('#fb7185', 18), left: '48%', dur: '10.4s', delay: '-6s' }
+  ];
+  items.forEach(it => {
+    const el = document.createElement('div');
+    el.className = 'bg-float-item';
+    el.innerHTML = it.html;
+    el.style.cssText = `left:${it.left};--dur:${it.dur};animation-delay:${it.delay}`;
+    layer.appendChild(el);
+  });
 }
 
 function bindUI(){
-  $('#startNinjas').innerHTML = D.map((d, idx) => ninja(d[2], 60, idx)).join('');
+  setupNinjaStartBg();
   $('#startBtn').onclick = window.__dismissStartScreen;
   $('#tot').textContent = B.length;
   $('#board').innerHTML = D.map((d,k) => `<div class="pn" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}"><h3><span>${d[0]}</span><span>${B.filter(b=>b.k===k).length}</span></h3><div class="chips">${B.filter(b=>b.k===k).map(b=>`<i data-id="${b.id}" title="${b.n}">${I[b.n]}</i>`).join('')}</div></div>`).join('');
+
   $('#go').onclick = draw;
-  $('#gear').onclick = () => { if(HOST && isHost){ renderPrizes(); $('#ov').classList.add('open'); } };
+
+  $('#gear').onclick = async () => {
+    if(!await requireHostAuth()) return;
+    renderPrizes();
+    $('#ov').classList.add('open');
+  };
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
   $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
 
@@ -2445,15 +2636,16 @@ function bindUI(){
     if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
     if(soundEnabled) playTone(660, 'sine', 0.1, 0, 0.1, 880);
   };
-  $('#hostSoundToggle').onchange = e => {
+  $('#hostSoundToggle').onchange = async e => {
+    if(!await requireHostAuth()){ e.target.checked = soundEnabled; return; }
     soundEnabled = !!e.target.checked;
     if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
     if(soundEnabled) playTone(660, 'sine', 0.1, 0, 0.1, 880);
   };
 
-  $('#prizeForm').onsubmit = e => {
+  $('#prizeForm').onsubmit = async e => {
     e.preventDefault();
-    if(!HOST || !isHost) return;
+    if(!await requireHostAuth()) return;
     const nameEl = $('#prizeNameInput');
     const qtyEl = $('#prizeQtyInput');
     const name = String(nameEl.value || '').trim();
@@ -2463,11 +2655,11 @@ function bindUI(){
     nameEl.value = '';
     qtyEl.value = '5';
     renderPrizes();
-    syncPrizesState();
+    await syncPrizesState();
   };
 
-  $('#prizeList').onclick = e => {
-    if(!HOST || !isHost) return;
+  $('#prizeList').onclick = async e => {
+    if(!await requireHostAuth()) return;
     const row = e.target.closest('.prize-row');
     if(!row) return;
     const idx = parseInt(row.dataset.idx, 10);
@@ -2482,48 +2674,49 @@ function bindUI(){
       return;
     }
     renderPrizes();
-    syncPrizesState();
+    await syncPrizesState();
   };
 
-  $('#colorModes').onclick = e => {
-    if(!HOST || !isHost) return;
+  $('#colorModes').onclick = async e => {
+    if(!await requireHostAuth()) return;
     const t = e.target.closest('button'); if(!t) return;
     colorMode = t.dataset.c;
     document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
     updateColorBadge();
   };
-  $('#modes').onclick = e => {
-    if(!HOST || !isHost) return;
+  $('#modes').onclick = async e => {
+    if(!await requireHostAuth()) return;
     const t = e.target.closest('button'); if(!t) return;
     usedPatternIds = [];
     usedIntroIds = [];
     document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
   };
-  $('#skipAnim').onchange = e => {
-    if(!HOST || !isHost) return;
+  $('#skipAnim').onchange = async e => {
+    if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
     skipMode = !!e.target.checked;
   };
-  $('#reset').onclick = () => {
-    if(busy || !HOST || !isHost || !drawn.length) return;
+  $('#reset').onclick = async () => {
+    if(busy || !drawn.length) return;
+    if(!await requireHostAuth()) return;
     if(!confirm('抽選結果をすべてリセットしますか？')) return;
     seq++;
     usedPatternIds = [];
     usedIntroIds = [];
     usedPartyIds = [];
     const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, prizes, usedPatterns:[], usedIntro:[], usedParty:[]});
-    saveLocalState(resetObj);
-    writeRoomState(resetObj);
+    await writeRoomState(resetObj);
     drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
     render(); done();
   };
-  $('#cg').onclick = () => {
-    if(!HOST || !isHost) return;
+  $('#cg').onclick = async () => {
+    if(busy) return;
+    if(!await requireHostAuth()) return;
     ensureAudio();
     decrementPrizeQty();
     renderPrizes();
     const chosenParty = pickNextPartyPattern();
     cg++;
-    push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
+    await push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
     celebrate(skipMode, chosenParty.id);
   };
   $('#party').onclick = closeParty;
@@ -2531,15 +2724,17 @@ function bindUI(){
 
 bindUI();
 renderPrizes();
-const initialLocal = loadLocalState();
-if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq || initialLocal.prizes?.length)){
-  restore(initialLocal);
-} else {
-  done();
+enforceAuthState();
+
+if(!HOST){
+  const initialLocal = loadLocalState();
+  if(initialLocal && (initialLocal.drawn?.length || initialLocal.seq || initialLocal.prizes?.length)){
+    restore(initialLocal);
+  } else {
+    done();
+  }
 }
-if(HOST){
-  showLoginModal();
-}
+
 startCloud();
 </script>
 </body>

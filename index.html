@@ -1101,7 +1101,7 @@ function getClientId(){
   }
 }
 const myClientId = getClientId();
-let presenceMap = {}; // { [clientId]: epochMs }
+let presenceMap = {};
 let lastHeartbeatSentAt = 0;
 
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
@@ -2567,8 +2567,18 @@ async function writeRoomState(nextObj, allowViewerSync = false){
 async function sendPresenceHeartbeat(force = false){
   if(document.visibilityState === 'hidden' && !force) return;
   const now = Date.now();
-  if(!force && (now - lastHeartbeatSentAt) < 25000) return;
+  if(!force && (now - lastHeartbeatSentAt) < 40000) return;
   lastHeartbeatSentAt = now;
+
+  if(store){
+    try{
+      const latestRow = await readRoomRow();
+      if(latestRow?.data){
+        const parsed = normalizeState(JSON.parse(latestRow.data));
+        presenceMap = mergePresence(presenceMap, parsed.presence, now);
+      }
+    }catch(_){}
+  }
 
   presenceMap = mergePresence(presenceMap, { [myClientId]: now }, now);
   renderOnlineCount();
@@ -2892,7 +2902,6 @@ function spawnKobanAndSparkles(layer){
   }
 }
 
-/* 3秒ウィンドウのフィーバー管理（1〜3回：少量 / 4〜7回：半分 / 8〜11回：大 / 12回以上：超MAX・画面一杯） */
 let windowTapCount = 0;
 let windowStartAt = 0;
 let windowTimer = null;
@@ -3295,10 +3304,10 @@ async function startCloud(){
     isHost = false;
     enforceAuthState();
     await refreshRoomOnce();
-    const jitterMs = Math.floor(Math.random() * 8000);
+    const jitterMs = Math.floor(Math.random() * 12000);
     setTimeout(() => { sendPresenceHeartbeat(true); }, jitterMs);
-    setInterval(refreshRoomOnce, 2000);
-    setInterval(() => { sendPresenceHeartbeat(false); }, 30000 + Math.floor(Math.random() * 10000));
+    setInterval(refreshRoomOnce, 3000);
+    setInterval(() => { sendPresenceHeartbeat(false); }, 45000 + Math.floor(Math.random() * 15000));
   } else if(store){
     setInterval(async () => {
       if(isHostAuthenticated()){
@@ -3307,7 +3316,7 @@ async function startCloud(){
       } else {
         renderOnlineCount();
       }
-    }, 3000);
+    }, 3500);
   }
 
   document.addEventListener('visibilitychange', async () => {
@@ -3394,10 +3403,10 @@ function bindUI(){
   $('#go').onclick = draw;
 
   document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const idx = parseInt(btn.dataset.r, 10);
-      if(!Number.isNaN(idx)) submitViewerReaction(idx);
-    });
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.r);
+      submitViewerReaction(idx);
+    };
   });
 
   $('#cg').onclick = async () => {
@@ -3405,22 +3414,21 @@ function bindUI(){
     await ensureAudio();
     decrementPrizeQty();
     renderPrizes();
-    const partyPat = pickNextPartyPattern();
     cg++;
-    await push({ cg: { n: cg, skip: skipMode, pId: partyPat.id }, prizes });
-    celebrate(skipMode, partyPat.id);
-    enforceAuthState();
+    const pId = pickNextPartyPattern().id;
+    await push({ cg: { n: cg, skip: skipMode, pId }, prizes });
+    celebrate(skipMode, pId);
   };
 
   $('#thanksBtn').onclick = async () => {
     if(busy || !await requireHostAuth()) return;
     if(!canHostTriggerThanks()) return;
     await ensureAudio();
-    thanksUnlockedByHost = true;
     thanksSeq++;
+    thanksUnlockedByHost = true;
+    enforceAuthState();
     await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
     celebrateThanks(skipMode);
-    enforceAuthState();
   };
 
   if($('#viewerThanksBtn')){
@@ -3432,63 +3440,22 @@ function bindUI(){
   }
 
   $('#party').onclick = closeParty;
-  if($('#thanksCloseHomeBtn')) $('#thanksCloseHomeBtn').onclick = (e) => { e.stopPropagation(); closeThanksParty(); };
-  if($('#thanksMainStage')) $('#thanksMainStage').addEventListener('click', onThanksStageTap);
+  if($('#thanksCloseHomeBtn')) $('#thanksCloseHomeBtn').onclick = closeThanksParty;
+  if($('#thanksMainStage')) $('#thanksMainStage').onclick = onThanksStageTap;
 
   $('#gear').onclick = async () => {
-    if(busy || !await requireHostAuth()) return;
+    if(!await requireHostAuth()) return;
+    await ensureAudio();
     renderPrizes();
-    if($('#allowEarlyThanksToggle')) $('#allowEarlyThanksToggle').checked = allowEarlyThanks;
     $('#ov').classList.add('open');
   };
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
-  $('#ov').onclick = e => { if(e.target===$('#ov')) $('#ov').classList.remove('open'); };
 
-  if($('#viewerGear')){
-    $('#viewerGear').onclick = () => {
-      if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-      if($('#viewerOv')) $('#viewerOv').classList.add('open');
-    };
-  }
-  if($('#closeViewerOv')) $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
-  if($('#viewerOv')) $('#viewerOv').onclick = e => { if(e.target===$('#viewerOv')) $('#viewerOv').classList.remove('open'); };
-
-  if($('#hostSoundToggle')){
-    $('#hostSoundToggle').onchange = async e => {
-      soundEnabled = !!e.target.checked;
-      if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-      if(soundEnabled){
-        await ensureAudio();
-        if($('#party')?.classList.contains('on')) startBgm('celebrate');
-        else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-      } else {
-        stopBgm();
-      }
-    };
-  }
-  if($('#viewerSoundToggle')){
-    $('#viewerSoundToggle').onchange = async e => {
-      soundEnabled = !!e.target.checked;
-      if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
-      if(soundEnabled){
-        await ensureAudio();
-        if($('#party')?.classList.contains('on')) startBgm('celebrate');
-        else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-      } else {
-        stopBgm();
-      }
-    };
-  }
-
-  $('#colorModes').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const b = e.target.closest('button[data-c]');
-    if(!b) return;
-    $('#colorModes').querySelectorAll('button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    colorMode = b.dataset.c || 'all';
-    updateColorBadge();
+  $('#viewerGear').onclick = async () => {
+    await ensureAudio();
+    $('#viewerOv').classList.add('open');
   };
+  $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
 
   if($('#allowEarlyThanksToggle')){
     $('#allowEarlyThanksToggle').onchange = e => {
@@ -3497,87 +3464,126 @@ function bindUI(){
     };
   }
 
-  if($('#prizeForm')){
-    $('#prizeForm').onsubmit = async () => {
-      if(!await requireHostAuth()) return false;
-      const nameInput = $('#prizeNameInput');
-      const qtyInput = $('#prizeQtyInput');
-      const name = String(nameInput?.value || '').trim();
-      const qty = Math.max(0, parseInt(qtyInput?.value, 10) || 0);
-      if(!name) return false;
-      prizes.push({
-        id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
-        name,
-        qty
-      });
-      if(nameInput) nameInput.value = '';
-      if(qtyInput) qtyInput.value = '5';
-      renderPrizes();
-      enforceAuthState();
-      await syncPrizesState();
-      return false;
-    };
-  }
+  const syncSoundToggle = async (checked) => {
+    soundEnabled = !!checked;
+    if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
+    if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+    if(soundEnabled){
+      await ensureAudio();
+      if($('#party')?.classList.contains('on')) startBgm('celebrate');
+      else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    } else {
+      stopBgm();
+    }
+  };
+  if($('#hostSoundToggle')) $('#hostSoundToggle').onchange = e => syncSoundToggle(e.target.checked);
+  if($('#viewerSoundToggle')) $('#viewerSoundToggle').onchange = e => syncSoundToggle(e.target.checked);
 
-  if($('#prizeList')){
-    $('#prizeList').onclick = async e => {
-      if(!await requireHostAuth()) return;
-      const row = e.target.closest('.prize-row');
-      if(!row) return;
-      const idx = parseInt(row.dataset.idx, 10);
-      if(Number.isNaN(idx) || !prizes[idx]) return;
-      if(e.target.closest('.p-inc')){
-        prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
-      } else if(e.target.closest('.p-dec')){
-        prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
-      } else if(e.target.closest('.p-del')){
-        prizes.splice(idx, 1);
-      } else {
-        return;
-      }
-      renderPrizes();
-      enforceAuthState();
-      await syncPrizesState();
-    };
-  }
+  $('#colorModes').onclick = async e => {
+    if(!await requireHostAuth()) return;
+    const b = e.target.closest('button[data-c]'); if(!b) return;
+    colorMode = b.dataset.c || 'all';
+    $('#colorModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    updateColorBadge();
+  };
+
+  $('#prizeForm').onsubmit = async () => {
+    if(!await requireHostAuth()) return;
+    const nameEl = $('#prizeNameInput');
+    const qtyEl = $('#prizeQtyInput');
+    const name = String(nameEl.value || '').trim();
+    const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+    if(!name) return;
+    prizes.push({
+      id: `p_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
+      name,
+      qty
+    });
+    nameEl.value = '';
+    qtyEl.value = '5';
+    renderPrizes();
+    enforceAuthState();
+    await syncPrizesState();
+  };
+
+  $('#prizeList').onclick = async e => {
+    if(!await requireHostAuth()) return;
+    const row = e.target.closest('.prize-row');
+    if(!row) return;
+    const idx = parseInt(row.dataset.idx, 10);
+    if(isNaN(idx) || !prizes[idx]) return;
+
+    if(e.target.closest('.p-inc')){
+      prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
+    } else if(e.target.closest('.p-dec')){
+      prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
+    } else if(e.target.closest('.p-del')){
+      prizes.splice(idx, 1);
+    } else {
+      return;
+    }
+    renderPrizes();
+    enforceAuthState();
+    await syncPrizesState();
+  };
+
+  $('#modes').onclick = e => {
+    const b = e.target.closest('button[data-m]'); if(!b) return;
+    $('#modes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  };
 
   $('#skipAnim').onchange = async e => {
-    if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
+    if(!await requireHostAuth()) { e.target.checked = skipMode; return; }
     skipMode = e.target.checked;
+    if($('#viewerNoAnimToggle')) $('#viewerNoAnimToggle').checked = skipMode;
     await push({ skip: skipMode });
   };
 
+  if($('#viewerNoAnimToggle')){
+    $('#viewerNoAnimToggle').onchange = e => {
+      if(e.target.checked){
+        closeParty();
+        closeThanksParty();
+      }
+    };
+  }
+
   $('#reset').onclick = async () => {
-    if(busy || !drawn.length || !await requireHostAuth()) return;
-    if($('#resetConfirmOv')) $('#resetConfirmOv').classList.add('open');
+    if(!await requireHostAuth()) return;
+    $('#resetConfirmOv').classList.add('open');
   };
   if($('#cancelResetBtn')) $('#cancelResetBtn').onclick = closeResetConfirm;
-  if($('#resetConfirmOv')) $('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) closeResetConfirm(); };
-  if($('#confirmResetBtn')) $('#confirmResetBtn').onclick = async () => {
-    closeResetConfirm();
-    if(busy || !drawn.length || !await requireHostAuth()) return;
-    drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
-    usedPatternIds = []; usedIntroIds = []; usedPartyIds = [];
-    reactions = { s0: 0, s1: 0, s2: 0 }; lastRenderedReactions = { s0: 0, s1: 0, s2: 0 }; pickedReactionForSeq = -1;
-    card.style.display = 'none'; fx.innerHTML = ''; idle.style.display = 'flex';
-    closeParty();
-    closeThanksParty();
-    render();
-    await push({
-      drawn: [], seq: 0, ball: null, anim: null,
-      cg: { n: 0, skip: skipMode, pId: null },
-      thanks: { n: 0, skip: skipMode, unlocked: false },
-      prizes,
-      reactions: { s0: 0, s1: 0, s2: 0 },
-      usedPatterns: [], usedIntro: [], usedParty: []
-    });
-  };
+  if($('#confirmResetBtn')){
+    $('#confirmResetBtn').onclick = async () => {
+      closeResetConfirm();
+      if(!await requireHostAuth()) return;
+      drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
+      usedPatternIds = []; usedIntroIds = []; usedPartyIds = [];
+      reactions = { s0: 0, s1: 0, s2: 0 };
+      lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
+      pickedReactionForSeq = -1;
+      drawInProgress = false;
+      updateReactionDockVisibility();
+      card.style.display='none'; idle.style.display='flex'; fx.innerHTML='';
+      render();
+      const resetSnapshot = normalizeState({
+        drawn:[], seq:0, ball:null, anim:null, skip:skipMode,
+        cg:{n:0,skip:skipMode,pId:null},
+        thanks:{n:0,skip:skipMode,unlocked:false},
+        prizes,
+        reactions:{s0:0,s1:0,s2:0},
+        presence:presenceMap,
+        usedPatterns:[], usedIntro:[], usedParty:[]
+      });
+      await writeRoomState(resetSnapshot);
+    };
+  }
+
+  enforceAuthState();
+  render();
 }
 
 bindUI();
-renderPrizes();
-renderOnlineCount();
-enforceAuthState();
 startCloud();
 </script>
 </body>

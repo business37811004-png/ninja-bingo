@@ -199,7 +199,7 @@ body.started .scroll-wrap{display:none!important}
 }
 
 .card{
-  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
   z-index:9;width:min(90%,360px);
   background:var(--panel);color:var(--ink);
   border:3px solid #ffffff;
@@ -220,7 +220,6 @@ body.started .scroll-wrap{display:none!important}
   box-shadow:0 0 12px var(--c, rgba(251,191,36,.5));
 }
 
-/* 抽選結果発表時のみ表示される3種類のイラストボタン（❤️ 😊 👏） */
 .reaction-dock{
   position:absolute;
   left:50%;
@@ -323,7 +322,7 @@ body.started .scroll-wrap{display:none!important}
   }
 }
 #go:active:not(:disabled),#cg:active:not(:disabled),#thanksBtn:active:not(:disabled),#gear:active:not(:disabled),#reset:active:not(:disabled),#viewerGear:active:not(:disabled),#viewerThanksBtn:active:not(:disabled),#viewerHomeBtn:active:not(:disabled),#hostHomeBtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
-#go:disabled,#cg:disabled,#thanksBtn:disabled,#gear:disabled,#reset:disabled,#viewerThanksBtn:disabled{opacity:.4;cursor:not-allowed}
+#go:disabled,#cg:disabled,#thanksBtn:disabled,#gear:disabled,#reset:disabled,#viewerThanksBtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.45)}
 
 .viewer-bar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;width:100%}
 .vnote{
@@ -507,18 +506,18 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .thanks-line-banner.jp{font-size:clamp(0.92rem, 4.3vw, 1.32rem);background:rgba(255,255,255,.95);color:#1e1b4b}
 
 .fever-meter-wrap{
-  width:min(78vw, 310px);
-  background:rgba(15,23,42,.72);
-  border:2px solid rgba(255,255,255,.85);
+  width:min(82vw, 330px);
+  background:rgba(15,23,42,.76);
+  border:2px solid rgba(255,255,255,.88);
   border-radius:999px;
-  padding:4px 8px;
+  padding:5px 10px;
   margin-bottom:10px;
   z-index:8;
   box-shadow:0 4px 14px rgba(0,0,0,.35);
 }
 .fever-meter-top{
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:.72rem;font-weight:900;color:#fef08a;padding:0 4px 3px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-size:.7rem;font-weight:900;color:#fef08a;padding:0 3px 3px;
 }
 .fever-bar-track{
   width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;
@@ -526,7 +525,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .fever-bar-fill{
   width:0%;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#38bdf8 0%,#fde047 55%,#fb7185 100%);
-  transition:width .12s ease-out;
+  transition:width .14s ease-out;
 }
 
 .rainbow-semicircle{
@@ -681,7 +680,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
       <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
     </div>
-    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="ありがとう演出" disabled>
+    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="運営が解除すると押せます" disabled>
       <span id="viewerThanksBtnIcon"></span>
     </button>
     <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
@@ -941,8 +940,8 @@ window.addEventListener('unhandledrejection', function(e){
 
     <div class="fever-meter-wrap" id="feverMeterWrap">
       <div class="fever-meter-top">
-        <span id="feverStatusLabel">連打でフィーバー弾け！</span>
-        <span id="feverCountText">0 / 25</span>
+        <span id="feverStatusLabel">3秒以内にタッチして量アップ！</span>
+        <span id="feverCountText">0回（3.0s）</span>
       </div>
       <div class="fever-bar-track">
         <div class="fever-bar-fill" id="feverBarFill"></div>
@@ -1057,8 +1056,9 @@ const COLOR_LABELS = {
   '3': '色: 緑'
 };
 
-const MAX_FX_NODES = 65;
-const THANKS_FEVER_MAX = 25;
+const MAX_FX_NODES = 75;
+const FEVER_WINDOW_MS = 3000;
+const FEVER_MAX_COUNT = 7;
 
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, drawInProgress = false, colorMode = 'all', skipMode = false, prizes = [];
@@ -1083,9 +1083,14 @@ function isHostAuthenticated(){
 }
 function hasBoardCompleted(){ return drawn.length >= B.length; }
 function hasAllPrizesDepleted(){ return Array.isArray(prizes) && prizes.length > 0 && prizes.every(p => (Number(p.qty) || 0) <= 0); }
-function canTriggerThanks(){
-  if(HOST) return allowEarlyThanks || hasBoardCompleted() || hasAllPrizesDepleted();
-  return thanksUnlockedByHost || hasBoardCompleted() || hasAllPrizesDepleted();
+
+// 運営は「早期解除ON」または「全マス/商品終了」で押せる
+// 参加者は「運営が押して thanksUnlockedByHost / thanksSeq > 0 になった後」のみ押せる
+function canHostTriggerThanks(){
+  return allowEarlyThanks || hasBoardCompleted() || hasAllPrizesDepleted();
+}
+function canViewerTriggerThanks(){
+  return thanksUnlockedByHost || thanksSeq > 0;
 }
 
 function enforceAuthState(){
@@ -1101,7 +1106,7 @@ function enforceAuthState(){
       }
       $('#go').disabled = busy || drawn.length >= B.length;
       $('#cg').disabled = busy;
-      $('#thanksBtn').disabled = busy || !canTriggerThanks();
+      $('#thanksBtn').disabled = busy || !canHostTriggerThanks();
       $('#gear').disabled = busy;
       $('#reset').disabled = busy || !drawn.length;
     } else {
@@ -1125,7 +1130,7 @@ function enforceAuthState(){
       loginEl.style.display = 'none';
     }
     if($('#viewerThanksBtn')){
-      $('#viewerThanksBtn').disabled = busy || !canTriggerThanks();
+      $('#viewerThanksBtn').disabled = busy || !canViewerTriggerThanks();
     }
   }
   updateReactionDockVisibility();
@@ -1212,13 +1217,14 @@ let bgmTimer = null;
 let bgmStep = 0;
 let activeBgmStyle = 'celebrate';
 
-function ensureAudio(){
+async function ensureAudio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
   if(!audioCtx){
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if(Ctx) audioCtx = new Ctx();
+    audioCtx = new Ctx();
   }
-  if(audioCtx && audioCtx.state === 'suspended'){
-    audioCtx.resume().catch(()=>{});
+  if(audioCtx.state === 'suspended'){
+    try{ await audioCtx.resume(); }catch(_){}
   }
   return audioCtx;
 }
@@ -1226,8 +1232,13 @@ window.unlockAudio = ensureAudio;
 
 function playTone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.12, endFreq = null){
   if(!soundEnabled) return;
-  const ctx = ensureAudio();
-  if(!ctx) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === 'suspended'){
+    audioCtx.resume().catch(()=>{});
+  }
+  const ctx = audioCtx;
   const startAt = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -1314,19 +1325,23 @@ const SFX = {
       playTone(125 - i * 8, 'sine', 0.14, d, 0.18, 45);
     });
   },
-  arcadeRush(rush = 0){
-    const activeRush = Math.max(0, rush);
-    const pitchBoost = Math.min(420, activeRush * 45);
-    const count = activeRush > 0 ? Math.min(8, 3 + activeRush) : 2;
-    for(let i = 0; i < count; i++){
-      playTone(900 + i * 110 + pitchBoost, 'square', 0.06, i * 0.045, 0.07, 1480 + i * 105 + pitchBoost);
-    }
+  tapSimple(count){
+    const base = 520 + Math.min(8, count) * 55;
+    playTone(base, 'sine', 0.085, 0, 0.11, base * 1.25);
   },
-  feverBurst(){
-    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
-      playTone(n, 'triangle', 0.28, idx * 0.065, 0.16);
+  tierSmall(){
+    playTone(523.25, 'triangle', 0.14, 0, 0.12);
+    playTone(659.25, 'triangle', 0.16, 0.08, 0.12);
+  },
+  tierHalf(){
+    playTone(523.25, 'triangle', 0.14, 0, 0.13);
+    playTone(659.25, 'triangle', 0.14, 0.07, 0.13);
+    playTone(783.99, 'triangle', 0.2, 0.14, 0.14);
+  },
+  tierFull(){
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, idx) => {
+      playTone(n, 'triangle', 0.22, idx * 0.055, 0.15);
     });
-    SFX.blast(180);
   },
   reveal(){ playTone(523.25, 'triangle', 0.14, 0, 0.14); playTone(659.25, 'triangle', 0.14, 0.08, 0.14); playTone(1046.5, 'triangle', 0.26, 0.16, 0.15); },
   firework(){ playTone(220, 'sine', 0.22, 0, 0.13, 980); playTone(920, 'triangle', 0.3, 0.16, 0.14, 190); },
@@ -1446,7 +1461,6 @@ function ninja(c, s = 74, pose = 0, silhouette = false) {
   </span>`;
 }
 
-// 可愛く加工した3種類のリアクションイラストSVG（❤️ 😊 👏）
 const cuteHeartBtnSvg = (s = 32) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" aria-hidden="true">
   <path d="M22 38C22 38 6 27.5 6 16.2C6 10.6 10.2 6.8 15.2 6.8C18.3 6.8 20.6 8.4 22 10.6C23.4 8.4 25.7 6.8 28.8 6.8C33.8 6.8 38 10.6 38 16.2C38 27.5 22 38 22 38Z" fill="#e11d48" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
   <path d="M12.5 14C13.5 11.5 15.8 10.5 18 11.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
@@ -1532,7 +1546,6 @@ function heartPoints(count, cx = 50, cy = 44, sx = 2.2, sy = 2.3){
   return pts;
 }
 
-// 抽選結果発表時の3択リアクション演出（❤️ 😊 👏 のみ・上限付き）
 function spawnReactionBurst(typeIdx, count = 1){
   const safeCount = Math.min(8, Math.max(1, count));
   const palette = ['#fb7185', '#facc15', '#38bdf8'];
@@ -2258,7 +2271,7 @@ function confetti(){
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
 const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
-let seq = 0, cg = 0, thanksSeq = 0, first = true, pending = null, partyT, partyX, thanksT, thanksDecayT;
+let seq = 0, cg = 0, thanksSeq = 0, first = true, pending = null, partyT, partyX, thanksT;
 const st = t => { if ($('#st')) $('#st').textContent = t };
 
 function setViewerSyncText(t){
@@ -2506,7 +2519,7 @@ async function submitViewerReaction(typeIdx){
 
   pickedReactionForSeq = seq;
   updateReactionDockVisibility();
-  ensureAudio();
+  await ensureAudio();
   playTone(620 + typeIdx * 150, 'triangle', 0.14, 0, 0.13, 980 + typeIdx * 160);
 
   const key = `s${typeIdx}`;
@@ -2572,7 +2585,7 @@ function done(){
 
 async function draw(){
   if(busy || !await requireHostAuth()) return;
-  ensureAudio();
+  await ensureAudio();
   const rem = B.filter(b => !drawn.includes(b));
   if(!rem.length) return;
   const coloredRem = colorMode === 'all' ? rem : rem.filter(b => String(b.k) === colorMode);
@@ -2695,6 +2708,8 @@ function onRemote(d){
   if(d.thanks){
     if(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0){
       thanksUnlockedByHost = true;
+    } else if((Number(d.thanks.n) || 0) === 0 && !d.thanks.unlocked){
+      thanksUnlockedByHost = false;
     }
   }
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
@@ -2733,40 +2748,41 @@ function applyRow(row){
   }
 }
 
-function launchFireworkBurst(layer){
+function launchFireworkBurst(layer, spreadScale = 1.0){
   if(!layer || layer.childElementCount >= MAX_FX_NODES) return;
   const palette = ['#fb7185','#38bdf8','#facc15','#34d399','#f472b6','#c084fc','#ffffff'];
   const color = palette[Math.floor(Math.random() * palette.length)];
-  const cx = 10 + Math.random() * 80;
-  const cy = 10 + Math.random() * 44;
+  const spanX = Math.min(92, 42 * spreadScale);
+  const cx = 50 + (Math.random() - 0.5) * spanX;
+  const cy = 12 + Math.random() * 44;
 
   const trail = putTo(layer, '', `left:${cx}%;bottom:0;width:5px;height:22px;border-radius:999px;background:${color};box-shadow:0 0 14px ${color}`);
   const riseDist = Math.max(120, innerHeight * (1 - cy / 100));
   trail.animate([
     {transform:'translateY(0)',opacity:1},
     {transform:`translateY(-${riseDist}px)`,opacity:0}
-  ],{duration:380,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
+  ],{duration:360,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
 
-  const sparks = 14;
-  const radius = 56 + Math.random() * 44;
+  const sparks = Math.max(8, Math.round(14 * spreadScale));
+  const radius = (42 + Math.random() * 38) * spreadScale;
   for(let i = 0; i < sparks; i++){
     if(layer.childElementCount >= MAX_FX_NODES) break;
     const ang = (i / sparks) * Math.PI * 2;
-    const sz = 8 + (i % 3) * 3;
+    const sz = 7 + (i % 3) * 3;
     const dot = putTo(layer, '', `left:${cx}%;top:${cy}%;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px;margin-top:-${sz/2}px;border-radius:50%;background:${i%4===0?'#ffffff':color};box-shadow:0 0 14px ${color}`);
     const tx = Math.cos(ang) * radius;
-    const ty = Math.sin(ang) * radius + 14;
+    const ty = Math.sin(ang) * radius + 12;
     dot.animate([
       {transform:'translate(0,0) scale(.3)',opacity:1},
       {transform:`translate(${tx*.75}px,${ty*.75}px) scale(1.35)`,opacity:1,offset:.6},
-      {transform:`translate(${tx}px,${ty+14}px) scale(.2)`,opacity:0}
-    ],{duration:780+Math.random()*220,delay:320,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
+      {transform:`translate(${tx}px,${ty+12}px) scale(.2)`,opacity:0}
+    ],{duration:720+Math.random()*200,delay:300,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
   }
 }
 
 function spawnKobanAndSparkles(layer){
   if(!layer) return;
-  launchFireworkBurst(layer);
+  launchFireworkBurst(layer, 1.0);
   for(let i = 0; i < 6; i++){
     if(layer.childElementCount >= MAX_FX_NODES) break;
     const sz = 30 + Math.floor(Math.random() * 12);
@@ -2786,134 +2802,158 @@ function spawnKobanAndSparkles(layer){
   }
 }
 
-let thanksTapCount = 0;
-let feverBurstLock = false;
-let lastThanksTapAt = 0;
+/* 3秒ウィンドウのフィーバー管理（1〜2回：少量 / 3〜6回：半分 / 7回以上：画面一杯） */
+let windowTapCount = 0;
+let windowStartAt = 0;
+let windowTimer = null;
+let countdownUiTimer = null;
 
-function updateFeverGauge(){
+function getFeverTier(count){
+  if(count >= FEVER_MAX_COUNT) return 'full';
+  if(count >= 3) return 'half';
+  if(count >= 1) return 'small';
+  return 'none';
+}
+
+function updateFeverUi(){
   const countEl = $('#feverCountText');
   const barEl = $('#feverBarFill');
   const labelEl = $('#feverStatusLabel');
-  const pct = Math.min(100, Math.round((thanksTapCount / THANKS_FEVER_MAX) * 100));
-  if(countEl) countEl.textContent = `${thanksTapCount} / ${THANKS_FEVER_MAX}`;
+  const pct = Math.min(100, Math.round((windowTapCount / FEVER_MAX_COUNT) * 100));
+
+  let remSecText = '3.0s';
+  if(windowTapCount > 0 && windowStartAt > 0){
+    const remMs = Math.max(0, FEVER_WINDOW_MS - (Date.now() - windowStartAt));
+    remSecText = `${(remMs / 1000).toFixed(1)}s`;
+  }
+
+  if(countEl) countEl.textContent = `${windowTapCount}回 (${remSecText})`;
   if(barEl) barEl.style.width = `${pct}%`;
   if(labelEl){
-    if(feverBurstLock) labelEl.textContent = 'FEVER 弾け中！';
-    else if(thanksTapCount > 0) labelEl.textContent = '連打チャージ中！';
-    else labelEl.textContent = '連打でフィーバー弾け！';
+    if(windowTapCount === 0){
+      labelEl.textContent = '3秒以内にタッチして量アップ！';
+    } else if(windowTapCount >= FEVER_MAX_COUNT){
+      labelEl.textContent = 'MAX！画面一杯バースト！';
+    } else if(windowTapCount >= 3){
+      labelEl.textContent = '半分サイズ（3〜6回）';
+    } else {
+      labelEl.textContent = '少量サイズ（1〜2回）';
+    }
   }
 }
 
-function triggerThanksFeverBurst(layer){
-  feverBurstLock = true;
-  updateFeverGauge();
-  SFX.feverBurst();
-  if(navigator.vibrate) navigator.vibrate([160, 60, 160, 60, 300]);
+function emitTierBurst(tier, count){
+  const layer = $('#thanksFx');
+  if(!layer || tier === 'none') return;
+
+  const rainbowColors = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#c084fc','#ffffff'];
+  const config = tier === 'full'
+    ? { count: 28, spreadX: 92, spreadY: 88, scale: 1.45, ringScale: 4.5, fireworks: 3 }
+    : tier === 'half'
+    ? { count: 14, spreadX: 54, spreadY: 50, scale: 1.15, ringScale: 2.7, fireworks: 1 }
+    : { count: 6,  spreadX: 26, spreadY: 24, scale: 0.9,  ringScale: 1.6, fireworks: 0 };
 
   const stageEl = $('#thanksMainStage');
   if(stageEl){
+    const popScale = tier === 'full' ? 1.12 : (tier === 'half' ? 1.06 : 1.03);
     stageEl.animate([
-      {transform:'scale(1.14)'},
-      {transform:'scale(.96)'},
-      {transform:'scale(1.05)'},
+      {transform:`scale(${popScale})`},
       {transform:'scale(1)'}
-    ],{duration:520,easing:'ease-out'});
+    ],{duration:360,easing:'ease-out'});
   }
 
-  if(layer){
-    const ring = putTo(layer, '', 'left:50%;top:46%;width:110px;height:110px;margin-left:-55px;margin-top:-55px;border-radius:50%;border:6px solid #ffffff;box-shadow:0 0 36px #fde047, inset 0 0 24px #fb7185;z-index:7');
-    ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(4.2)',opacity:0}],{duration:760,easing:'ease-out',fill:'forwards'}).onfinish = () => ring.remove();
+  const ring = putTo(layer, '', 'left:50%;top:48%;width:90px;height:90px;margin-left:-45px;margin-top:-45px;border-radius:50%;border:4px solid #ffffff;box-shadow:0 0 26px #fde047;z-index:7');
+  ring.animate([
+    {transform:'scale(.2)',opacity:1},
+    {transform:`scale(${config.ringScale})`,opacity:0}
+  ],{duration:680,easing:'ease-out',fill:'forwards'}).onfinish = () => ring.remove();
 
-    for(let b = 0; b < 3; b++){
-      setTimeout(() => launchFireworkBurst(layer), b * 140);
-    }
-
-    const burstItems = [verticalKoban(34), arcadeMedal(34), star('#fde047', 30), sakuraPetal(28), heartOrb('#fb7185', 28)];
-    for(let i = 0; i < 20; i++){
-      if(layer.childElementCount >= MAX_FX_NODES) break;
-      const ang = (i / 20) * Math.PI * 2;
-      const dist = 120 + (i % 3) * 42;
-      const el = putTo(layer, burstItems[i % burstItems.length], 'left:50%;top:46%;margin-left:-16px;margin-top:-16px;z-index:6');
-      el.animate([
-        {transform:'translate(0,0) scale(.3) rotate(0)',opacity:1},
-        {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist*0.82}px) rotate(${(i%2?1:-1)*540}deg) scale(1.35)`,opacity:1,offset:.65},
-        {transform:`translate(${Math.cos(ang)*dist*1.25}px,${Math.sin(ang)*dist*0.95+40}px) rotate(${(i%2?1:-1)*720}deg) scale(.3)`,opacity:0}
-      ],{duration:920,easing:'ease-out',fill:'forwards'}).onfinish = () => el.remove();
-    }
+  for(let f = 0; f < config.fireworks; f++){
+    setTimeout(() => launchFireworkBurst(layer, tier === 'full' ? 1.35 : 0.9), f * 130);
   }
 
-  setTimeout(() => {
-    thanksTapCount = 0;
-    feverBurstLock = false;
-    updateFeverGauge();
-  }, 950);
+  const items = [verticalKoban(30), arcadeMedal(30), star('#fde047', 26), sakuraPetal(24), heartOrb('#fb7185', 26)];
+  for(let i = 0; i < config.count; i++){
+    if(layer.childElementCount >= MAX_FX_NODES) break;
+    const ang = (i / config.count) * Math.PI * 2;
+    const dx = Math.cos(ang) * (innerWidth * 0.44 * (config.spreadX / 92));
+    const dy = Math.sin(ang) * (innerHeight * 0.40 * (config.spreadY / 88));
+    const el = putTo(layer, items[i % items.length], `left:50%;top:48%;margin-left:-15px;margin-top:-15px;z-index:6;filter:drop-shadow(0 0 10px ${rainbowColors[i % rainbowColors.length]})`);
+    el.animate([
+      {transform:'translate(0,0) scale(.25) rotate(0)',opacity:1},
+      {transform:`translate(${dx}px,${dy}px) scale(${config.scale}) rotate(${(i%2?1:-1)*360}deg)`,opacity:1,offset:.65},
+      {transform:`translate(${dx*1.15}px,${dy*1.15+24}px) scale(.25) rotate(${(i%2?1:-1)*540}deg)`,opacity:0}
+    ],{duration:860,easing:'ease-out',fill:'forwards'}).onfinish = () => el.remove();
+  }
+
+  if(tier === 'full'){
+    SFX.tierFull();
+  } else if(tier === 'half'){
+    SFX.tierHalf();
+  } else {
+    SFX.tierSmall();
+  }
 }
 
-function spawnArcadeDropAndSurrounding(layer, forceCount = null){
-  if(!layer) return;
-  const rainbowColors = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#c084fc','#ffffff'];
-  const totalDrops = Math.min(10, forceCount !== null ? forceCount : 5);
+function finishWindowAndBurst(){
+  clearTimeout(windowTimer);
+  windowTimer = null;
+  clearInterval(countdownUiTimer);
+  countdownUiTimer = null;
 
-  for(let i = 0; i < totalDrops; i++){
-    if(layer.childElementCount >= MAX_FX_NODES) break;
-    const kind = i % 5;
-    const sz = 28 + Math.floor(Math.random() * 10);
-    const html = kind === 0 ? arcadeMedal(sz)
-      : kind === 1 ? silverCoin(Math.round(sz * 0.9))
-      : kind === 2 ? verticalKoban(sz)
-      : kind === 3 ? star(rainbowColors[i % rainbowColors.length], Math.round(sz * 0.85))
-      : heartOrb(rainbowColors[i % rainbowColors.length], Math.round(sz * 0.85));
-
-    const startX = 6 + Math.random() * 88;
-    const el = putTo(layer, html, `left:${startX}%;top:${-36 - Math.random() * 30}px`);
-    const dx = (Math.random() - 0.5) * 70;
-    const rot = (Math.random() - 0.5) * 480;
-    el.animate([
-      {transform:'translate(0,0) rotate(0) scale(.85)',opacity:1},
-      {transform:`translate(${dx}px,${innerHeight + 36}px) rotate(${rot}deg) scale(1.1)`,opacity:0}
-    ],{duration:880 + Math.random() * 220,delay:i * 65,easing:'cubic-bezier(.55,.05,.85,.35)',fill:'forwards'}).onfinish = () => el.remove();
+  const finalCount = windowTapCount;
+  const tier = getFeverTier(finalCount);
+  if(tier !== 'none'){
+    emitTierBurst(tier, finalCount);
   }
+
+  windowTapCount = 0;
+  windowStartAt = 0;
+  updateFeverUi();
 }
 
 function onThanksStageTap(e){
   if(e.target.closest('#thanksCloseHomeBtn') || e.target.closest('.thanks-credit-box')) return;
-  if(feverBurstLock) return;
-
-  const now = Date.now();
-  const dt = now - lastThanksTapAt;
-  lastThanksTapAt = now;
-
-  thanksTapCount = Math.min(THANKS_FEVER_MAX, thanksTapCount + 1);
-  updateFeverGauge();
 
   ensureAudio();
-  SFX.arcadeRush(dt < 380 ? 3 : 1);
-  playTone(580 + thanksTapCount * 38, 'triangle', 0.11, 0, 0.11, 920 + thanksTapCount * 42);
+  const now = Date.now();
 
-  const stageEl = $('#thanksMainStage');
-  if(stageEl){
-    stageEl.animate([{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:120,easing:'ease-out'});
-  }
+  if(windowTapCount === 0 || windowStartAt === 0){
+    windowStartAt = now;
+    windowTapCount = 1;
+    SFX.tapSimple(windowTapCount);
+    updateFeverUi();
 
-  const layer = $('#thanksFx');
-  if(layer){
-    spawnArcadeDropAndSurrounding(layer, 4);
-  }
+    clearTimeout(windowTimer);
+    windowTimer = setTimeout(() => {
+      finishWindowAndBurst();
+    }, FEVER_WINDOW_MS);
 
-  if(thanksTapCount >= THANKS_FEVER_MAX){
-    triggerThanksFeverBurst(layer);
+    clearInterval(countdownUiTimer);
+    countdownUiTimer = setInterval(() => {
+      updateFeverUi();
+    }, 100);
+  } else {
+    windowTapCount += 1;
+    SFX.tapSimple(windowTapCount);
+    updateFeverUi();
+
+    if(windowTapCount >= FEVER_MAX_COUNT){
+      finishWindowAndBurst();
+    }
   }
 }
 
 function clearThanksTimers(){
   clearInterval(thanksT);
   thanksT = null;
-  clearTimeout(thanksDecayT);
-  thanksDecayT = null;
-  thanksTapCount = 0;
-  feverBurstLock = false;
-  lastThanksTapAt = 0;
-  updateFeverGauge();
+  clearTimeout(windowTimer);
+  windowTimer = null;
+  clearInterval(countdownUiTimer);
+  countdownUiTimer = null;
+  windowTapCount = 0;
+  windowStartAt = 0;
+  updateFeverUi();
 }
 
 function celebrateThanks(instant = false){
@@ -2933,10 +2973,10 @@ function celebrateThanks(instant = false){
 
   if(navigator.vibrate) navigator.vibrate([180,80,180,80,260]);
   if(layer){
-    spawnArcadeDropAndSurrounding(layer, 5);
+    launchFireworkBurst(layer, 0.85);
     thanksT = setInterval(() => {
-      spawnArcadeDropAndSurrounding(layer, 4);
-    }, 900);
+      launchFireworkBurst(layer, 0.85);
+    }, 1100);
   }
 }
 
@@ -2974,7 +3014,7 @@ function celebrate(instant = false, forcedPartyId = null){
 
   let ticks = 0;
   if(layer){
-    launchFireworkBurst(layer);
+    launchFireworkBurst(layer, 1.0);
     spawnKobanAndSparkles(layer);
     partyT = setInterval(() => {
       SFX.firework();
@@ -3178,7 +3218,6 @@ function setupNinjaStartBg(){
   if($('#thanksBtnIcon')) $('#thanksBtnIcon').innerHTML = rainbowPrism(22);
   if($('#viewerThanksBtnIcon')) $('#viewerThanksBtnIcon').innerHTML = rainbowPrism(22);
 
-  // 可愛く加工した3種類のイラストボタン（❤️ 😊 👏 のみ）
   if($('#rIcon0')) $('#rIcon0').innerHTML = cuteHeartBtnSvg(30);
   if($('#rIcon1')) $('#rIcon1').innerHTML = cuteSmileBtnSvg(30);
   if($('#rIcon2')) $('#rIcon2').innerHTML = cuteClapBtnSvg(30);
@@ -3208,7 +3247,7 @@ function closeResetConfirm(){
 
 function bindUI(){
   setupNinjaStartBg();
-  updateFeverGauge();
+  updateFeverUi();
   $('#startBtn').onclick = window.__dismissStartScreen;
   if($('#viewerHomeBtn')) $('#viewerHomeBtn').onclick = window.__openStartScreen;
   if($('#hostHomeBtn')) $('#hostHomeBtn').onclick = returnHostToLoginFromStart;
@@ -3336,53 +3375,54 @@ function bindUI(){
     usedPatternIds = [];
     usedIntroIds = [];
     usedPartyIds = [];
-    const resetObj = normalizeState({drawn:[], seq, ball:null, anim:null, skip:false, cg:{ n:cg, skip:false, pId:null }, thanks:{ n:thanksSeq, skip:false, unlocked:false }, prizes, reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[]});
-    await writeRoomState(resetObj);
-    drawn = []; fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
-    render(); done();
+    restore({ drawn:[], seq, ball:null, anim:null, skip:skipMode, cg:{ n:cg, skip:skipMode, pId:null }, thanks:{ n:thanksSeq, skip:skipMode, unlocked:false }, prizes, reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[] });
+    await push({ drawn:[], seq, ball:null, anim:null, skip:skipMode, cg:{ n:cg, skip:skipMode, pId:null }, thanks:{ n:thanksSeq, skip:skipMode, unlocked:false }, prizes, reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[] });
   };
 
   $('#cg').onclick = async () => {
-    if(busy) return;
-    if(!await requireHostAuth()) return;
-    ensureAudio();
+    if(busy || !await requireHostAuth()) return;
+    await ensureAudio();
+    cg++;
     decrementPrizeQty();
     renderPrizes();
-    const chosenParty = pickNextPartyPattern();
-    cg++;
-    await push({cg:{n:cg, skip:skipMode, pId:chosenParty.id}, prizes, reactions, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
-    celebrate(skipMode, chosenParty.id);
+    const partyPat = pickNextPartyPattern();
+    celebrate(skipMode, partyPat.id);
+    await push({ cg: { n: cg, skip: skipMode, pId: partyPat.id }, prizes, usedParty: usedPartyIds });
   };
+
   $('#thanksBtn').onclick = async () => {
-    if(busy || !canTriggerThanks()) return;
-    if(!await requireHostAuth()) return;
-    ensureAudio();
+    if(busy || !canHostTriggerThanks() || !await requireHostAuth()) return;
+    await ensureAudio();
     thanksSeq++;
     thanksUnlockedByHost = true;
     enforceAuthState();
-    await push({thanks:{n:thanksSeq, skip:skipMode, unlocked:true}});
     celebrateThanks(skipMode);
+    await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
   };
+
   if($('#viewerThanksBtn')){
-    $('#viewerThanksBtn').onclick = () => {
-      if(busy || !canTriggerThanks()) return;
-      ensureAudio();
+    $('#viewerThanksBtn').onclick = async () => {
+      if(HOST || busy || !canViewerTriggerThanks()) return;
+      await ensureAudio();
+      thanksSeq++;
       celebrateThanks(isNoAnimActive());
+      await writeRoomState(buildStateSnapshot({
+        thanks: { n: thanksSeq, skip: isNoAnimActive(), unlocked: true }
+      }), true);
     };
   }
+
+  if($('#thanksMainStage')){
+    $('#thanksMainStage').addEventListener('pointerdown', onThanksStageTap);
+  }
+  if($('#thanksCloseHomeBtn')){
+    $('#thanksCloseHomeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeThanksParty();
+    });
+  }
+
   $('#party').onclick = closeParty;
-  $('#thanksParty').addEventListener('pointerdown', onThanksStageTap);
-  $('#thanksCloseHomeBtn').onclick = e => {
-    e.stopPropagation();
-    closeThanksParty();
-  };
-  onkeydown = e => {
-    if(e.code === 'Escape'){
-      if($('#resetConfirmOv').classList.contains('open')) closeResetConfirm();
-      else closeParty();
-    }
-    if(e.code === 'Space' && isHostAuthenticated() && !busy && !$('#ov').classList.contains('open') && !$('#resetConfirmOv').classList.contains('open')){ e.preventDefault(); draw(); }
-  };
 }
 
 bindUI();

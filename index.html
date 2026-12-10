@@ -337,7 +337,15 @@ body.started .scroll-wrap{display:none!important}
   display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
   font-size:.74rem;color:var(--ink);font-weight:800;padding:0 4px;
 }
+.stat-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stat-line b{color:#0369a1;background:#ffffff;padding:1px 7px;border-radius:999px;border:1.5px solid #38bdf8}
+.online-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.7rem;font-weight:900;color:#0f172a;
+  background:rgba(255,255,255,.92);padding:1px 8px;border-radius:999px;
+  border:1.5px solid #38bdf8;
+}
+.online-pill b{border:none;padding:0;background:transparent;color:#0284c7}
 
 .board{margin-top:4px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media (min-width:600px){.board{grid-template-columns:repeat(4,1fr)}}
@@ -688,7 +696,11 @@ window.addEventListener('unhandledrejection', function(e){
   </div>
 
   <div class="stat-line">
-    <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span> <span id="colorBadge" class="host-only" style="margin-left:6px"></span></span>
+    <div class="stat-group">
+      <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span></span>
+      <span class="online-pill" id="onlineCountPill" title="直近の接続人数（最大100人）">接続 <b id="onlineCnt">0</b> / 100</span>
+      <span id="colorBadge" class="host-only" style="display:none"></span>
+    </div>
     <span class="host-only" id="st">認証確認中</span>
   </div>
 </div>
@@ -1059,6 +1071,8 @@ const COLOR_LABELS = {
 const MAX_FX_NODES = 110;
 const FEVER_WINDOW_MS = 3000;
 const FEVER_MAX_COUNT = 12;
+const ONLINE_MAX = 100;
+const PRESENCE_ACTIVE_MS = 75000;
 
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, drawInProgress = false, colorMode = 'all', skipMode = false, prizes = [];
@@ -1073,10 +1087,62 @@ let reactions = { s0: 0, s1: 0, s2: 0 };
 let lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
 let pickedReactionForSeq = -1;
 
+const CLIENT_ID_KEY = `NINJA_BINGO_CID_${APPWRITE_CFG.roomId || 'BUS2026'}`;
+function getClientId(){
+  try{
+    let id = localStorage.getItem(CLIENT_ID_KEY);
+    if(!id){
+      id = (HOST ? 'h_' : 'v_') + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      localStorage.setItem(CLIENT_ID_KEY, id);
+    }
+    return id;
+  }catch(_){
+    return (HOST ? 'h_' : 'v_') + Math.random().toString(36).slice(2, 10);
+  }
+}
+const myClientId = getClientId();
+let presenceMap = {}; // { [clientId]: epochMs }
+let lastHeartbeatSentAt = 0;
+
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
 let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '', lastUpdatedAt = '';
 let isHost = false;
+
+function normalizePresence(raw, now = Date.now()){
+  const out = {};
+  if(!raw || typeof raw !== 'object') return out;
+  const entries = Object.entries(raw)
+    .map(([cid, ts]) => [String(cid).slice(0, 28), Number(ts) || 0])
+    .filter(([cid, ts]) => cid && ts > 0 && (now - ts) <= PRESENCE_ACTIVE_MS)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, ONLINE_MAX);
+  for(const [cid, ts] of entries){
+    out[cid] = ts;
+  }
+  return out;
+}
+
+function mergePresence(a, b, now = Date.now()){
+  const merged = { ...normalizePresence(a, now) };
+  const other = normalizePresence(b, now);
+  for(const [cid, ts] of Object.entries(other)){
+    if(!merged[cid] || ts > merged[cid]){
+      merged[cid] = ts;
+    }
+  }
+  return normalizePresence(merged, now);
+}
+
+function getOnlineCount(now = Date.now()){
+  presenceMap = normalizePresence(presenceMap, now);
+  return Math.min(ONLINE_MAX, Object.keys(presenceMap).length);
+}
+
+function renderOnlineCount(){
+  const el = $('#onlineCnt');
+  if(el) el.textContent = String(getOnlineCount());
+}
 
 function isHostAuthenticated(){
   return HOST && window.__HOST_AUTH_STATE === 'authenticated' && !!isHost && !!account;
@@ -1360,7 +1426,7 @@ const SFX = {
     });
   },
   thanksFanfare(){
-    [523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.5, 1567.98, 2093.0].forEach((n, idx) => {
+    [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
       playTone(n, 'sine', 0.34, idx * 0.09, 0.15);
       playTone(n * 0.5, 'triangle', 0.36, idx * 0.09, 0.08);
     });
@@ -2344,6 +2410,7 @@ function buildStateSnapshot(extra = {}){
     thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     reactions,
+    presence: presenceMap,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
     usedParty: usedPartyIds,
@@ -2370,7 +2437,7 @@ function updateColorBadge(){
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object'){
-    return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[] };
+    return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, presence:{}, usedPatterns:[], usedIntro:[], usedParty:[] };
   }
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
@@ -2390,6 +2457,7 @@ function normalizeState(raw){
     },
     prizes: normalizePrizes(raw.prizes),
     reactions: normalizeReactions(raw.reactions),
+    presence: normalizePresence(raw.presence),
     usedPatterns: Array.isArray(raw.usedPatterns) ? raw.usedPatterns.filter(id => !!PATTERN_BY_ID[id]) : [],
     usedIntro: Array.isArray(raw.usedIntro) ? raw.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id)) : [],
     usedParty: Array.isArray(raw.usedParty) ? raw.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id)) : []
@@ -2447,10 +2515,14 @@ async function updateRoomRow(payload){
 
 async function writeRoomState(nextObj, allowViewerSync = false){
   if(!allowViewerSync && !await requireHostAuth()) return;
-  saveLocalState(nextObj);
+  const normalized = normalizeState(nextObj);
+  normalized.presence = mergePresence(normalized.presence, presenceMap);
+  presenceMap = normalized.presence;
+  renderOnlineCount();
+  saveLocalState(normalized);
   if(!store) return;
   const payload = {
-    data: JSON.stringify(nextObj),
+    data: JSON.stringify(normalized),
     updatedAt: new Date().toISOString()
   };
   try{
@@ -2462,7 +2534,7 @@ async function writeRoomState(nextObj, allowViewerSync = false){
     }
     lastPayloadRaw = payload.data;
     lastUpdatedAt = payload.updatedAt;
-    if(HOST) st('運営');
+    if(HOST && isHostAuthenticated()) st('運営');
     if(window.__showErr) window.__showErr('');
   }catch(e){
     const msg = String(e?.message || e?.code || '');
@@ -2472,9 +2544,9 @@ async function writeRoomState(nextObj, allowViewerSync = false){
         await updateRoomRow(payload);
         lastPayloadRaw = payload.data;
         lastUpdatedAt = payload.updatedAt;
-        if(HOST) st('運営');
-      }catch(e2){
-        if(HOST) st('運営（保存済）');
+        if(HOST && isHostAuthenticated()) st('運営');
+      }catch(_){
+        if(HOST && isHostAuthenticated()) st('運営（保存済）');
       }
     } else if(msg.includes('not found') || msg.includes('404')){
       try{
@@ -2482,14 +2554,31 @@ async function writeRoomState(nextObj, allowViewerSync = false){
         hasRow = true;
         lastPayloadRaw = payload.data;
         lastUpdatedAt = payload.updatedAt;
-        if(HOST) st('運営');
-      }catch(e3){
-        if(HOST) st('運営（保存済）');
+        if(HOST && isHostAuthenticated()) st('運営');
+      }catch(_){
+        if(HOST && isHostAuthenticated()) st('運営（保存済）');
       }
     } else {
-      if(HOST) st('運営（保存済）');
+      if(HOST && isHostAuthenticated()) st('運営（保存済）');
     }
   }
+}
+
+async function sendPresenceHeartbeat(force = false){
+  if(document.visibilityState === 'hidden' && !force) return;
+  const now = Date.now();
+  if(!force && (now - lastHeartbeatSentAt) < 25000) return;
+  lastHeartbeatSentAt = now;
+
+  presenceMap = mergePresence(presenceMap, { [myClientId]: now }, now);
+  renderOnlineCount();
+
+  const snapshot = buildStateSnapshot({ presence: presenceMap });
+  saveLocalState(snapshot);
+
+  if(HOST && !isHostAuthenticated()) return;
+  if(!store) return;
+  await writeRoomState(snapshot, true);
 }
 
 async function push(partial){
@@ -2602,6 +2691,7 @@ async function draw(){
     thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
     prizes,
     reactions: { s0: 0, s1: 0, s2: 0 },
+    presence: presenceMap,
     usedPatterns: usedPatternIds,
     usedIntro: usedIntroIds,
     usedParty: usedPartyIds
@@ -2617,7 +2707,9 @@ function restore(d){
     return;
   }
   const norm = normalizeState(d);
-  saveLocalState(norm);
+  presenceMap = mergePresence(presenceMap, norm.presence);
+  renderOnlineCount();
+  saveLocalState({ ...norm, presence: presenceMap });
   const prevSeq = seq;
   drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
   seq = norm.seq || 0;
@@ -2646,6 +2738,10 @@ function handle(d){
     return;
   }
   const ids = d.drawn || [];
+  if(d.presence){
+    presenceMap = mergePresence(presenceMap, d.presence);
+    renderOnlineCount();
+  }
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(d.thanks){
     thanksUnlockedByHost = !!(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0 || thanksUnlockedByHost);
@@ -2671,6 +2767,10 @@ function onRemote(d){
   if(HOST && !isHostAuthenticated()){
     enforceAuthState();
     return;
+  }
+  if(d.presence){
+    presenceMap = mergePresence(presenceMap, d.presence);
+    renderOnlineCount();
   }
   if(first){
     first = false;
@@ -3046,6 +3146,7 @@ function closeParty(){
 }
 
 async function refreshRoomOnce(){
+  renderOnlineCount();
   if(!store) return;
   try{
     const row = await readRoomRow();
@@ -3123,9 +3224,17 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
   renderPrizes();
   st('運営');
   if (store) await refreshRoomOnce();
+  await sendPresenceHeartbeat(true);
 };
 
 async function startCloud(){
+  const initialLocal = loadLocalState();
+  if(initialLocal?.presence){
+    presenceMap = mergePresence(presenceMap, initialLocal.presence);
+  }
+  presenceMap = mergePresence(presenceMap, { [myClientId]: Date.now() });
+  renderOnlineCount();
+
   if(HOST){
     enforceAuthState();
     st(window.__HOST_AUTH_STATE === 'authenticated' ? 'セッション確認中' : 'パスワード待ち');
@@ -3160,6 +3269,7 @@ async function startCloud(){
           if(local) restore(local);
         }
       }
+      await sendPresenceHeartbeat(true);
     } else {
       st('パスワード待ち');
     }
@@ -3185,19 +3295,31 @@ async function startCloud(){
     isHost = false;
     enforceAuthState();
     await refreshRoomOnce();
-    setInterval(refreshRoomOnce, 1500);
+    const jitterMs = Math.floor(Math.random() * 8000);
+    setTimeout(() => { sendPresenceHeartbeat(true); }, jitterMs);
+    setInterval(refreshRoomOnce, 2000);
+    setInterval(() => { sendPresenceHeartbeat(false); }, 30000 + Math.floor(Math.random() * 10000));
   } else if(store){
     setInterval(async () => {
-      if(isHostAuthenticated()) await refreshRoomOnce();
-    }, 2500);
+      if(isHostAuthenticated()){
+        await refreshRoomOnce();
+        await sendPresenceHeartbeat(false);
+      } else {
+        renderOnlineCount();
+      }
+    }, 3000);
   }
 
   document.addEventListener('visibilitychange', async () => {
     if(document.visibilityState === 'visible'){
       if(HOST){
-        if(isHostAuthenticated() && store) await refreshRoomOnce();
+        if(isHostAuthenticated() && store){
+          await refreshRoomOnce();
+          await sendPresenceHeartbeat(true);
+        }
       } else if(store){
         await refreshRoomOnce();
+        await sendPresenceHeartbeat(true);
       }
     }
   });
@@ -3205,6 +3327,7 @@ async function startCloud(){
 
 function render(){
   $('#cnt').textContent = drawn.length;
+  renderOnlineCount();
   updateColorBadge();
   renderPrizes();
   const last = drawn[drawn.length-1];
@@ -3273,165 +3396,188 @@ function bindUI(){
   document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.r, 10);
-      if(!isNaN(idx)) submitViewerReaction(idx);
+      if(!Number.isNaN(idx)) submitViewerReaction(idx);
     });
   });
-
-  $('#gear').onclick = async () => {
-    if(!await requireHostAuth()) return;
-    renderPrizes();
-    $('#ov').classList.add('open');
-  };
-  $('#closeOv').onclick = () => $('#ov').classList.remove('open');
-  $('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
-
-  $('#viewerGear').onclick = () => {
-    ensureAudio();
-    $('#viewerOv').classList.add('open');
-  };
-  $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
-  $('#viewerOv').onclick = e => { if(e.target === $('#viewerOv')) $('#viewerOv').classList.remove('open'); };
-
-  $('#viewerSoundToggle').onchange = e => {
-    soundEnabled = !!e.target.checked;
-    if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
-    if(!soundEnabled) stopBgm();
-    else playTone(660, 'sine', 0.1, 0, 0.1, 880);
-  };
-  $('#hostSoundToggle').onchange = async e => {
-    if(!await requireHostAuth()){ e.target.checked = soundEnabled; return; }
-    soundEnabled = !!e.target.checked;
-    if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-    if(!soundEnabled) stopBgm();
-    else playTone(660, 'sine', 0.1, 0, 0.1, 880);
-  };
-
-  if($('#allowEarlyThanksToggle')){
-    $('#allowEarlyThanksToggle').onchange = async e => {
-      if(!await requireHostAuth()){ e.target.checked = allowEarlyThanks; return; }
-      allowEarlyThanks = !!e.target.checked;
-      enforceAuthState();
-    };
-  }
-
-  $('#prizeForm').onsubmit = async e => {
-    e.preventDefault();
-    if(!await requireHostAuth()) return;
-    const nameEl = $('#prizeNameInput');
-    const qtyEl = $('#prizeQtyInput');
-    const name = String(nameEl.value || '').trim();
-    const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
-    if(!name) return;
-    prizes.push({ id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), name, qty });
-    nameEl.value = '';
-    qtyEl.value = '5';
-    renderPrizes();
-    enforceAuthState();
-    await syncPrizesState();
-  };
-
-  $('#prizeList').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const row = e.target.closest('.prize-row');
-    if(!row) return;
-    const idx = parseInt(row.dataset.idx, 10);
-    if(isNaN(idx) || !prizes[idx]) return;
-    if(e.target.closest('.p-inc')){
-      prizes[idx].qty = Math.min(999, prizes[idx].qty + 1);
-    } else if(e.target.closest('.p-dec')){
-      prizes[idx].qty = Math.max(0, prizes[idx].qty - 1);
-    } else if(e.target.closest('.p-del')){
-      prizes.splice(idx, 1);
-    } else {
-      return;
-    }
-    renderPrizes();
-    enforceAuthState();
-    await syncPrizesState();
-  };
-
-  $('#colorModes').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const t = e.target.closest('button'); if(!t) return;
-    colorMode = t.dataset.c;
-    document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x===t));
-    updateColorBadge();
-  };
-  $('#modes').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const t = e.target.closest('button'); if(!t) return;
-    usedPatternIds = [];
-    usedIntroIds = [];
-    document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x===t));
-  };
-  $('#skipAnim').onchange = async e => {
-    if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
-    skipMode = !!e.target.checked;
-  };
-
-  $('#reset').onclick = async () => {
-    if(busy || !drawn.length) return;
-    if(!await requireHostAuth()) return;
-    $('#resetConfirmOv').classList.add('open');
-  };
-  $('#cancelResetBtn').onclick = closeResetConfirm;
-  $('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) closeResetConfirm(); };
-  $('#confirmResetBtn').onclick = async () => {
-    closeResetConfirm();
-    if(busy || !drawn.length) return;
-    if(!await requireHostAuth()) return;
-    seq++;
-    pickedReactionForSeq = -1;
-    reactions = { s0: 0, s1: 0, s2: 0 };
-    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-    thanksUnlockedByHost = false;
-    usedPatternIds = [];
-    usedIntroIds = [];
-    usedPartyIds = [];
-    await push({ drawn:[], ball:null, anim:null, seq, skip:skipMode, cg:{n:cg,skip:skipMode,pId:null}, thanks:{n:thanksSeq,skip:skipMode,unlocked:false}, prizes, reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[] });
-    restore({ drawn:[], ball:null, anim:null, seq, skip:skipMode, cg:{n:cg,skip:skipMode,pId:null}, thanks:{n:thanksSeq,skip:skipMode,unlocked:false}, prizes, reactions:{ s0:0, s1:0, s2:0 }, usedPatterns:[], usedIntro:[], usedParty:[] });
-  };
 
   $('#cg').onclick = async () => {
     if(busy || !await requireHostAuth()) return;
     await ensureAudio();
     decrementPrizeQty();
     renderPrizes();
-    const chosenParty = pickNextPartyPattern();
+    const partyPat = pickNextPartyPattern();
     cg++;
-    await push({ cg: { n: cg, skip: skipMode, pId: chosenParty.id }, prizes });
-    celebrate(skipMode, chosenParty.id);
+    await push({ cg: { n: cg, skip: skipMode, pId: partyPat.id }, prizes });
+    celebrate(skipMode, partyPat.id);
+    enforceAuthState();
   };
 
   $('#thanksBtn').onclick = async () => {
-    if(busy || !canHostTriggerThanks() || !await requireHostAuth()) return;
+    if(busy || !await requireHostAuth()) return;
+    if(!canHostTriggerThanks()) return;
     await ensureAudio();
-    thanksSeq++;
     thanksUnlockedByHost = true;
-    enforceAuthState();
+    thanksSeq++;
     await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
     celebrateThanks(skipMode);
+    enforceAuthState();
   };
 
-  $('#viewerThanksBtn').onclick = async () => {
-    if(busy || !canViewerTriggerThanks()) return;
-    await ensureAudio();
-    celebrateThanks(false);
-  };
-
-  $('#thanksMainStage').addEventListener('click', onThanksStageTap);
-  $('#thanksCloseHomeBtn').addEventListener('click', e => {
-    e.stopPropagation();
-    closeThanksParty();
-  });
+  if($('#viewerThanksBtn')){
+    $('#viewerThanksBtn').onclick = async () => {
+      if(busy || !canViewerTriggerThanks()) return;
+      await ensureAudio();
+      celebrateThanks(isNoAnimActive());
+    };
+  }
 
   $('#party').onclick = closeParty;
-  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeParty(); closeThanksParty(); closeResetConfirm(); } });
+  if($('#thanksCloseHomeBtn')) $('#thanksCloseHomeBtn').onclick = (e) => { e.stopPropagation(); closeThanksParty(); };
+  if($('#thanksMainStage')) $('#thanksMainStage').addEventListener('click', onThanksStageTap);
+
+  $('#gear').onclick = async () => {
+    if(busy || !await requireHostAuth()) return;
+    renderPrizes();
+    if($('#allowEarlyThanksToggle')) $('#allowEarlyThanksToggle').checked = allowEarlyThanks;
+    $('#ov').classList.add('open');
+  };
+  $('#closeOv').onclick = () => $('#ov').classList.remove('open');
+  $('#ov').onclick = e => { if(e.target===$('#ov')) $('#ov').classList.remove('open'); };
+
+  if($('#viewerGear')){
+    $('#viewerGear').onclick = () => {
+      if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+      if($('#viewerOv')) $('#viewerOv').classList.add('open');
+    };
+  }
+  if($('#closeViewerOv')) $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+  if($('#viewerOv')) $('#viewerOv').onclick = e => { if(e.target===$('#viewerOv')) $('#viewerOv').classList.remove('open'); };
+
+  if($('#hostSoundToggle')){
+    $('#hostSoundToggle').onchange = async e => {
+      soundEnabled = !!e.target.checked;
+      if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+      if(soundEnabled){
+        await ensureAudio();
+        if($('#party')?.classList.contains('on')) startBgm('celebrate');
+        else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+      } else {
+        stopBgm();
+      }
+    };
+  }
+  if($('#viewerSoundToggle')){
+    $('#viewerSoundToggle').onchange = async e => {
+      soundEnabled = !!e.target.checked;
+      if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
+      if(soundEnabled){
+        await ensureAudio();
+        if($('#party')?.classList.contains('on')) startBgm('celebrate');
+        else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+      } else {
+        stopBgm();
+      }
+    };
+  }
+
+  $('#colorModes').onclick = async e => {
+    if(!await requireHostAuth()) return;
+    const b = e.target.closest('button[data-c]');
+    if(!b) return;
+    $('#colorModes').querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    colorMode = b.dataset.c || 'all';
+    updateColorBadge();
+  };
+
+  if($('#allowEarlyThanksToggle')){
+    $('#allowEarlyThanksToggle').onchange = e => {
+      allowEarlyThanks = !!e.target.checked;
+      enforceAuthState();
+    };
+  }
+
+  if($('#prizeForm')){
+    $('#prizeForm').onsubmit = async () => {
+      if(!await requireHostAuth()) return false;
+      const nameInput = $('#prizeNameInput');
+      const qtyInput = $('#prizeQtyInput');
+      const name = String(nameInput?.value || '').trim();
+      const qty = Math.max(0, parseInt(qtyInput?.value, 10) || 0);
+      if(!name) return false;
+      prizes.push({
+        id: 'pr_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+        name,
+        qty
+      });
+      if(nameInput) nameInput.value = '';
+      if(qtyInput) qtyInput.value = '5';
+      renderPrizes();
+      enforceAuthState();
+      await syncPrizesState();
+      return false;
+    };
+  }
+
+  if($('#prizeList')){
+    $('#prizeList').onclick = async e => {
+      if(!await requireHostAuth()) return;
+      const row = e.target.closest('.prize-row');
+      if(!row) return;
+      const idx = parseInt(row.dataset.idx, 10);
+      if(Number.isNaN(idx) || !prizes[idx]) return;
+      if(e.target.closest('.p-inc')){
+        prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
+      } else if(e.target.closest('.p-dec')){
+        prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
+      } else if(e.target.closest('.p-del')){
+        prizes.splice(idx, 1);
+      } else {
+        return;
+      }
+      renderPrizes();
+      enforceAuthState();
+      await syncPrizesState();
+    };
+  }
+
+  $('#skipAnim').onchange = async e => {
+    if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
+    skipMode = e.target.checked;
+    await push({ skip: skipMode });
+  };
+
+  $('#reset').onclick = async () => {
+    if(busy || !drawn.length || !await requireHostAuth()) return;
+    if($('#resetConfirmOv')) $('#resetConfirmOv').classList.add('open');
+  };
+  if($('#cancelResetBtn')) $('#cancelResetBtn').onclick = closeResetConfirm;
+  if($('#resetConfirmOv')) $('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) closeResetConfirm(); };
+  if($('#confirmResetBtn')) $('#confirmResetBtn').onclick = async () => {
+    closeResetConfirm();
+    if(busy || !drawn.length || !await requireHostAuth()) return;
+    drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
+    usedPatternIds = []; usedIntroIds = []; usedPartyIds = [];
+    reactions = { s0: 0, s1: 0, s2: 0 }; lastRenderedReactions = { s0: 0, s1: 0, s2: 0 }; pickedReactionForSeq = -1;
+    card.style.display = 'none'; fx.innerHTML = ''; idle.style.display = 'flex';
+    closeParty();
+    closeThanksParty();
+    render();
+    await push({
+      drawn: [], seq: 0, ball: null, anim: null,
+      cg: { n: 0, skip: skipMode, pId: null },
+      thanks: { n: 0, skip: skipMode, unlocked: false },
+      prizes,
+      reactions: { s0: 0, s1: 0, s2: 0 },
+      usedPatterns: [], usedIntro: [], usedParty: []
+    });
+  };
 }
 
 bindUI();
+renderPrizes();
+renderOnlineCount();
 enforceAuthState();
-render();
 startCloud();
 </script>
 </body>

@@ -199,7 +199,7 @@ body.started .scroll-wrap{display:none!important}
 }
 
 .card{
-  position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
   z-index:9;width:min(90%,360px);
   background:var(--panel);color:var(--ink);
   border:3px solid #ffffff;
@@ -207,7 +207,7 @@ body.started .scroll-wrap{display:none!important}
     0 0 0 2.5px var(--c,#fbbf24),
     0 0 22px var(--c,rgba(251,191,36,.75)),
     0 12px 24px rgba(15,23,42,.28);
-  border-radius:22px;padding:12px 14px;display:none;align-items:center;gap:12px;
+  border-radius:22px;padding:11px 14px;display:none;align-items:center;gap:12px;
 }
 .card .tsum-wrap{width:64px;flex-shrink:0}
 .card .uni{font-weight:900;font-size:1.12rem;color:var(--c);text-shadow:0 0 10px var(--c)}
@@ -220,44 +220,55 @@ body.started .scroll-wrap{display:none!important}
   box-shadow:0 0 12px var(--c, rgba(251,191,36,.5));
 }
 
-/* 抽選結果発表時のみ表示される3種類のリアクションボタン */
+/* 抽選結果発表時のみ表示される3種類のイラストボタン（❤️ 😊 👏） */
 .reaction-dock{
   position:absolute;
   left:50%;
-  bottom:12px;
+  bottom:10px;
   transform:translateX(-50%);
   z-index:12;
   display:none;
   align-items:center;
   justify-content:center;
-  gap:8px;
-  padding:6px 10px;
+  gap:14px;
+  padding:6px 14px;
   border-radius:999px;
-  background:rgba(15,23,42,.72);
+  background:rgba(255,255,255,.88);
   backdrop-filter:blur(6px);
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 8px 20px rgba(15,23,42,.35);
+  border:2.5px solid #ffffff;
+  box-shadow:0 0 0 2.5px rgba(56,189,248,.48), 0 8px 20px rgba(15,23,42,.24);
 }
-.reaction-dock.visible{display:flex}
+.reaction-dock.visible{display:flex;animation:dockPop .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes dockPop{
+  0%{transform:translateX(-50%) translateY(14px) scale(.82);opacity:0}
+  100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
+}
 .reaction-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  padding:6px 12px;
-  border-radius:999px;
-  border:2px solid #ffffff;
-  font-size:.78rem;
-  font-weight:900;
-  color:#0f172a;
+  width:48px;
+  height:48px;
+  padding:0;
+  border-radius:50%;
+  border:2.5px solid #ffffff;
+  display:grid;
+  place-items:center;
   cursor:pointer;
   touch-action:manipulation;
-  box-shadow:0 3px 0 rgba(15,23,42,.25);
-  transition:transform .12s ease;
+  transition:transform .14s cubic-bezier(.2,.9,.3,1), box-shadow .14s ease;
 }
-.reaction-btn:active{transform:scale(.93) translateY(1px)}
-.reaction-btn[data-r="0"]{background:linear-gradient(180deg,#fbcfe8 0%,#f472b6 100%)}
-.reaction-btn[data-r="1"]{background:linear-gradient(180deg,#fef08a 0%,#fbbf24 100%)}
-.reaction-btn[data-r="2"]{background:linear-gradient(180deg,#bae6fd 0%,#38bdf8 100%)}
+.reaction-btn:hover{transform:translateY(-2px) scale(1.06)}
+.reaction-btn:active{transform:scale(.9) translateY(2px)}
+.reaction-btn[data-r="0"]{
+  background:radial-gradient(circle at 30% 25%, #ffe4e6 0%, #fda4af 55%, #fb7185 100%);
+  box-shadow:0 4px 0 #e11d48, 0 0 14px rgba(251,113,133,.55);
+}
+.reaction-btn[data-r="1"]{
+  background:radial-gradient(circle at 30% 25%, #fef9c3 0%, #fde047 58%, #facc15 100%);
+  box-shadow:0 4px 0 #d97706, 0 0 14px rgba(250,204,21,.55);
+}
+.reaction-btn[data-r="2"]{
+  background:radial-gradient(circle at 30% 25%, #e0f2fe 0%, #7dd3fc 58%, #38bdf8 100%);
+  box-shadow:0 4px 0 #0284c7, 0 0 14px rgba(56,189,248,.55);
+}
 
 .ctrl{margin-top:6px;display:flex;flex-direction:column;gap:5px}
 .row{display:flex;flex-wrap:nowrap;gap:4px;align-items:stretch;justify-content:space-between;width:100%}
@@ -637,10 +648,10 @@ window.addEventListener('unhandledrejection', function(e){
   <div id="idle"><svg viewBox="0 0 64 64"><use href="#star"/></svg>NINJA BINGO</div>
   <div id="fx"></div>
   <div class="card" id="card"></div>
-  <div class="reaction-dock viewer-only" id="reactionDock" aria-label="リアクション選択">
-    <button type="button" class="reaction-btn" data-r="0"><span id="rIcon0"></span><span>応援</span></button>
-    <button type="button" class="reaction-btn" data-r="1"><span id="rIcon1"></span><span>喝采</span></button>
-    <button type="button" class="reaction-btn" data-r="2"><span id="rIcon2"></span><span>忍法</span></button>
+  <div class="reaction-dock viewer-only" id="reactionDock" aria-label="リアクション">
+    <button type="button" class="reaction-btn" data-r="0" aria-label="ハート"><span id="rIcon0"></span></button>
+    <button type="button" class="reaction-btn" data-r="1" aria-label="スマイル"><span id="rIcon1"></span></button>
+    <button type="button" class="reaction-btn" data-r="2" aria-label="拍手"><span id="rIcon2"></span></button>
   </div>
 </div>
 
@@ -1046,7 +1057,6 @@ const COLOR_LABELS = {
   '3': '色: 緑'
 };
 
-// フリーズ防止の同時描画上限
 const MAX_FX_NODES = 65;
 const THANKS_FEVER_MAX = 25;
 
@@ -1059,10 +1069,9 @@ let usedPatternIds = [];
 let usedIntroIds = [];
 let usedPartyIds = [];
 
-// 抽選ごとの3択リアクション状態（リアルタイム同期）
 let reactions = { s0: 0, s1: 0, s2: 0 };
 let lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-let pickedReactionForSeq = -1; // 参加者自身が現在のseqで選んだボタン（-1=未選択）
+let pickedReactionForSeq = -1;
 
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
@@ -1129,7 +1138,6 @@ function updateReactionDockVisibility(){
     dock.classList.remove('visible');
     return;
   }
-  // 抽選結果発表中（抽選中ではなく、かつカードが表示されていて、まだこの回で選んでいないときのみ表示）
   const show = !drawInProgress && !busy && drawn.length > 0 && seq > 0 && pickedReactionForSeq !== seq;
   dock.classList.toggle('visible', show);
 }
@@ -1438,6 +1446,34 @@ function ninja(c, s = 74, pose = 0, silhouette = false) {
   </span>`;
 }
 
+// 可愛く加工した3種類のリアクションイラストSVG（❤️ 😊 👏）
+const cuteHeartBtnSvg = (s = 32) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" aria-hidden="true">
+  <path d="M22 38C22 38 6 27.5 6 16.2C6 10.6 10.2 6.8 15.2 6.8C18.3 6.8 20.6 8.4 22 10.6C23.4 8.4 25.7 6.8 28.8 6.8C33.8 6.8 38 10.6 38 16.2C38 27.5 22 38 22 38Z" fill="#e11d48" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12.5 14C13.5 11.5 15.8 10.5 18 11.2" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+  <circle cx="31.5" cy="13.5" r="2" fill="#fef08a"/>
+</svg>`;
+
+const cuteSmileBtnSvg = (s = 32) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" aria-hidden="true">
+  <circle cx="22" cy="22" r="16.5" fill="#fde047" stroke="#ffffff" stroke-width="3"/>
+  <ellipse cx="14" cy="25" rx="3.4" ry="2.1" fill="#fb7185" opacity=".78"/>
+  <ellipse cx="30" cy="25" rx="3.4" ry="2.1" fill="#fb7185" opacity=".78"/>
+  <path d="M13.5 19.5Q16 16 18.5 19.5" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M25.5 19.5Q28 16 30.5 19.5" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M16.5 26Q22 31.5 27.5 26" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="15" cy="12" rx="4" ry="1.8" transform="rotate(-22 15 12)" fill="#ffffff" opacity=".85"/>
+</svg>`;
+
+const cuteClapBtnSvg = (s = 32) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" aria-hidden="true">
+  <path d="M12 10L9.5 6.5M20 7.5L19.5 3.5M28 9.5L30.5 6" stroke="#fde047" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="rotate(-12 20 25)">
+    <rect x="11" y="13" width="14" height="20" rx="7" fill="#fed7aa" stroke="#ffffff" stroke-width="2.6"/>
+  </g>
+  <g transform="rotate(14 25 26)">
+    <rect x="17" y="14" width="15" height="21" rx="7.5" fill="#ffedd5" stroke="#ffffff" stroke-width="2.6"/>
+    <path d="M22 17V24M26 17V24" stroke="#f97316" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  </g>
+</svg>`;
+
 const star=(c='#fde047',s=46)=>`<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M32 3L39 25L61 32L39 39L32 61L25 39L3 32L25 25Z" fill="${c}" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/><circle cx="32" cy="32" r="6.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/></svg>`;
 const verticalKoban=(s=36)=>`<svg width="${Math.round(s*0.76)}" height="${s}" viewBox="0 0 36 48"><ellipse cx="18" cy="24" rx="14" ry="20" fill="#fde047" stroke="#ffffff" stroke-width="2.4"/><ellipse cx="18" cy="24" rx="11.5" ry="17.5" fill="none" stroke="#eab308" stroke-width="1.6"/><path d="M12 11C9 15 9 33 12 37" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><ellipse cx="18" cy="24" rx="4.2" ry="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.4"/></svg>`;
 const arcadeMedal=(s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2.6"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2.5"/><path d="M13 13C15.5 10.5 20 10 23 11.5" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/><text x="20" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">★</text></svg>`;
@@ -1447,7 +1483,6 @@ const kunaiSvg=(s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><cir
 const heartOrb=(fill='#fb7185',s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 28C16 28 4 20 4 11.5C4 7.5 7.2 4.5 11 4.5C13.4 4.5 15.1 5.8 16 7.5C16.9 5.8 18.6 4.5 21 4.5C24.8 4.5 28 7.5 28 11.5C28 20 16 28 16 28Z" fill="${fill}" stroke="#ffffff" stroke-width="2"/></svg>`;
 const rainbowPrism=(s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 28 28"><path d="M4 22A10 10 0 0 1 24 22" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><path d="M7 22A7 7 0 0 1 21 22" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"/><path d="M10 22A4 4 0 0 1 18 22" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`;
 
-// フリーズ防止：コンテナ内の同時ノード数を MAX_FX_NODES 以内に保つ
 function trimContainer(container){
   if(!container) return;
   while(container.childElementCount >= MAX_FX_NODES){
@@ -1497,19 +1532,19 @@ function heartPoints(count, cx = 50, cy = 44, sx = 2.2, sy = 2.3){
   return pts;
 }
 
-// 抽選結果発表時の3択リアクション演出（上限付き）
+// 抽選結果発表時の3択リアクション演出（❤️ 😊 👏 のみ・上限付き）
 function spawnReactionBurst(typeIdx, count = 1){
   const safeCount = Math.min(8, Math.max(1, count));
-  const palette = ['#f472b6', '#fbbf24', '#38bdf8'];
+  const palette = ['#fb7185', '#facc15', '#38bdf8'];
   const col = palette[typeIdx % 3] || '#fde047';
   for(let i = 0; i < safeCount; i++){
     if(fx.childElementCount >= MAX_FX_NODES) break;
-    const iconHtml = typeIdx === 0 ? sakuraPetal(26) : (typeIdx === 1 ? star('#fde047', 28) : kunaiSvg(28));
-    const startX = 16 + Math.random() * 68;
-    const el = put(iconHtml, `left:${startX}%;bottom:18%;z-index:11;filter:drop-shadow(0 0 8px ${col})`);
+    const iconHtml = typeIdx === 0 ? cuteHeartBtnSvg(30) : (typeIdx === 1 ? cuteSmileBtnSvg(30) : cuteClapBtnSvg(30));
+    const startX = 18 + Math.random() * 64;
+    const el = put(iconHtml, `left:${startX}%;bottom:20%;z-index:11;filter:drop-shadow(0 0 8px ${col})`);
     const dx = (Math.random() - 0.5) * 90;
     const dy = -(75 + Math.random() * 95);
-    const rot = (Math.random() - 0.5) * 420;
+    const rot = (Math.random() - 0.5) * 320;
     el.animate([
       {transform:'translate(0,0) scale(.35) rotate(0)',opacity:0},
       {transform:`translate(${dx*0.6}px,${dy*0.65}px) scale(1.25) rotate(${rot*0.6}deg)`,opacity:1,offset:.55},
@@ -2464,7 +2499,6 @@ async function push(partial){
   await writeRoomState(merged);
 }
 
-// 参加者が3択ボタンのうち1つを選んだときの処理（リアルタイム同期＋ボタン消滅）
 async function submitViewerReaction(typeIdx){
   if(HOST) return;
   if(drawInProgress || busy || drawn.length === 0 || seq <= 0) return;
@@ -2481,7 +2515,6 @@ async function submitViewerReaction(typeIdx){
     [key]: (reactions[key] || 0) + 1
   });
 
-  // 自分の押した分を即座に表示し、最終同期済みカウントも進める
   spawnReactionBurst(typeIdx, 1);
   reactions = nextReactions;
   lastRenderedReactions = { ...nextReactions };
@@ -2551,7 +2584,6 @@ async function draw(){
   const token = `${intro.id}:${pat.id}`;
   const nextSeq = seq + 1;
 
-  // 新しい抽選開始と同時に3択リアクションをリセット（前の回のボタンは消える）
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
   drawInProgress = true;
@@ -2587,7 +2619,6 @@ function restore(d){
   drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
   seq = norm.seq || 0;
   if(seq !== prevSeq && pickedReactionForSeq !== seq){
-    // 新しい回になったら参加者側の選択状態をリセット
     pickedReactionForSeq = -1;
   }
   cg = norm.cg?.n || 0;
@@ -2670,7 +2701,6 @@ function onRemote(d){
   if(Array.isArray(d.usedIntro)) usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
   if(Array.isArray(d.usedParty)) usedPartyIds = d.usedParty.filter(id => PARTY_PATTERNS.some(p=>p.id===id));
 
-  // リアクション数のリアルタイム同期反映（同一seqの時）
   if((Number(d.seq) || 0) === seq && d.reactions){
     applyReactionsDelta(d.reactions);
   }
@@ -2756,7 +2786,6 @@ function spawnKobanAndSparkles(layer){
   }
 }
 
-// ありがとう（🌈）連打 → フィーバー弾け → 初期状態へリセット
 let thanksTapCount = 0;
 let feverBurstLock = false;
 let lastThanksTapAt = 0;
@@ -2791,7 +2820,6 @@ function triggerThanksFeverBurst(layer){
     ],{duration:520,easing:'ease-out'});
   }
 
-  // 上限キャップ内で派手に弾けるバースト演出
   if(layer){
     const ring = putTo(layer, '', 'left:50%;top:46%;width:110px;height:110px;margin-left:-55px;margin-top:-55px;border-radius:50%;border:6px solid #ffffff;box-shadow:0 0 36px #fde047, inset 0 0 24px #fb7185;z-index:7');
     ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(4.2)',opacity:0}],{duration:760,easing:'ease-out',fill:'forwards'}).onfinish = () => ring.remove();
@@ -2814,7 +2842,6 @@ function triggerThanksFeverBurst(layer){
     }
   }
 
-  // フィーバー弾け後は初期状態にリセット
   setTimeout(() => {
     thanksTapCount = 0;
     feverBurstLock = false;
@@ -3147,13 +3174,14 @@ function setupNinjaStartBg(){
   $('#bgTrainTopRight').innerHTML = ninja('#34d399', 52, 0);
   $('#bgShurikenTrain').innerHTML = star('#fde047', 34);
 
-  // デコレーションアイコンの配置（アプリ世界観に合わせたカスタムSVG）
   if($('#cgBtnIcon')) $('#cgBtnIcon').innerHTML = star('#fb7185', 22);
   if($('#thanksBtnIcon')) $('#thanksBtnIcon').innerHTML = rainbowPrism(22);
   if($('#viewerThanksBtnIcon')) $('#viewerThanksBtnIcon').innerHTML = rainbowPrism(22);
-  if($('#rIcon0')) $('#rIcon0').innerHTML = sakuraPetal(16);
-  if($('#rIcon1')) $('#rIcon1').innerHTML = star('#fef08a', 16);
-  if($('#rIcon2')) $('#rIcon2').innerHTML = kunaiSvg(16);
+
+  // 可愛く加工した3種類のイラストボタン（❤️ 😊 👏 のみ）
+  if($('#rIcon0')) $('#rIcon0').innerHTML = cuteHeartBtnSvg(30);
+  if($('#rIcon1')) $('#rIcon1').innerHTML = cuteSmileBtnSvg(30);
+  if($('#rIcon2')) $('#rIcon2').innerHTML = cuteClapBtnSvg(30);
 
   const layer = $('#ninjaBgLayer');
   if(!layer) return;
@@ -3190,7 +3218,6 @@ function bindUI(){
 
   $('#go').onclick = draw;
 
-  // 参加者3択リアクションボタン
   document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = parseInt(btn.dataset.r, 10);
@@ -3330,10 +3357,10 @@ function bindUI(){
     if(busy || !canTriggerThanks()) return;
     if(!await requireHostAuth()) return;
     ensureAudio();
-    thanksUnlockedByHost = true;
     thanksSeq++;
-    await push({thanks:{n:thanksSeq, skip:skipMode, unlocked:true}, prizes, reactions, usedPatterns:usedPatternIds, usedIntro:usedIntroIds, usedParty:usedPartyIds});
+    thanksUnlockedByHost = true;
     enforceAuthState();
+    await push({thanks:{n:thanksSeq, skip:skipMode, unlocked:true}});
     celebrateThanks(skipMode);
   };
   if($('#viewerThanksBtn')){
@@ -3344,26 +3371,23 @@ function bindUI(){
     };
   }
   $('#party').onclick = closeParty;
-  if($('#thanksCloseHomeBtn')){
-    $('#thanksCloseHomeBtn').onclick = e => {
-      e.stopPropagation();
-      closeThanksParty();
-      if(HOST){
-        returnHostToLoginFromStart();
-      } else {
-        window.__openStartScreen();
-      }
-    };
-  }
   $('#thanksParty').addEventListener('pointerdown', onThanksStageTap);
+  $('#thanksCloseHomeBtn').onclick = e => {
+    e.stopPropagation();
+    closeThanksParty();
+  };
+  onkeydown = e => {
+    if(e.code === 'Escape'){
+      if($('#resetConfirmOv').classList.contains('open')) closeResetConfirm();
+      else closeParty();
+    }
+    if(e.code === 'Space' && isHostAuthenticated() && !busy && !$('#ov').classList.contains('open') && !$('#resetConfirmOv').classList.contains('open')){ e.preventDefault(); draw(); }
+  };
 }
 
 bindUI();
+renderPrizes();
 enforceAuthState();
-if(!HOST){
-  const initialLocal = loadLocalState();
-  if(initialLocal) restore(initialLocal);
-}
 startCloud();
 </script>
 </body>

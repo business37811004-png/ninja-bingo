@@ -717,6 +717,8 @@ body.host:not(.authed) #resetConfirmOv{
 }
 
 @media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.code-chip.l,.scene-spot,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-train,.light-rays,.arch-ninjas .tsum-wrap{animation:none}}
+.scene-spot,.scene-tag{display:none !important}
+.roam-ninja{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 </style>
 </head>
 <body class="started">
@@ -1880,7 +1882,7 @@ function applyPartyCheerDelta(nextCheer){
     trophy: Math.max(0, Number(nextCheer?.trophy) || 0)
   };
   const dc = Math.min(6, Math.max(0, safe.coin - (lastRenderedPartyCheer.coin || 0)));
-  const dm = Math.min(6, Math.max(0, safe.medal - (lastRenderedPartyCheer.medal || 0)));
+  const dm = Math.min(6, Math.max(0, safe.medal - (lastRenderedPartyCheer.medal) || 0));
   const dt = Math.min(6, Math.max(0, safe.trophy - (lastRenderedPartyCheer.trophy || 0)));
 
   if(dc > 0) spawnPartyCheerBurst('coin', dc);
@@ -1889,6 +1891,16 @@ function applyPartyCheerDelta(nextCheer){
 
   partyCheer = safe;
   lastRenderedPartyCheer = { ...safe };
+  updatePartyChoiceUi();
+}
+
+function resetPartyCounterUi(){
+  const d = getEffectivePrizeDenominator(0);
+  const b = $('#partyNthBadge');
+  if(b) b.textContent = d > 0 ? `🎉 0/${d}人目` : '🎉 0人目';
+  pickedPartyKindForCg = '';
+  partyCheer = { coin:0, medal:0, trophy:0 };
+  lastRenderedPartyCheer = { coin:0, medal:0, trophy:0 };
   updatePartyChoiceUi();
 }
 
@@ -2701,9 +2713,8 @@ function getCurrentPrizeSum(){
 }
 
 function getEffectivePrizeDenominator(currentCgCount = cg){
-  const curSum = getCurrentPrizeSum();
-  const baseTotal = Math.max(prizeInitialTotal || 0, curSum + Math.max(0, Number(currentCgCount) || 0));
-  return baseTotal > 0 ? Math.max(baseTotal, Number(currentCgCount) || 0) : 0;
+  if(!prizes.length) return 0;
+  return getCurrentPrizeSum() + Math.max(0, Number(currentCgCount) || 0);
 }
 
 function buildStateSnapshot(extra = {}){
@@ -2722,7 +2733,7 @@ function buildStateSnapshot(extra = {}){
     cg: { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1), totalPrizes: denom },
     thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost },
     prizes,
-    prizeInitialTotal: Math.max(prizeInitialTotal || 0, denom),
+    prizeInitialTotal: denom,
     bingoLogs,
     reactions,
     reachMap,
@@ -2778,7 +2789,7 @@ function normalizeState(raw){
   const normPrizes = normalizePrizes(raw.prizes);
   const sumNow = normPrizes.reduce((s, p) => s + (Number(p.qty) || 0), 0);
   const cgN = Number(raw.cg?.n) || 0;
-  const initTotal = Math.max(Number(raw.prizeInitialTotal) || 0, Number(raw.cg?.totalPrizes) || 0, sumNow + cgN);
+  const initTotal = normPrizes.length ? (sumNow + cgN) : 0;
   return {
     drawn: Array.isArray(raw.drawn) ? raw.drawn : [],
     seq: Number(raw.seq) || 0,
@@ -2791,7 +2802,7 @@ function normalizeState(raw){
       skip: !!raw.cg?.skip,
       pId: raw.cg?.pId || null,
       order: Math.max(1, Number(raw.cg?.order) || cgN || 1),
-      totalPrizes: Math.max(0, Number(raw.cg?.totalPrizes) || initTotal)
+      totalPrizes: initTotal
     },
     thanks: {
       n: Number(raw.thanks?.n) || 0,
@@ -3359,6 +3370,7 @@ function restore(d){
   usedPatternIds = norm.usedPatterns || [];
   usedIntroIds = norm.usedIntro || [];
   usedPartyIds = norm.usedParty || [];
+  if(!cg) resetPartyCounterUi();
   fx.innerHTML = '';
   if(drawn.length){ idle.style.display='none'; reveal(drawn[drawn.length-1], true); }
   else { card.style.display='none'; idle.style.display='flex'; }
@@ -3497,13 +3509,14 @@ function onRemote(d){
     celebrateThanks(!!d.thanks?.skip || isNoAnimActive());
   }
   const c = d.cg?.n || 0;
+  if(c < cg){ cg = c; closeParty(); resetPartyCounterUi(); }
   if(c > cg){
     cg = c;
     pickedPartyKindForCg = '';
     partyCheer = normalizePartyCheer(d.partyCheer);
     lastRenderedPartyCheer = { ...partyCheer };
     const orderNum = Math.max(1, Number(d.cg?.order) || c);
-    const totalP = Number(d.cg?.totalPrizes) || prizeInitialTotal || getEffectivePrizeDenominator(c);
+    const totalP = getEffectivePrizeDenominator(c);
     celebrate(!!d.cg?.skip || isNoAnimActive(), d.cg?.pId || null, orderNum, totalP);
   }
   if((d.seq||0) === seq) return;
@@ -3689,294 +3702,249 @@ function popSurpriseBalloon(balloon){
       p.animate([
         {transform:'translate(0,0) scale(.4)',opacity:1},
         {transform:`translate(${Math.cos(ang)*62}px,${Math.sin(ang)*62}px) rotate(360deg) scale(1.2)`,opacity:0}
-      ],{duration:640,easing:'ease-out',fill:'forwards'}).onfinish = () => p.remove();
+      ],{duration:620,easing:'ease-out',fill:'forwards'}).onfinish = () => p.remove();
     }
   }
 
   balloon.el.animate([
-    {transform:'scale(1)',opacity:1},
-    {transform:'scale(1.48)',opacity:0}
+    {transform:'translate(-50%,-50%) scale(1)',opacity:1},
+    {transform:'translate(-50%,-50%) scale(1.45)',opacity:0}
   ],{duration:220,fill:'forwards'}).onfinish = () => balloon.el.remove();
 
   const totalBalloons = surpriseBalloons.length;
   const poppedCount = surpriseBalloons.filter(b => b.popped).length;
-  const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
-  const revealUntil = Math.ceil((poppedCount / Math.max(1, totalBalloons)) * spans.length);
-  spans.forEach((sp, idx) => {
-    if(idx < revealUntil) sp.classList.add('revealed');
+  const enNodes = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
+  const targetReveal = Math.round((poppedCount / Math.max(1, totalBalloons)) * enNodes.length);
+  enNodes.forEach((node, idx) => {
+    if(idx < targetReveal) node.classList.add('revealed');
   });
 
   if(poppedCount >= totalBalloons && !surpriseFinaleTriggered){
-    triggerSlowEnglishAndFireworksFinale();
-  }
-}
-
-function triggerSlowEnglishAndFireworksFinale(){
-  surpriseFinaleTriggered = true;
-  const guidePill = $('#thanksGuidePill');
-  if(guidePill) guidePill.style.opacity = '0';
-
-  const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
-  spans.forEach((sp, idx) => {
-    setTimeout(() => {
-      sp.classList.add('revealed');
-      sp.animate([
-        {transform:'translateY(0) scale(1)'},
-        {transform:'translateY(-10px) scale(1.25)'},
-        {transform:'translateY(0) scale(1)'}
-      ],{duration:650,easing:'ease-in-out'});
-      playTone(523.25 + idx * 32, 'sine', 0.35, 0, 0.08);
-    }, idx * 140);
-  });
-
-  const jpFinale = $('#thanksJpFinale');
-  setTimeout(() => {
+    surpriseFinaleTriggered = true;
+    enNodes.forEach(node => node.classList.add('revealed'));
+    const jpFinale = $('#thanksJpFinale');
     if(jpFinale) jpFinale.classList.add('show');
-    SFX.thanksFanfare();
-    const layer = $('#thanksFx');
+    const guidePill = $('#thanksGuidePill');
+    if(guidePill) guidePill.style.opacity = '0';
+    SFX.comboFanfare();
     if(layer){
-      for(let i = 0; i < 6; i++){
-        setTimeout(() => launchSevenColorFirework(layer, 1.35), i * 380);
-      }
+      launchSevenColorFirework(layer, 1.35);
+      setTimeout(() => launchSevenColorFirework(layer, 1.4), 220);
       spawnArcadeShower(layer, 14);
     }
-  }, spans.length * 140 + 420);
-}
-
-function throwKunaiAtPoint(clientX, clientY){
-  const layer = $('#thanksFx');
-  if(!layer) return;
-  SFX.kunai();
-
-  const startX = window.innerWidth * 0.5;
-  const startY = window.innerHeight * 0.86;
-  const angleRad = Math.atan2(clientY - startY, clientX - startX);
-  const angleDeg = (angleRad * 180) / Math.PI + 45;
-
-  const k = putTo(layer, kunaiSvg(40), `left:${startX}px;top:${startY}px;margin-left:-20px;margin-top:-20px;z-index:8`);
-  k.animate([
-    {transform:`translate(0,0) rotate(${angleDeg}deg) scale(.85)`,opacity:1},
-    {transform:`translate(${clientX - startX}px,${clientY - startY}px) rotate(${angleDeg}deg) scale(1.15)`,opacity:1,offset:.82},
-    {transform:`translate(${clientX - startX}px,${clientY - startY}px) rotate(${angleDeg}deg) scale(.4)`,opacity:0}
-  ],{duration:260,easing:'cubic-bezier(.15,.85,.3,1)',fill:'forwards'}).onfinish = () => k.remove();
-
-  let hitBalloon = null;
-  let bestDist = 78;
-  for(const b of surpriseBalloons){
-    if(b.popped) continue;
-    const dist = Math.hypot(b.x - clientX, b.y - clientY);
-    if(dist < bestDist){
-      bestDist = dist;
-      hitBalloon = b;
-    }
-  }
-  if(hitBalloon){
-    setTimeout(() => popSurpriseBalloon(hitBalloon), 170);
   }
 }
 
 function handleSurpriseStageTap(e){
-  if(e.target.closest('#thanksCloseHomeBtn') || e.target.closest('.thanks-credit-box')) return;
+  const overlay = $('#thanksParty');
+  if(!overlay || !overlay.classList.contains('on')) return;
+  if(e.target && e.target.closest && e.target.closest('#thanksCloseHomeBtn')) return;
+
   unlockAudio(false);
-
-  const clientX = (typeof e.clientX === 'number' && e.clientX > 0) ? e.clientX : window.innerWidth * 0.5;
-  const clientY = (typeof e.clientY === 'number' && e.clientY > 0) ? e.clientY : window.innerHeight * 0.4;
-
-  throwKunaiAtPoint(clientX, clientY);
+  SFX.kunai();
 
   const now = Date.now();
-  surpriseTotalTaps++;
   surpriseTapTimestamps.push(now);
-  surpriseTapTimestamps = surpriseTapTimestamps.filter(ts => now - ts <= 1600);
+  surpriseTapTimestamps = surpriseTapTimestamps.filter(t => (now - t) <= 3200);
+  surpriseTotalTaps++;
 
   const layer = $('#thanksFx');
-  if(!layer) return;
+  const tapX = e.clientX || window.innerWidth * 0.5;
+  const tapY = e.clientY || window.innerHeight * 0.35;
 
-  if(surpriseTapTimestamps.length >= 6){
-    for(let i = 0; i < 3; i++){
-      setTimeout(() => launchSevenColorFirework(layer, 1.4), i * 140);
+  const activeBalloons = surpriseBalloons.filter(b => !b.popped);
+  let targetBalloon = null;
+  if(activeBalloons.length){
+    let bestDist = Infinity;
+    for(const b of activeBalloons){
+      const dx = b.x - tapX;
+      const dy = b.y - tapY;
+      const d = dx * dx + dy * dy;
+      if(d < bestDist){
+        bestDist = d;
+        targetBalloon = b;
+      }
     }
-    spawnArcadeShower(layer, 10);
-    playTone(1046.5, 'triangle', 0.22, 0, 0.14, 1567.98);
-    surpriseTapTimestamps = [];
-  } else if(surpriseTapTimestamps.length >= 3){
-    launchSevenColorFirework(layer, 1.15);
-    spawnArcadeShower(layer, 6);
-  } else if(surpriseTotalTaps % 2 === 1){
-    launchSevenColorFirework(layer, 0.9);
+  }
+
+  const destX = targetBalloon ? targetBalloon.x : tapX;
+  const destY = targetBalloon ? targetBalloon.y : tapY;
+
+  if(layer){
+    const startX = window.innerWidth * 0.5;
+    const startY = window.innerHeight - 64;
+    const angDeg = Math.atan2(destY - startY, destX - startX) * (180 / Math.PI) + 45;
+    const kunaiEl = putTo(layer, kunaiSvg(44), `left:${startX}px;top:${startY}px;margin-left:-22px;margin-top:-22px;z-index:8`);
+    kunaiEl.animate([
+      {transform:`translate(0,0) rotate(${angDeg}deg) scale(.8)`,opacity:1},
+      {transform:`translate(${destX - startX}px,${destY - startY}px) rotate(${angDeg}deg) scale(1.15)`,opacity:1}
+    ],{duration:220,easing:'cubic-bezier(.2,.9,.3,1)',fill:'forwards'}).onfinish = () => {
+      kunaiEl.remove();
+      if(targetBalloon && !targetBalloon.popped){
+        popSurpriseBalloon(targetBalloon);
+      }
+    };
+  } else if(targetBalloon){
+    popSurpriseBalloon(targetBalloon);
+  }
+
+  const tapsIn3Sec = surpriseTapTimestamps.length;
+  const intensity = Math.min(2.2, 0.7 + (tapsIn3Sec / 14) + Math.min(0.6, surpriseTotalTaps / 50));
+
+  if(layer){
+    const showerCount = Math.min(18, Math.max(2, Math.round(2 + intensity * 4.5)));
+    spawnArcadeShower(layer, showerCount);
+    if(tapsIn3Sec >= 3 || surpriseTotalTaps % 2 === 0){
+      launchSevenColorFirework(layer, Math.min(1.5, 0.75 + intensity * 0.35));
+    }
   }
 }
 
-let thanksFireworkTimer = null;
-
-function celebrate(quiet, prizeId = null, winnerOrder = null, totalPrizesOverride = null){
-  closeThanksParty();
-  const party = $('#party'), layer = $('#partyFx'), ns = $('#ns');
-  layer.innerHTML = ''; ns.innerHTML = '';
-
-  const orderNum = Math.max(1, Number(winnerOrder) || cg || 1);
-  const denomNum = totalPrizesOverride !== null
-    ? Math.max(0, Number(totalPrizesOverride) || 0)
-    : getEffectivePrizeDenominator(orderNum);
-  const badgeText = denomNum > 0 ? `🎉 ${orderNum}/${denomNum}人目` : `🎉 ${orderNum}人目`;
-  const nthBadge = $('#partyNthBadge');
-  if(nthBadge) nthBadge.textContent = badgeText;
-
-  const matchedPrize = prizeId ? prizes.find(p => p.id === prizeId) : null;
-  const subEl = $('#partySub');
-  if(subEl){
-    subEl.textContent = matchedPrize
-      ? `おめでとうございます！商品「${matchedPrize.name}」ゲット！`
-      : 'おめでとうございます';
-  }
-  updatePartyChoiceUi();
-  party.classList.add('on');
-  clearTimeout(partyT);
-
-  if(quiet){
-    stopBgm();
-    return;
-  }
-
-  startBgm('celebrate');
-  const pat = pickNextPartyPattern();
-  pat.run(ns, layer);
-  launchSevenColorFirework(layer, 1.3);
-  setTimeout(() => launchSevenColorFirework(layer, 1.45), 420);
-  spawnArcadeShower(layer, 10);
+function closeParty(){
+  $('#party').classList.remove('on');
+  clearInterval(partyT);
+  partyT = null;
+  stopBgm();
+  const layer = $('#partyFx');
+  if(layer) layer.innerHTML = '';
 }
 
-function celebrateThanks(quiet){
-  closeParty();
-  const overlay = $('#thanksParty'), layer = $('#thanksFx'), ninjasWrap = $('#thanksNinjas');
-  layer.innerHTML = '';
-  if(ninjasWrap){
-    ninjasWrap.innerHTML = D.map((d, idx) => `<div>${ninja(d[2], 62, idx)}</div>`).join('');
-  }
-  overlay.classList.add('on');
-  clearTimeout(thanksT);
-  if(thanksFireworkTimer){
-    clearInterval(thanksFireworkTimer);
-    thanksFireworkTimer = null;
-  }
+function closeThanksParty(){
+  $('#thanksParty').classList.remove('on');
+  clearInterval(thanksT);
+  thanksT = null;
   if(surpriseAnimFrame){
     cancelAnimationFrame(surpriseAnimFrame);
     surpriseAnimFrame = null;
   }
+  stopBgm();
+  const layer = $('#thanksFx');
+  if(layer) layer.innerHTML = '';
+  const bLayer = $('#thanksBalloonLayer');
+  if(bLayer) bLayer.innerHTML = '';
+}
 
-  if(quiet){
-    stopBgm();
-    const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
-    spans.forEach(sp => sp.classList.add('revealed'));
+function celebrate(quiet, wonPrizeId = null, orderNum = 1, totalPrizes = 0){
+  closeThanksParty();
+  const p = $('#party');
+  const layer = $('#partyFx');
+  const stageEl = $('#ns');
+  layer.innerHTML = '';
+  stageEl.innerHTML = '';
+
+  const nthBadge = $('#partyNthBadge');
+  if(nthBadge){
+    nthBadge.textContent = totalPrizes > 0 ? `🎉 ${orderNum}/${totalPrizes}人目` : `🎉 ${orderNum}人目`;
+  }
+
+  const wonPrize = wonPrizeId ? prizes.find(x => x.id === wonPrizeId) : null;
+  const subEl = $('#partySub');
+  if(subEl){
+    subEl.textContent = wonPrize ? `「${wonPrize.name}」獲得！おめでとうございます！` : 'おめでとうございます';
+  }
+
+  updatePartyChoiceUi();
+  p.classList.add('on');
+  clearInterval(partyT);
+  const noAnim = !!quiet || isNoAnimActive();
+
+  if(noAnim){
+    stageEl.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">${D.map((d,i)=>ninja(d[2],64,i)).join('')}</div>`;
+    return;
+  }
+
+  startBgm('celebrate');
+  const chosenPattern = pickNextPartyPattern();
+  chosenPattern.run(stageEl, layer);
+
+  launchSevenColorFirework(layer, 1.0);
+  spawnArcadeShower(layer, 8);
+  partyT = setInterval(() => {
+    launchSevenColorFirework(layer, 1.0);
+    spawnArcadeShower(layer, 6);
+  }, 1050);
+}
+
+function celebrateThanks(quiet){
+  closeParty();
+  const tp = $('#thanksParty');
+  const layer = $('#thanksFx');
+  layer.innerHTML = '';
+  tp.classList.add('on');
+  clearInterval(thanksT);
+  const noAnim = !!quiet || isNoAnimActive();
+
+  initSurpriseBalloonsAndEnglish();
+
+  if(noAnim){
+    document.querySelectorAll('#thanksEnglishRow .thanks-en-char').forEach(el => el.classList.add('revealed'));
     const jpFinale = $('#thanksJpFinale');
     if(jpFinale) jpFinale.classList.add('show');
     return;
   }
 
-  initSurpriseBalloonsAndEnglish();
-  startBgm('thanks');
   SFX.thanksFanfare();
-  launchSevenColorFirework(layer, 1.25);
+  startBgm('thanks');
+  launchSevenColorFirework(layer, 1.05);
   spawnArcadeShower(layer, 8);
-  thanksFireworkTimer = setInterval(() => {
-    if(!overlay.classList.contains('on')){
-      clearInterval(thanksFireworkTimer);
-      thanksFireworkTimer = null;
-      return;
-    }
-    launchSevenColorFirework(layer, 1.15);
-    spawnArcadeShower(layer, 4);
-  }, 1600);
-}
-
-function closeParty(){
-  $('#party').classList.remove('on');
-  $('#partyFx').innerHTML = '';
-  stopBgm();
-  clearTimeout(partyT);
-}
-
-function closeThanksParty(){
-  $('#thanksParty').classList.remove('on');
-  $('#thanksFx').innerHTML = '';
-  $('#thanksBalloonLayer').innerHTML = '';
-  stopBgm();
-  clearTimeout(thanksT);
-  if(thanksFireworkTimer){
-    clearInterval(thanksFireworkTimer);
-    thanksFireworkTimer = null;
-  }
-  if(surpriseAnimFrame){
-    cancelAnimationFrame(surpriseAnimFrame);
-    surpriseAnimFrame = null;
-  }
+  thanksT = setInterval(() => {
+    launchSevenColorFirework(layer, 1.0);
+    spawnArcadeShower(layer, 5);
+  }, 1350);
 }
 
 async function onBingo(){
   if(busy || !await requireHostAuth()) return;
   await unlockAudio(false);
 
-  const remote = await fetchLatestRemoteState();
-  if(remote){
-    if(Array.isArray(remote.prizes)) prizes = normalizePrizes(remote.prizes);
-    if(typeof remote.prizeInitialTotal === 'number'){
-      prizeInitialTotal = Math.max(prizeInitialTotal || 0, remote.prizeInitialTotal);
-    }
-    if(Array.isArray(remote.bingoLogs)) bingoLogs = normalizeBingoLogs(remote.bingoLogs);
-    if((Number(remote.cg?.n) || 0) > cg){
-      cg = Number(remote.cg.n) || 0;
+  if(!manualMode){
+    const remote = await fetchLatestRemoteState();
+    if(remote){
+      if(Array.isArray(remote.prizes)) prizes = normalizePrizes(remote.prizes);
+      if(Array.isArray(remote.bingoLogs)) bingoLogs = normalizeBingoLogs(remote.bingoLogs);
+      if((remote.cg?.n || 0) > cg) cg = remote.cg.n;
+      prizeInitialTotal = Math.max(prizeInitialTotal || 0, remote.prizeInitialTotal || 0, remote.cg?.totalPrizes || 0, getEffectivePrizeDenominator(cg));
     }
   }
 
-  let selectedPrize = null;
-  const availableIdx = prizes.findIndex(p => (Number(p.qty) || 0) > 0);
-  if(availableIdx >= 0){
-    const currentSum = getCurrentPrizeSum();
-    prizeInitialTotal = Math.max(prizeInitialTotal || 0, currentSum + cg);
-    prizes[availableIdx] = {
-      ...prizes[availableIdx],
-      qty: Math.max(0, (Number(prizes[availableIdx].qty) || 0) - 1)
-    };
-    selectedPrize = prizes[availableIdx];
-  } else {
-    prizeInitialTotal = Math.max(prizeInitialTotal || 0, getCurrentPrizeSum() + cg + 1);
+  const avail = prizes.filter(p => (Number(p.qty) || 0) > 0);
+  let wonPrize = null;
+  if(avail.length){
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    wonPrize = avail[a[0] % avail.length];
+    wonPrize.qty = Math.max(0, wonPrize.qty - 1);
+    renderPrizes();
   }
 
-  const nextCg = cg + 1;
-  const denominator = Math.max(prizeInitialTotal || 0, nextCg);
-  const nowStr = formatBingoTimestamp(new Date());
+  cg++;
+  const totalPrizesNow = getEffectivePrizeDenominator(cg);
+  prizeInitialTotal = totalPrizesNow;
+  const orderNum = totalPrizesNow > 0 ? Math.min(cg, totalPrizesNow) : cg;
 
-  bingoLogs = normalizeBingoLogs([
-    {
-      id: `b_${Date.now()}_${nextCg}`,
-      time: nowStr,
-      prize: selectedPrize ? selectedPrize.name : '',
-      drawnCount: drawn.length,
-      winnerOrder: nextCg,
-      totalPrizes: denominator
-    },
-    ...bingoLogs
-  ]);
+  const logEntry = {
+    id: `log_${Date.now()}_${cg}`,
+    time: formatBingoTimestamp(new Date()),
+    prize: wonPrize ? wonPrize.name : '',
+    drawnCount: drawn.length,
+    winnerOrder: orderNum,
+    totalPrizes: totalPrizesNow
+  };
+  bingoLogs = [logEntry, ...bingoLogs].slice(0, 100);
   renderBingoLogs();
-  renderPrizes();
 
-  cg = nextCg;
   pickedPartyKindForCg = '';
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  celebrate(skipMode, selectedPrize ? selectedPrize.id : null, nextCg, denominator);
+
+  celebrate(skipMode, wonPrize ? wonPrize.id : null, orderNum, totalPrizesNow);
+  enforceAuthState();
   await push({
-    cg: {
-      n: nextCg,
-      skip: skipMode,
-      pId: selectedPrize ? selectedPrize.id : null,
-      order: nextCg,
-      totalPrizes: denominator
-    },
-    partyCheer: { coin: 0, medal: 0, trophy: 0 },
+    cg: { n: cg, skip: skipMode, pId: wonPrize ? wonPrize.id : null, order: orderNum, totalPrizes: totalPrizesNow },
     prizes,
-    prizeInitialTotal: denominator,
-    bingoLogs
+    prizeInitialTotal: totalPrizesNow,
+    bingoLogs,
+    partyCheer: { coin: 0, medal: 0, trophy: 0 }
   });
 }
 
@@ -3984,526 +3952,661 @@ async function onThanks(){
   if(busy || !await requireHostAuth()) return;
   if(!canHostTriggerThanks()) return;
   await unlockAudio(false);
+  thanksSeq++;
   thanksUnlockedByHost = true;
-  const nextThanks = thanksSeq + 1;
-  thanksSeq = nextThanks;
+  enforceAuthState();
   celebrateThanks(skipMode);
-  await push({ thanks: { n: nextThanks, skip: skipMode, unlocked: true } });
+  await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
 }
 
 function render(){
-  const board = $('#board');
-  board.innerHTML = D.map((d,k) => {
-    const items = B.filter(b => b.k === k);
-    const hits = items.filter(b => drawn.some(x => x.id === b.id)).length;
-    return `<div class="pn ${hits ? 'has-hit' : ''}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}">
-      <h3><span>${d[0]}</span><span>${hits}/${items.length}</span></h3>
-      <div class="code-grid">${items.map((b, i) => {
-        const isD = drawn.some(x => x.id === b.id);
-        const isL = isD && drawn[drawn.length-1]?.id === b.id;
-        return `<button type="button" class="code-chip ${isD ? 'd' : ''} ${isL ? 'l' : ''}" data-code-id="${b.id}" title="${b.n} (${countryCode(b.n)})">${countryCode(b.n)}</button>`;
-      }).join('')}</div>
-    </div>`;
-  }).join('');
-
-  board.querySelectorAll('.code-chip').forEach(chip => {
-    chip.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const item = byId[chip.dataset.codeId];
-      if(!item) return;
-      if(HOST && manualMode){
-        handleManualChipToggle(item, false);
-      } else {
-        showFlagPeek(item);
-      }
-    });
-  });
-
+  const last = drawn[drawn.length-1];
+  const s = new Set(drawn.map(x => x.id));
   $('#cnt').textContent = drawn.length;
-  $('#tot').textContent = B.length;
-  renderOnlineCount();
   updateColorBadge();
+  $('#board').innerHTML = D.map((d,k) => {
+    const it = B.filter(x => x.k === k);
+    const hitCount = it.filter(x => s.has(x.id)).length;
+    return `<section class="pn ${hitCount ? 'has-hit' : ''}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}">
+      <h3><span>${d[0]}</span><span>${hitCount}/${it.length}</span></h3>
+      <div class="code-grid">${it.map(x => {
+        const isHit = s.has(x.id);
+        const isLast = last && last.id === x.id;
+        return `<button type="button" class="code-chip${isHit ? ' d' : ''}${isLast ? ' l' : ''}" data-id="${x.id}" title="${escapeHtml(x.n)} (${countryCode(x.n)})">${countryCode(x.n)}</button>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
   renderPrizes();
   renderBingoLogs();
   enforceAuthState();
 }
 
-function init(){
-  $('#rIcon0').innerHTML = cuteHeartBtnSvg(22);
-  $('#rIcon1').innerHTML = cuteSmileBtnSvg(22);
-  $('#rIcon2').innerHTML = cuteClapBtnSvg(22);
-  $('#cgBtnIcon').innerHTML = verticalKoban(18);
-  $('#thanksBtnIcon').innerHTML = rainbowPrism(18);
-  $('#viewerThanksBtnIcon').innerHTML = rainbowPrism(18);
+function buildNinjaBackgroundScene(){
+  const layer = $('#ninjaBgLayer');
+  if(!layer) return;
 
-  const spotTop = $('#spotTrainTop');
-  if(spotTop){
-    spotTop.innerHTML = `${ninja('#38bdf8', 46, 0)}<span class="scene-tag">忍術練習中！</span>${ninja('#fb7185', 46, 3)}`;
-  }
-  const spotLeft = $('#spotLeftMid');
-  if(spotLeft){
-    spotLeft.innerHTML = `${ninja('#facc15', 52, 1)}<span class="scene-tag">ごはん中🍙</span><div style="display:flex;gap:3px;margin-top:1px">${onigiriSvg(22)}${dangoSvg(22)}</div>`;
-  }
-  const spotRight = $('#spotRightMid');
-  if(spotRight){
-    spotRight.innerHTML = `${ninja('#34d399', 52, 2)}<span class="scene-tag">あそび中🎈</span><div style="display:flex;gap:3px;margin-top:1px">${balloonToySvg('#fb7185',22)}${balloonToySvg('#38bdf8',22)}</div>`;
-  }
-  const spotBL = $('#spotBottomLeft');
-  if(spotBL){
-    spotBL.innerHTML = `${ninja('#fb7185', 44, 0)}${ninja('#facc15', 44, 2)}<span class="scene-tag">修行＆休憩</span>`;
-  }
-  const spotBR = $('#spotBottomRight');
-  if(spotBR){
-    spotBR.innerHTML = `<span class="scene-tag">みんなで遊ぼう</span>${ninja('#38bdf8', 44, 1)}${ninja('#34d399', 44, 3)}`;
-  }
-  const bgShuriken = $('#bgShurikenTrain');
-  if(bgShuriken){
-    bgShuriken.innerHTML = star('#fde047', 34);
-  }
-  const bgLayer = $('#ninjaBgLayer');
-  if(bgLayer){
-    const floatSpecs = [
-      { left:'10%', dur:'7.5s', delay:'0s', html: sakuraPetal(22) },
-      { left:'26%', dur:'8.8s', delay:'1.4s', html: star('#fde047', 20) },
-      { left:'48%', dur:'7.2s', delay:'2.6s', html: onigiriSvg(20) },
-      { left:'72%', dur:'8.4s', delay:'0.9s', html: balloonToySvg('#38bdf8', 22) },
-      { left:'88%', dur:'7.9s', delay:'2.1s', html: sakuraPetal(22) }
-    ];
-    floatSpecs.forEach(sp => {
-      const el = document.createElement('div');
-      el.className = 'bg-float-item';
-      el.style.left = sp.left;
-      el.style.setProperty('--dur', sp.dur);
-      el.style.animationDelay = sp.delay;
-      el.innerHTML = sp.html;
-      bgLayer.appendChild(el);
-    });
+  const topTrain = $('#spotTrainTop');
+  if(topTrain){
+    topTrain.innerHTML = `${ninja('#fb7185', 42, 0)}${ninja('#38bdf8', 42, 1)}${ninja('#facc15', 42, 2)}${ninja('#34d399', 42, 3)}`;
   }
 
-  let secretTitleTaps = 0;
-  let secretTitleTimer = null;
-  const titleTrig = $('#titleSecretTrigger');
-  if(titleTrig){
-    titleTrig.addEventListener('click', () => {
-      secretTitleTaps++;
-      clearTimeout(secretTitleTimer);
-      secretTitleTimer = setTimeout(() => { secretTitleTaps = 0; }, 1200);
-      if(secretTitleTaps >= 5){
-        secretTitleTaps = 0;
-        setManualMode(!manualMode, true);
-      }
-    });
+  const leftMid = $('#spotLeftMid');
+  if(leftMid){
+    leftMid.innerHTML = `${ninja('#fb7185', 52, 2)}`;
   }
-  const exitManBtn = $('#exitManualBtn');
-  if(exitManBtn){
-    exitManBtn.addEventListener('click', () => setManualMode(false, true));
+
+  const rightMid = $('#spotRightMid');
+  if(rightMid){
+    rightMid.innerHTML = `${ninja('#38bdf8', 52, 3)}`;
   }
-  const loginManBtn = $('#loginManualFallbackBtn');
-  if(loginManBtn){
-    loginManBtn.addEventListener('click', () => {
-      if(!HOST){
-        document.body.classList.add('host');
+
+  const botLeft = $('#spotBottomLeft');
+  if(botLeft){
+    botLeft.innerHTML = `${ninja('#facc15', 54, 1)}${ninja('#fb7185', 44, 0)}`;
+  }
+
+  const botRight = $('#spotBottomRight');
+  if(botRight){
+    botRight.innerHTML = `${ninja('#34d399', 54, 3)}${ninja('#38bdf8', 44, 2)}`;
+  }
+
+  const shurikenTrain = $('#bgShurikenTrain');
+  if(shurikenTrain){
+    shurikenTrain.innerHTML = star('#fde047', 34);
+  }
+
+  const floatSpecs = [
+    { html: onigiriSvg(24), left: '12%', dur: '8.5s', delay: '0s' },
+    { html: dangoSvg(24), left: '84%', dur: '9.2s', delay: '1.5s' },
+    { html: sakuraPetal(20), left: '26%', dur: '7.4s', delay: '0.8s' },
+    { html: star('#fde047', 22), left: '72%', dur: '6.8s', delay: '2.2s' },
+    { html: sakuraPetal(18), left: '52%', dur: '7.9s', delay: '1.1s' },
+    { html: kunaiSvg(24), left: '64%', dur: '8.1s', delay: '3.6s' }
+  ];
+  floatSpecs.forEach(sp => {
+    const f = document.createElement('div');
+    f.className = 'bg-float-item';
+    f.style.cssText = `left:${sp.left};--dur:${sp.dur};animation-delay:${sp.delay}`;
+    f.innerHTML = sp.html;
+    layer.appendChild(f);
+  });
+}
+
+function startNinjaRoam(){
+  const layer = $('#ninjaBgLayer');
+  if(!layer) return;
+  layer.querySelectorAll('.roam-ninja').forEach(el => el.remove());
+
+  const SZ = 52;
+  const cols = ['#fb7185', '#38bdf8', '#facc15', '#34d399'];
+  const ninjas = cols.map((col, i) => {
+    const el = document.createElement('div');
+    el.className = 'roam-ninja';
+    el.innerHTML = ninja(col, SZ, i);
+    layer.appendChild(el);
+    return {
+      el,
+      col,
+      x: 0.14 + i * 0.22,
+      y: i % 2 === 0 ? 0.22 : 0.72,
+      dir: i % 2 === 0 ? 1 : -1
+    };
+  });
+
+  function boxBounds(){
+    const box = document.querySelector('.start-box');
+    const W = window.innerWidth || 360;
+    const H = window.innerHeight || 640;
+    if(!box) return { l: 0.2, r: 0.8, t: 0.35, b: 0.65, W, H };
+    const r = box.getBoundingClientRect();
+    const pad = 16;
+    return {
+      l: Math.max(0.06, (r.left - pad) / W),
+      r: Math.min(0.94, (r.right + pad) / W),
+      t: Math.max(0.12, (r.top - pad) / H),
+      b: Math.min(0.88, (r.bottom + pad) / H),
+      W,
+      H
+    };
+  }
+
+  function pickSafePoint(avoidPt){
+    const b = boxBounds();
+    for(let t = 0; t < 24; t++){
+      const x = 0.09 + Math.random() * 0.82;
+      const y = 0.14 + Math.random() * 0.74;
+      const inBox = (x > b.l - 0.06 && x < b.r + 0.06 && y > b.t - 0.06 && y < b.b + 0.06);
+      if(inBox) continue;
+      if(avoidPt){
+        const dx = x - avoidPt.x;
+        const dy = y - avoidPt.y;
+        if((dx * dx + dy * dy) < 0.035) continue;
       }
+      return { x, y };
+    }
+    return { x: Math.random() < 0.5 ? 0.12 : 0.88, y: Math.random() < 0.5 ? 0.18 : 0.78 };
+  }
+
+  ninjas.forEach((n, idx) => {
+    const p0 = pickSafePoint(null);
+    n.x = p0.x;
+    n.y = p0.y;
+    const W = window.innerWidth || 360;
+    const H = window.innerHeight || 640;
+    n.el.style.transform = `translate(${n.x * W - SZ/2}px, ${n.y * H - SZ/2}px)`;
+
+    (async () => {
+      await wait(idx * 240);
+      while(document.body.contains(n.el)){
+        const s = $('#startScreen');
+        if(s && s.classList.contains('hide')){
+          await wait(700);
+          continue;
+        }
+        const W2 = window.innerWidth || 360;
+        const H2 = window.innerHeight || 640;
+        const dest = pickSafePoint({ x: n.x, y: n.y });
+        const sx = n.x * W2 - SZ / 2;
+        const sy = n.y * H2 - SZ / 2;
+        const ex = dest.x * W2 - SZ / 2;
+        const ey = dest.y * H2 - SZ / 2;
+        const mx = (sx + ex) / 2;
+        const my = (sy + ey) / 2;
+        const dir = ex >= sx ? 1 : -1;
+        n.dir = dir;
+
+        const r = Math.random();
+        try{
+          if(r < 0.24){
+            await n.el.animate([
+              { transform: `translate(${sx}px, ${sy}px) scaleX(${dir}) scaleY(1)` },
+              { transform: `translate(${sx}px, ${sy + 4}px) scaleX(${dir * 1.12}) scaleY(0.84)`, offset: 0.15 },
+              { transform: `translate(${mx}px, ${Math.min(sy, ey) - 62}px) scaleX(${dir}) scaleY(1.08)`, offset: 0.52 },
+              { transform: `translate(${ex}px, ${ey}px) scaleX(${dir}) scaleY(1)` }
+            ], { duration: 1050, easing: 'cubic-bezier(.25,.8,.3,1)', fill: 'forwards' }).finished;
+          } else if(r < 0.48){
+            const h1x = sx + (ex - sx) * 0.33, h1y = sy + (ey - sy) * 0.33 - 26;
+            const h2x = sx + (ex - sx) * 0.66, h2y = sy + (ey - sy) * 0.66 - 26;
+            await n.el.animate([
+              { transform: `translate(${sx}px, ${sy}px) scaleX(${dir})` },
+              { transform: `translate(${h1x}px, ${h1y}px) scaleX(${dir}) rotate(${dir * 8}deg)`, offset: 0.25 },
+              { transform: `translate(${mx}px, ${my}px) scaleX(${dir})`, offset: 0.5 },
+              { transform: `translate(${h2x}px, ${h2y}px) scaleX(${dir}) rotate(${dir * -8}deg)`, offset: 0.75 },
+              { transform: `translate(${ex}px, ${ey}px) scaleX(${dir})` }
+            ], { duration: 1120, easing: 'ease-in-out', fill: 'forwards' }).finished;
+          } else if(r < 0.68){
+            await n.el.animate([
+              { transform: `translate(${sx}px, ${sy}px) scaleX(${dir}) skewX(0deg)` },
+              { transform: `translate(${mx}px, ${my - 10}px) scaleX(${dir}) skewX(${-dir * 16}deg)`, offset: 0.45 },
+              { transform: `translate(${ex}px, ${ey}px) scaleX(${dir}) skewX(0deg)` }
+            ], { duration: 680, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' }).finished;
+          } else if(r < 0.84){
+            await n.el.animate([
+              { transform: `translate(${sx}px, ${sy}px) rotate(0deg) scale(1)` },
+              { transform: `translate(${mx}px, ${Math.min(sy, ey) - 48}px) rotate(${dir * 180}deg) scale(1.12)`, offset: 0.5 },
+              { transform: `translate(${ex}px, ${ey}px) rotate(${dir * 360}deg) scale(1)` }
+            ], { duration: 960, easing: 'ease-in-out', fill: 'forwards' }).finished;
+          } else {
+            await n.el.animate([
+              { transform: `translate(${sx}px, ${sy}px) rotate(0deg)` },
+              { transform: `translate(${mx}px, ${my - 18}px) rotate(${dir * 14}deg)`, offset: 0.4 },
+              { transform: `translate(${ex}px, ${ey + 6}px) rotate(${dir * 82}deg)`, offset: 0.68 },
+              { transform: `translate(${ex}px, ${ey - 8}px) rotate(${dir * -12}deg)`, offset: 0.86 },
+              { transform: `translate(${ex}px, ${ey}px) rotate(0deg)` }
+            ], { duration: 1200, easing: 'ease-out', fill: 'forwards' }).finished;
+          }
+        }catch(_){}
+
+        n.x = dest.x;
+        n.y = dest.y;
+        await wait(240 + Math.random() * 480);
+      }
+    })();
+  });
+}
+
+function buildSurpriseNinjas(){
+  const box = $('#thanksNinjas');
+  if(!box) return;
+  box.innerHTML = D.map((d, idx) => ninja(d[2], 58, idx)).join('');
+}
+
+function injectButtonIcons(){
+  const r0 = $('#rIcon0');
+  const r1 = $('#rIcon1');
+  const r2 = $('#rIcon2');
+  if(r0) r0.innerHTML = cuteHeartBtnSvg(21);
+  if(r1) r1.innerHTML = cuteSmileBtnSvg(21);
+  if(r2) r2.innerHTML = cuteClapBtnSvg(21);
+
+  const cgIcon = $('#cgBtnIcon');
+  if(cgIcon) cgIcon.innerHTML = trophyBadge(22);
+
+  const thIcon = $('#thanksBtnIcon');
+  if(thIcon) thIcon.innerHTML = rainbowPrism(22);
+
+  const vThIcon = $('#viewerThanksBtnIcon');
+  if(vThIcon) vThIcon.innerHTML = rainbowPrism(22);
+}
+
+let secretTapCount = 0;
+let secretTapTimer = null;
+function handleSecretTitleTap(){
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    setManualMode(!manualMode, true);
+    SFX.reveal();
+  }
+}
+
+async function init(){
+  $('#tot').textContent = B.length;
+  injectButtonIcons();
+  buildNinjaBackgroundScene();
+  startNinjaRoam();
+  buildSurpriseNinjas();
+
+  const titleEl = $('#titleSecretTrigger');
+  if(titleEl) titleEl.addEventListener('click', handleSecretTitleTap);
+  const exitManualBtn = $('#exitManualBtn');
+  if(exitManualBtn) exitManualBtn.addEventListener('click', () => setManualMode(false, true));
+  const loginManualFallbackBtn = $('#loginManualFallbackBtn');
+  if(loginManualFallbackBtn){
+    loginManualFallbackBtn.addEventListener('click', () => {
       setManualMode(true, false);
+      SFX.reveal();
     });
   }
 
-  if(!HOST){
-    document.body.classList.add('started');
-    document.body.classList.remove('home-mode');
-    const s = $('#startScreen');
-    if(s){
-      s.classList.add('hide');
-      s.style.display = 'none';
-      s.style.pointerEvents = 'none';
-    }
-  }
+  $('#board').addEventListener('click', async (e) => {
+    const chip = e.target.closest('.code-chip');
+    if(!chip) return;
+    const item = byId[chip.dataset.id];
+    if(!item) return;
 
-  const localCache = loadLocalState();
-  if(localCache){
-    presenceMap = mergePresence(presenceMap, localCache.presence, Date.now());
-    reachMap = normalizeReachMap(localCache.reachMap, presenceMap, Date.now());
-    isMyReach = !!reachMap[myClientId];
-    updateReachButtonUi();
-    renderOnlineCount();
-    drawn = localCache.drawn.map(i => byId[i]).filter(Boolean);
-    seq = localCache.seq || 0;
-    cg = localCache.cg?.n || 0;
-    thanksSeq = localCache.thanks?.n || 0;
-    thanksUnlockedByHost = !!localCache.thanks?.unlocked;
-    prizes = localCache.prizes || [];
-    prizeInitialTotal = Math.max(localCache.prizeInitialTotal || 0, localCache.cg?.totalPrizes || 0, getEffectivePrizeDenominator(cg));
-    bingoLogs = localCache.bingoLogs || [];
-    reactions = normalizeReactions(localCache.reactions);
-    lastRenderedReactions = { ...reactions };
-    partyCheer = normalizePartyCheer(localCache.partyCheer);
-    lastRenderedPartyCheer = { ...partyCheer };
-    usedPatternIds = localCache.usedPatterns || [];
-    usedIntroIds = localCache.usedIntro || [];
-    usedPartyIds = localCache.usedParty || [];
-    if(localCache.manualMode && (HOST || manualParam)){
-      manualMode = true;
-      window.__MANUAL_MODE = true;
-      document.body.classList.add('manual-mode');
-      if($('#manualModeToggle')) $('#manualModeToggle').checked = true;
-      if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = true;
+    if(manualMode){
+      await handleManualChipToggle(item, false);
+    } else {
+      await unlockAudio(false);
+      showFlagPeek(item);
     }
-    if(drawn.length){
-      idle.style.display = 'none';
-      reveal(drawn[drawn.length - 1], true);
-    }
-  }
-  render();
-  enforceAuthState();
+  });
 
-  $('#go').onclick = draw;
-  $('#cg').onclick = onBingo;
-  $('#thanksBtn').onclick = onThanks;
-  $('#viewerThanksBtn').onclick = async () => {
-    if(!canViewerTriggerThanks()) return;
-    await unlockAudio(false);
-    celebrateThanks(isNoAnimActive());
-  };
+  if(manualMode){
+    document.body.classList.add('manual-mode');
+    if($('#manualModeToggle')) $('#manualModeToggle').checked = true;
+    if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = true;
+  }
 
   document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.r);
-      if(!Number.isNaN(idx)) submitViewerReaction(idx);
+      const idx = Number(btn.dataset.r) || 0;
+      submitViewerReaction(idx);
     });
   });
+
   const reachBtn = $('#reachBtn');
   if(reachBtn){
     reachBtn.addEventListener('click', toggleViewerReach);
   }
 
   document.querySelectorAll('#partyChoiceBar .party-choice-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    btn.addEventListener('click', () => {
       const kind = btn.dataset.kind;
-      if(kind) submitPartyChoice(kind);
+      submitPartyChoice(kind);
     });
   });
 
-  $('#partyCloseBtn').onclick = (e) => {
-    e.stopPropagation();
-    closeParty();
-  };
-  $('#thanksCloseHomeBtn').onclick = (e) => {
-    e.stopPropagation();
-    closeThanksParty();
-  };
-  $('#thanksMainStage').addEventListener('click', handleSurpriseStageTap);
+  const thanksMainStage = $('#thanksMainStage');
+  if(thanksMainStage){
+    thanksMainStage.addEventListener('pointerdown', handleSurpriseStageTap);
+  }
 
-  $('#hostHomeBtn').onclick = async () => {
-    if(!await requireHostAuth()) return;
-    closeParty();
-    closeThanksParty();
-    if(window.__openStartScreen) window.__openStartScreen();
-  };
-  $('#viewerHomeBtn').onclick = () => {
-    closeParty();
-    closeThanksParty();
-    if(window.__openStartScreen) window.__openStartScreen();
-  };
-
-  $('#reset').onclick = async () => {
-    if(busy || !drawn.length || !await requireHostAuth()) return;
-    $('#resetConfirmOv').classList.add('open');
-  };
-  $('#cancelResetBtn').onclick = () => {
-    $('#resetConfirmOv').classList.remove('open');
-  };
-  $('#confirmResetBtn').onclick = async () => {
-    $('#resetConfirmOv').classList.remove('open');
-    if(busy || !await requireHostAuth()) return;
-    await unlockAudio(false);
-    closeParty();
-    closeThanksParty();
-    drawn = [];
-    seq = 0;
-    cg = 0;
-    thanksSeq = 0;
-    thanksUnlockedByHost = false;
-    pickedReactionForSeq = -1;
-    pickedPartyKindForCg = '';
-    reactions = { s0: 0, s1: 0, s2: 0 };
-    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-    partyCheer = { coin: 0, medal: 0, trophy: 0 };
-    lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-    reachMap = {};
-    isMyReach = false;
-    updateReachButtonUi();
-    usedPatternIds = [];
-    usedIntroIds = [];
-    usedPartyIds = [];
-    card.style.display = 'none';
-    idle.style.display = 'flex';
-    fx.innerHTML = '';
-    updateReactionDockVisibility();
+  const localSeed = loadLocalState();
+  if(localSeed){
+    restore(localSeed);
+  } else {
     render();
-    await push({
-      drawn:[], seq:0, ball:null, anim:null,
-      cg:{ n:0, skip:skipMode, pId:null, order:1, totalPrizes:getEffectivePrizeDenominator(0) },
-      thanks:{ n:0, skip:skipMode, unlocked:false },
-      prizes,
-      prizeInitialTotal: getEffectivePrizeDenominator(0),
-      bingoLogs,
-      reactions:{ s0:0, s1:0, s2:0 },
-      reachMap:{},
-      partyCheer:{ coin:0, medal:0, trophy:0 },
-      usedPatterns:[], usedIntro:[], usedParty:[]
-    });
+  }
+  enforceAuthState();
+
+  if(!APPWRITE_CFG?.endpoint || !APPWRITE_CFG?.projectId || APPWRITE_CFG.projectId === 'YOUR_PROJECT_ID'){
+    st(manualMode ? 'マニュアル' : '設定待ち');
+    setViewerSyncText(manualMode ? 'マニュアル（オフライン）' : '未設定');
+    return;
+  }
+
+  const appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+  const { Client, Account, TablesDB, Databases } = appwrite;
+
+  const setupStore = (activeClient) => {
+    if(typeof TablesDB === 'function'){
+      useTables = true;
+      store = new TablesDB(activeClient);
+    } else {
+      useTables = false;
+      store = new Databases(activeClient);
+    }
   };
 
-  $('#gear').onclick = async () => {
-    if(!await requireHostAuth()) return;
-    renderPrizes();
-    renderBingoLogs();
-    $('#ov').classList.add('open');
-  };
-  $('#closeOv').onclick = () => $('#ov').classList.remove('open');
-
-  $('#manualModeToggle').onchange = (e) => {
-    setManualMode(!!e.target.checked, true);
-  };
-  $('#viewerManualModeToggle').onchange = (e) => {
-    setManualMode(!!e.target.checked, true);
-  };
-
-  $('#copyBingoLogBtn').onclick = async () => {
-    if(!bingoLogs.length) return;
-    const text = bingoLogs.map((item, idx) => {
-      const order = item.winnerOrder || (bingoLogs.length - idx);
-      const denom = Number(item.totalPrizes) || 0;
-      const orderStr = denom > 0 ? `${order}/${denom}人目` : `${order}人目`;
-      return `${orderStr} | ${item.time} | ${item.prize || 'ビンゴ達成'} (${item.drawnCount || 0}マス目)`;
-    }).join('\n');
+  const startRealtimeAndSync = async () => {
     try{
-      await navigator.clipboard.writeText(text);
-      const btn = $('#copyBingoLogBtn');
-      if(btn){
-        const prev = btn.textContent;
-        btn.textContent = 'コピー完了！';
-        setTimeout(() => { btn.textContent = prev; }, 1200);
+      const row = await readRoomRow();
+      applyRow(row);
+    }catch(e){
+      const msg = String(e?.message || e?.code || '');
+      if(msg.includes('not found') || msg.includes('404')){
+        hasRow = false;
+        const seed = loadLocalState() || buildStateSnapshot();
+        restore(seed);
+        if(HOST && isHostAuthenticated()){
+          await writeRoomState(seed);
+        }
+      } else {
+        st(manualMode ? 'マニュアル' : '同期待機');
+        setViewerSyncText(manualMode ? 'マニュアルモード' : '接続待機中');
       }
-    }catch(_){}
-  };
-
-  $('#clearBingoLogBtn').onclick = async () => {
-    bingoLogs = [];
-    renderBingoLogs();
-    await syncPrizesState();
-  };
-
-  $('#viewerGear').onclick = () => $('#viewerOv').classList.add('open');
-  $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
-
-  $('#hostSoundToggle').onchange = async (e) => {
-    soundEnabled = !!e.target.checked;
-    if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-    if(!soundEnabled) stopBgm();
-    else await unlockAudio(true);
-  };
-  $('#viewerSoundToggle').onchange = async (e) => {
-    soundEnabled = !!e.target.checked;
-    if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
-    if(!soundEnabled) stopBgm();
-    else await unlockAudio(true);
-  };
-
-  $('#allowEarlyThanksToggle').onchange = (e) => {
-    allowEarlyThanks = !!e.target.checked;
-    enforceAuthState();
-  };
-
-  document.querySelectorAll('#colorModes button').forEach(b => b.onclick = () => {
-    document.querySelectorAll('#colorModes button').forEach(x => x.classList.remove('on'));
-    b.classList.add('on');
-    colorMode = b.dataset.c;
-    updateColorBadge();
-  });
-
-  $('#skipAnim').onchange = async e => {
-    skipMode = e.target.checked;
-    if($('#viewerNoAnimToggle')) $('#viewerNoAnimToggle').checked = skipMode;
-    saveLocalState(buildStateSnapshot());
-    if(await requireHostAuth()) await push({ skip: skipMode });
-  };
-  $('#viewerNoAnimToggle').onchange = e => {
-    if(e.target.checked){
-      closeParty();
-      closeThanksParty();
     }
-  };
 
-  const addPrizeFromForm = async () => {
-    const nameEl = $('#prizeNameInput');
-    const qtyEl = $('#prizeQtyInput');
-    const name = (nameEl?.value || '').trim();
-    const qty = Math.max(0, parseInt(qtyEl?.value, 10) || 0);
-    if(!name) return;
-    const existingIdx = prizes.findIndex(p => p.name === name);
-    if(existingIdx >= 0){
-      prizes[existingIdx] = {
-        ...prizes[existingIdx],
-        qty: (Number(prizes[existingIdx].qty) || 0) + qty
-      };
-    } else {
-      prizes.push({
-        id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
-        name,
-        qty
-      });
-    }
-    prizeInitialTotal = Math.max(prizeInitialTotal || 0, getCurrentPrizeSum() + cg);
-    if(nameEl) nameEl.value = '';
-    if(qtyEl) qtyEl.value = '10';
-    renderPrizes();
-    await syncPrizesState();
-  };
+    sendPresenceHeartbeat(true);
 
-  $('#prizeAddBtn').onclick = addPrizeFromForm;
-  $('#prizeForm').onsubmit = (e) => { e.preventDefault(); addPrizeFromForm(); };
+    const ch = useTables
+      ? `tablesdb.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`
+      : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
 
-  $('#prizeList').onclick = async (e) => {
-    const row = e.target.closest('.prize-row');
-    if(!row) return;
-    const idx = Number(row.dataset.idx);
-    if(Number.isNaN(idx) || !prizes[idx]) return;
-    if(e.target.classList.contains('p-inc')){
-      prizes[idx].qty = (Number(prizes[idx].qty) || 0) + 1;
-      prizeInitialTotal = Math.max(prizeInitialTotal || 0, getCurrentPrizeSum() + cg);
-    } else if(e.target.classList.contains('p-dec')){
-      prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
-    } else if(e.target.classList.contains('p-del')){
-      prizes.splice(idx, 1);
-    } else {
-      return;
-    }
-    renderPrizes();
-    await syncPrizesState();
-  };
-
-  window.addEventListener('storage', (e) => {
-    if(e.key === STORAGE_KEY && e.newValue){
-      try{
-        const nextObj = normalizeState(JSON.parse(e.newValue));
-        onRemote(nextObj);
-      }catch(_){}
-    }
-  });
-}
-
-async function initAppwrite(existingClient = null, existingAccount = null, existingAppwrite = null){
-  const appwrite = existingAppwrite || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-  client = existingClient || new appwrite.Client()
-    .setEndpoint(APPWRITE_CFG.endpoint)
-    .setProject(APPWRITE_CFG.projectId);
-  account = existingAccount || new appwrite.Account(client);
-
-  if(appwrite.TablesDB){
-    store = new appwrite.TablesDB(client);
-    useTables = true;
-  } else {
-    store = new appwrite.Databases(client);
-    useTables = false;
-  }
-
-  if(HOST){
-    await verifyActiveHostSession();
-    if(!isHost && !manualMode){
-      st('未認証');
-      return;
-    }
-  } else {
-    isHost = false;
-    setViewerSyncText(manualMode ? 'マニュアル同期' : '同期中');
-  }
-
-  try{
-    const row = await readRoomRow();
-    applyRow(row);
-    if(HOST && isHost) st(manualMode ? 'マニュアル' : '運営');
-    if(!HOST) setViewerSyncText(manualMode ? 'マニュアル同期' : '同期中');
-  }catch(e){
-    const msg = String(e?.message || e?.code || '');
-    if(msg.includes('not found') || msg.includes('404')){
-      hasRow = false;
-      if(HOST && isHost){
-        await writeRoomState(buildStateSnapshot());
-        st(manualMode ? 'マニュアル' : '運営');
-      } else if(!HOST){
-        setViewerSyncText('待機中');
-      }
-    } else {
-      if(HOST && isHost) st('ローカル動作中');
-      if(!HOST) setViewerSyncText('ローカル表示');
-    }
-  }
-
-  await sendPresenceHeartbeat(true);
-
-  if(!window.__BINGO_REALTIME_SUBSCRIBED && typeof client.subscribe === 'function'){
-    window.__BINGO_REALTIME_SUBSCRIBED = true;
-    const channels = [
-      `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`,
-      `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`
-    ];
     try{
-      client.subscribe(channels, (res) => {
-        if(res && res.payload) applyRow(res.payload);
+      client.subscribe(ch, res => {
+        if(!res?.payload) return;
+        const ev = Array.isArray(res.events) ? res.events.join(',') : '';
+        if(ev.includes('.delete')){
+          hasRow = false;
+          first = false;
+          drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
+          bingoLogs = [];
+          reactions = { s0:0, s1:0, s2:0 };
+          lastRenderedReactions = { s0:0, s1:0, s2:0 };
+          pickedReactionForSeq = -1;
+          isMyReach = false;
+          reachMap = {};
+          updateReachButtonUi();
+          partyCheer = { coin:0, medal:0, trophy:0 };
+          lastRenderedPartyCheer = { coin:0, medal:0, trophy:0 };
+          pickedPartyKindForCg = '';
+          usedPatternIds = [];
+          usedIntroIds = [];
+          usedPartyIds = [];
+          presenceMap = { [myClientId]: Date.now() };
+          renderOnlineCount();
+          saveLocalState(buildStateSnapshot());
+          closeParty(); closeThanksParty();
+          fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
+          render();
+          return;
+        }
+        applyRow(res.payload);
       });
     }catch(_){}
-  }
 
-  if(!window.__BINGO_POLL_TIMER){
-    window.__BINGO_POLL_TIMER = setInterval(async () => {
-      if(document.visibilityState === 'hidden') return;
+    setInterval(async () => {
       if(HOST && !isHostAuthenticated() && !manualMode) return;
-      renderOnlineCount();
+      if(!store || syncWriteLock) return;
       try{
         const row = await readRoomRow();
         applyRow(row);
       }catch(_){}
-      await sendPresenceHeartbeat(false);
-    }, 3000);
+    }, 3500);
+
+    setInterval(() => {
+      sendPresenceHeartbeat(false);
+    }, 45000);
+
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible'){
+        sendPresenceHeartbeat(true);
+      }
+    });
+  };
+
+  window.__onHostLoginSuccess = async function(authedClient, authedAccount){
+    client = authedClient;
+    account = authedAccount;
+    setupStore(client);
+    const ok = await verifyActiveHostSession();
+    if(ok){
+      st(manualMode ? 'マニュアル' : '運営');
+      await startRealtimeAndSync();
+    }
+  };
+
+  client = new Client().setEndpoint(APPWRITE_CFG.endpoint).setProject(APPWRITE_CFG.projectId);
+  account = new Account(client);
+  setupStore(client);
+
+  if(HOST){
+    const ok = await verifyActiveHostSession();
+    if(ok){
+      st(manualMode ? 'マニュアル' : '運営');
+      await startRealtimeAndSync();
+    } else {
+      st(manualMode ? 'マニュアル' : '未認証');
+      if(manualMode) await startRealtimeAndSync();
+    }
+  } else {
+    isHost = false;
+    enforceAuthState();
+    await startRealtimeAndSync();
   }
 }
 
-window.__onHostLoginSuccess = async function(authedClient, authedAccount, appwriteMod){
-  isHost = true;
-  window.__HOST_AUTH_STATE = 'authenticated';
-  enforceAuthState();
-  st('運営');
-  await initAppwrite(authedClient, authedAccount, appwriteMod);
-  await sendPresenceHeartbeat(true);
+$('#go').onclick = draw;
+$('#cg').onclick = onBingo;
+$('#thanksBtn').onclick = onThanks;
+$('#viewerThanksBtn').onclick = async () => {
+  if(!canViewerTriggerThanks()) return;
+  await unlockAudio(false);
+  celebrateThanks(isNoAnimActive());
 };
 
-window.addEventListener('pagehide', () => {
-  if(reactionFlushTimer || reachFlushTimer){
-    flushReactionAndReachBatch();
+$('#hostHomeBtn').onclick = async () => {
+  await unlockAudio(false);
+  closeParty();
+  closeThanksParty();
+  card.style.display = 'none';
+  fx.innerHTML = '';
+  idle.style.display = 'flex';
+};
+$('#viewerHomeBtn').onclick = async () => {
+  await unlockAudio(false);
+  closeParty();
+  closeThanksParty();
+  if(window.__openStartScreen) window.__openStartScreen();
+};
+$('#thanksCloseHomeBtn').onclick = async () => {
+  await unlockAudio(false);
+  closeThanksParty();
+  if(!HOST && window.__openStartScreen){
+    window.__openStartScreen();
   }
-  if(partyCheerFlushTimer){
-    flushPartyCheerBatch();
-  }
-});
+};
 
-document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible'){
-    renderOnlineCount();
-    sendPresenceHeartbeat(true);
+$('#gear').onclick = async () => {
+  if(!await requireHostAuth()) return;
+  renderPrizes();
+  renderBingoLogs();
+  if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+  $('#ov').classList.add('open');
+};
+$('#closeOv').onclick = () => $('#ov').classList.remove('open');
+
+$('#viewerGear').onclick = () => {
+  if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+  if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+  $('#viewerOv').classList.add('open');
+};
+$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+
+const manualModeToggleEl = $('#manualModeToggle');
+if(manualModeToggleEl){
+  manualModeToggleEl.onchange = () => {
+    setManualMode(manualModeToggleEl.checked, true);
+  };
+}
+const viewerManualModeToggleEl = $('#viewerManualModeToggle');
+if(viewerManualModeToggleEl){
+  viewerManualModeToggleEl.onchange = () => {
+    setManualMode(viewerManualModeToggleEl.checked, true);
+  };
+}
+
+$('#hostSoundToggle').onchange = async () => {
+  soundEnabled = $('#hostSoundToggle').checked;
+  if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+  if(soundEnabled){
+    await unlockAudio(true);
+    if($('#party').classList.contains('on')) startBgm('celebrate');
+    if($('#thanksParty').classList.contains('on')) startBgm('thanks');
   } else {
-    if(reactionFlushTimer || reachFlushTimer){
-      flushReactionAndReachBatch();
-    }
-    if(partyCheerFlushTimer){
-      flushPartyCheerBatch();
-    }
+    stopBgm();
   }
-});
+};
+$('#viewerSoundToggle').onchange = async () => {
+  soundEnabled = $('#viewerSoundToggle').checked;
+  if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
+  if(soundEnabled){
+    await unlockAudio(true);
+    if($('#party').classList.contains('on')) startBgm('celebrate');
+    if($('#thanksParty').classList.contains('on')) startBgm('thanks');
+  } else {
+    stopBgm();
+  }
+};
 
-init();
-initAppwrite().catch(() => {});
+$('#allowEarlyThanksToggle').onchange = () => {
+  allowEarlyThanks = $('#allowEarlyThanksToggle').checked;
+  enforceAuthState();
+};
+
+const addPrizeFromForm = async () => {
+  if(!await requireHostAuth()) return;
+  const nameInput = $('#prizeNameInput');
+  const qtyInput = $('#prizeQtyInput');
+  const name = nameInput.value.trim();
+  const qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+  if(!name) return;
+  prizes.push({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, qty });
+  nameInput.value = '';
+  qtyInput.value = '10';
+  renderPrizes();
+  enforceAuthState();
+  await syncPrizesState();
+};
+$('#prizeAddBtn').onclick = addPrizeFromForm;
+$('#prizeForm').onsubmit = (e) => { e.preventDefault(); addPrizeFromForm(); };
+
+$('#prizeList').onclick = async (e) => {
+  if(!await requireHostAuth()) return;
+  const row = e.target.closest('.prize-row');
+  if(!row) return;
+  const idx = Number(row.dataset.idx);
+  if(Number.isNaN(idx) || !prizes[idx]) return;
+  if(e.target.classList.contains('p-dec')){
+    prizes[idx].qty = Math.max(0, prizes[idx].qty - 1);
+  } else if(e.target.classList.contains('p-inc')){
+    prizes[idx].qty = Math.min(999, prizes[idx].qty + 1);
+  } else if(e.target.classList.contains('p-del')){
+    prizes.splice(idx, 1);
+  } else {
+    return;
+  }
+  renderPrizes();
+  enforceAuthState();
+  await syncPrizesState();
+};
+
+$('#copyBingoLogBtn').onclick = async () => {
+  if(!bingoLogs.length) return;
+  const text = bingoLogs.map((x, idx) => {
+    const order = x.winnerOrder || (bingoLogs.length - idx);
+    const denom = Number(x.totalPrizes) || 0;
+    const ordTxt = denom > 0 ? `${order}/${denom}人目` : `${order}人目`;
+    return `${x.time} | ${ordTxt} | ${x.prize || 'ビンゴ達成'} (${x.drawnCount}マス目)`;
+  }).join('\n');
+  try{
+    await navigator.clipboard.writeText(text);
+    const btn = $('#copyBingoLogBtn');
+    const old = btn.textContent;
+    btn.textContent = 'コピー完了！';
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  }catch(_){}
+};
+
+$('#clearBingoLogBtn').onclick = async () => {
+  if(!await requireHostAuth()) return;
+  bingoLogs = [];
+  renderBingoLogs();
+  await syncPrizesState();
+};
+
+$('#colorModes').onclick = e => {
+  const b = e.target.closest('[data-c]');
+  if(!b) return;
+  colorMode = b.dataset.c;
+  $('#colorModes .on')?.classList.remove('on');
+  b.classList.add('on');
+  updateColorBadge();
+};
+$('#skipAnim').onchange = () => {
+  skipMode = $('#skipAnim').checked;
+};
+$('#reset').onclick = async () => {
+  if(busy || !await requireHostAuth()) return;
+  $('#resetConfirmOv').classList.add('open');
+};
+$('#cancelResetBtn').onclick = () => $('#resetConfirmOv').classList.remove('open');
+$('#confirmResetBtn').onclick = async () => {
+  $('#resetConfirmOv').classList.remove('open');
+  if(busy || !await requireHostAuth()) return;
+  drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
+  prizeInitialTotal = getCurrentPrizeSum();
+  bingoLogs = [];
+  reactions = { s0:0, s1:0, s2:0 };
+  lastRenderedReactions = { s0:0, s1:0, s2:0 };
+  pickedReactionForSeq = -1;
+  isMyReach = false;
+  reachMap = {};
+  updateReachButtonUi();
+  partyCheer = { coin:0, medal:0, trophy:0 };
+  lastRenderedPartyCheer = { coin:0, medal:0, trophy:0 };
+  pickedPartyKindForCg = '';
+  usedPatternIds = [];
+  usedIntroIds = [];
+  usedPartyIds = [];
+  presenceMap = { [myClientId]: Date.now() };
+  renderOnlineCount();
+  closeParty(); closeThanksParty();
+  resetPartyCounterUi();
+  fx.innerHTML = ''; card.style.display = 'none'; idle.style.display = 'flex';
+  render();
+  await writeRoomState(buildStateSnapshot(), manualMode);
+};
+$('#partyCloseBtn').onclick = () => {
+  closeParty();
+  if(!HOST && window.__openStartScreen){
+    window.__openStartScreen();
+  }
+};
+
+$('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
+$('#viewerOv').onclick = e => { if(e.target === $('#viewerOv')) $('#viewerOv').classList.remove('open'); };
+$('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) $('#resetConfirmOv').classList.remove('open'); };
+
+init().catch(e => {
+  st(manualMode ? 'マニュアル' : 'エラー');
+  if(window.__showErr) window.__showErr('Init Error: ' + (e && e.message ? e.message : String(e)));
+});
 </script>
 </body>
 </html>

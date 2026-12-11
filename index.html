@@ -1371,6 +1371,45 @@ window.addEventListener('unhandledrejection', function(e){
     }
   }
 
+  // config.js の各種キー名ゆらぎ・未設定を吸収して補完するヘルパー
+  window.__normalizeAppwriteCfg = function(rawCfg){
+    const raw = (rawCfg && typeof rawCfg === 'object') ? rawCfg : {};
+    const urlParams = new URLSearchParams(window.location.search);
+    const endpoint = String(
+      raw.endpoint || raw.APPWRITE_ENDPOINT || raw.apiEndpoint || 'https://cloud.appwrite.io/v1'
+    ).trim();
+    const projectId = String(
+      raw.projectId || raw.APPWRITE_PROJECT_ID || raw.project || ''
+    ).trim();
+    const databaseId = String(
+      raw.databaseId || raw.APPWRITE_DATABASE_ID || raw.dbId || 'default'
+    ).trim();
+    const collectionId = String(
+      urlParams.get('collectionId') ||
+      raw.collectionId ||
+      raw.APPWRITE_COLLECTION_ID ||
+      raw.tableId ||
+      raw.collection ||
+      'ninja_bingo'
+    ).trim();
+    const hostEmail = String(
+      raw.hostEmail || raw.ADMIN_EMAIL || raw.email || ''
+    ).trim();
+    const roomId = String(
+      raw.roomId || 'BUS1'
+    ).trim();
+
+    return {
+      ...raw,
+      endpoint,
+      projectId,
+      databaseId,
+      collectionId,
+      hostEmail,
+      roomId
+    };
+  };
+
   function applyLockedGate(){
     if(!window.location.hash.includes('host')) return;
     if(window.__MANUAL_MODE){
@@ -1430,15 +1469,20 @@ window.addEventListener('unhandledrejection', function(e){
     }
 
     var cfg = window.__APPWRITE_CFG;
-    if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
+    if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail || !cfg.collectionId){
       try{
         var cfgMod = await import('./config.js');
-        cfg = cfgMod && cfgMod.default ? cfgMod.default : cfg;
-        if(cfg) window.__APPWRITE_CFG = cfg;
+        var rawLoaded = cfgMod && cfgMod.default ? cfgMod.default : cfgMod;
+        cfg = window.__normalizeAppwriteCfg({ ...(cfg || {}), ...(rawLoaded || {}) });
+        window.__APPWRITE_CFG = cfg;
       }catch(_){}
+    } else {
+      cfg = window.__normalizeAppwriteCfg(cfg);
+      window.__APPWRITE_CFG = cfg;
     }
+
     if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
-      setStatusText('設定（config.js）が読み込まれていません。リロードするかマニュアルモードをご利用ください。');
+      setStatusText('設定（config.js の endpoint / projectId / hostEmail）を確認してください。');
       running = false;
       return;
     }
@@ -1446,6 +1490,7 @@ window.addEventListener('unhandledrejection', function(e){
     try{
       if(btnEl){ btnEl.disabled = true; btnEl.textContent = '認証中...'; }
       var appwrite = window.__APPWRITE_MOD || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+      window.__APPWRITE_MOD = appwrite;
       var client = new appwrite.Client()
         .setEndpoint(cfg.endpoint)
         .setProject(cfg.projectId);
@@ -1645,16 +1690,16 @@ function getInitialRoomId(){
     const saved = sessionStorage.getItem(ROOM_STORAGE_KEY);
     if(saved === 'BUS1' || saved === 'BUS2') return saved;
   }catch(_){}
-  if(RAW_APPWRITE_CFG.roomId === 'BUS1' || RAW_APPWRITE_CFG.roomId === 'BUS2'){
+  if(RAW_APPWRITE_CFG && (RAW_APPWRITE_CFG.roomId === 'BUS1' || RAW_APPWRITE_CFG.roomId === 'BUS2')){
     return RAW_APPWRITE_CFG.roomId;
   }
   return 'BUS1';
 }
 
-const APPWRITE_CFG = {
-  ...RAW_APPWRITE_CFG,
+const APPWRITE_CFG = window.__normalizeAppwriteCfg({
+  ...(RAW_APPWRITE_CFG || {}),
   roomId: getInitialRoomId()
-};
+});
 window.__APPWRITE_CFG = APPWRITE_CFG;
 
 const HOST = window.location.hash.includes('host');
@@ -1881,7 +1926,10 @@ async function selectRoom(nextRoomId){
     resubscribeRealtime();
     try{
       const row = await readRoomRow();
-      if(row && row.data) await applyRow(row);
+      if(row && row.data){
+        hasRow = true;
+        await applyRow(row);
+      }
       setViewerSyncBadge('ok', '自動同期ON');
     }catch(_){
       setViewerSyncBadge('warn', '自動同期中…');
@@ -3508,1486 +3556,1263 @@ const PATTERNS = [
   }},
   { id:'P39', onlyColor:null, async run(b){
     SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,64,0),'left:50%;top:28%;transform:translateX(-50%);z-index:5');
-    await n.animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-24px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:620,fill:'forwards'}).finished;
+    await n.animate([{transform:'translateX(-50%) translateY(0)'},{transform:'translateX(-50%) translateY(-24px)'},{transform:'translateX(-50%) translateY(0)'}],{duration:540}).finished;
     n.remove();
   }},
   { id:'P40', onlyColor:null, async run(b){
-    SFX.reveal(); stageFlash('#fde047', 0.45); shockwave('50%','42%','#fde047',3.5);
-    const col = D[b.k][2]; const n = put(ninja(col,68,3),'left:50%;top:28%;transform:translateX(-50%);z-index:6');
-    await wait(680); n.remove();
+    SFX.drum(); const col = D[b.k][2]; const n = put(ninja(col,66,2),'left:50%;top:28%;transform:translateX(-50%);z-index:5');
+    shockwave('50%','45%','#fde047',3.2);
+    await wait(600); n.remove();
   }},
   { id:'P41', onlyColor:null, async run(b){
-    SFX.pop(); shockwave('50%','46%','#38bdf8',3.4);
-    await wait(680);
+    SFX.pop(); const col = D[b.k][2];
+    const n = put(ninja(col,68,0),'left:50%;top:28%;transform:translateX(-50%);z-index:5');
+    shockwave('50%','42%',col,3.0);
+    await wait(620); n.remove();
   }},
   { id:'P42', onlyColor:null, async run(b){
-    SFX.drum(); shockwave('50%','45%','#fb7185',3.0);
-    await wait(640);
+    SFX.cheer(); const col = D[b.k][2]; const buddy = D[(b.k+2)%4][2];
+    const a = put(ninja(col,62,3),'left:24%;top:28%;z-index:5');
+    const c = put(ninja(buddy,62,3),'right:24%;top:28%;z-index:5');
+    await wait(640); a.remove(); c.remove();
   }},
   { id:'P43', onlyColor:null, async run(b){
-    SFX.reveal(); stageFlash('#ffffff', 0.55); shockwave('50%','45%','#fde047',4.2);
-    const g = put('','left:50%;top:26%;transform:translateX(-50%);z-index:6');
-    g.innerHTML = partySquadHtml(52, false);
-    await wait(780); g.remove();
+    SFX.pop(); const col = D[b.k][2]; const n = put(ninja(col,66,2),'left:50%;top:28%;transform:translateX(-50%);z-index:5');
+    shockwave('50%','44%',col,3.4);
+    await wait(620); n.remove();
   }}
 ];
 
-function isPatternCompatible(p, colorIdx){
-  return p.onlyColor === null || p.onlyColor === colorIdx;
-}
-
-function pickUniquePatternForColor(colorIdx){
-  let candidates = PATTERNS.filter(p => isPatternCompatible(p, colorIdx) && !usedPatternIds.includes(p.id));
-  if(!candidates.length){
-    usedPatternIds = [];
-    candidates = PATTERNS.filter(p => isPatternCompatible(p, colorIdx));
-  }
-  const chosen = candidates[Math.floor(Math.random() * candidates.length)] || PATTERNS[0];
-  if(!usedPatternIds.includes(chosen.id)) usedPatternIds.push(chosen.id);
-  return chosen;
-}
-
-const PARTY_PATTERNS = [
-  { id:'C01', async run(hostEl, fxEl){
-    SFX.comboFanfare();
-    for(let i=0;i<16;i++){ const k=putTo(fxEl,verticalKoban(36),`left:${10+i*5.5}%;top:-36px;z-index:2`);
-      k.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${(window.innerHeight||700)+40}px) rotate(720deg)`,opacity:1}],{duration:1600+(i%5)*180,delay:i*45,fill:'forwards'}); }
-    await wait(600);
+const PARTY_CELEBRATIONS = [
+  { id:'B01', render(nsEl, fxEl){
+    nsEl.innerHTML = partySquadHtml(52, true);
+    for(let i = 0; i < 42; i++){
+      const c = ['#fb7185','#38bdf8','#34d399','#facc15','#c084fc','#ffffff'][i % 6];
+      const d = putTo(fxEl, '', `left:${Math.random()*100}%;top:-12px;width:${8+Math.random()*7}px;height:${11+Math.random()*9}px;background:${c};border-radius:3px;border:1px solid #fff`);
+      d.animate([
+        {transform:'translate(0,0) rotate(0deg)',opacity:1},
+        {transform:`translate(${(Math.random()-0.5)*160}px,105vh) rotate(${480+Math.random()*480}deg)`,opacity:0.9}
+      ],{duration:1900+Math.random()*1400,delay:Math.random()*650,easing:'cubic-bezier(.25,.7,.4,1)',fill:'forwards'}).onfinish = () => d.remove();
+    }
   }},
-  { id:'C02', async run(hostEl, fxEl){
-    SFX.comboFanfare();
-    for(let i=0;i<14;i++){ const p=putTo(fxEl,sakuraPetal(28),`left:${5+i*7}%;top:-28px;z-index:2`);
-      p.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*140}px,${(window.innerHeight||700)+30}px) rotate(640deg)`,opacity:1}],{duration:1700+(i%4)*160,delay:i*50,fill:'forwards'}); }
-    await wait(600);
+  { id:'B02', render(nsEl, fxEl){
+    nsEl.innerHTML = `<div style="position:relative;display:flex;align-items:center;justify-content:center;gap:14px">
+      ${trophyBadge(68)}
+      ${partySquadHtml(46, true)}
+    </div>`;
+    for(let i = 0; i < 16; i++){
+      const kEl = putTo(fxEl, verticalKoban(34), `left:${6+Math.random()*88}%;top:-26px`);
+      kEl.animate([
+        {transform:'translateY(0) rotate(0deg) scale(.8)',opacity:0},
+        {transform:'translateY(45vh) rotate(360deg) scale(1.2)',opacity:1,offset:.5},
+        {transform:'translateY(102vh) rotate(720deg) scale(.9)',opacity:0}
+      ],{duration:2000+Math.random()*900,delay:i*75,fill:'forwards'}).onfinish = () => kEl.remove();
+    }
   }},
-  { id:'C03', async run(hostEl, fxEl){
-    SFX.comboFanfare();
-    for(let i=0;i<14;i++){ const col=SEVEN_RAINBOW[i%SEVEN_RAINBOW.length]; const s=putTo(fxEl,star(col,34),`left:${8+i*6.8}%;top:-34px;z-index:2`);
-      s.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(${(window.innerHeight||700)+40}px) rotate(900deg)`,opacity:1}],{duration:1550+(i%4)*150,delay:i*45,fill:'forwards'}); }
-    await wait(600);
+  { id:'B03', render(nsEl, fxEl){
+    nsEl.innerHTML = partySquadHtml(52, true);
+    const centers = [{x:22,y:26,c:'#fb7185'},{x:78,y:24,c:'#38bdf8'},{x:50,y:20,c:'#facc15'},{x:30,y:46,c:'#34d399'},{x:70,y:44,c:'#c084fc'}];
+    centers.forEach((pt, cIdx) => {
+      for(let i = 0; i < 12; i++){
+        const ang = (i / 12) * Math.PI * 2;
+        const stEl = putTo(fxEl, star(pt.c, 24), `left:${pt.x}%;top:${pt.y}%;margin-left:-12px;margin-top:-12px`);
+        stEl.animate([
+          {transform:'translate(0,0) scale(.2)',opacity:0},
+          {transform:`translate(${Math.cos(ang)*95}px,${Math.sin(ang)*95}px) rotate(360deg) scale(1.2)`,opacity:1,offset:.6},
+          {transform:`translate(${Math.cos(ang)*125}px,${Math.sin(ang)*125+30}px) rotate(540deg) scale(.4)`,opacity:0}
+        ],{duration:1300,delay:cIdx*260,easing:'ease-out',fill:'forwards'}).onfinish = () => stEl.remove();
+      }
+    });
   }},
-  { id:'C04', async run(hostEl, fxEl){
-    SFX.comboFanfare();
-    for(let i=0;i<14;i++){ const b=putTo(fxEl,`<div style="width:46px;height:56px;border-radius:50%;background:${SEVEN_RAINBOW[i%SEVEN_RAINBOW.length]};border:2.5px solid #fff"></div>`,`left:${6+i*7}%;bottom:-70px;z-index:2`);
-      b.animate([{transform:'translateY(0)',opacity:1},{transform:`translateY(-${(window.innerHeight||700)+100}px)`,opacity:1}],{duration:1850+(i%4)*150,delay:i*55,fill:'forwards'}); }
-    await wait(600);
+  { id:'B04', render(nsEl, fxEl){
+    nsEl.innerHTML = partySquadHtml(52, true);
+    for(let i = 0; i < 28; i++){
+      const p = putTo(fxEl, sakuraPetal(26), `left:${Math.random()*100}%;top:-20px`);
+      p.animate([
+        {transform:'translate(0,0) rotate(0deg) scale(.7)',opacity:0},
+        {transform:`translate(${(Math.random()-0.5)*150}px,52vh) rotate(360deg) scale(1.2)`,opacity:1,offset:.5},
+        {transform:`translate(${(Math.random()-0.5)*220}px,105vh) rotate(720deg) scale(.85)`,opacity:0}
+      ],{duration:2200+Math.random()*1100,delay:i*55,fill:'forwards'}).onfinish = () => p.remove();
+    }
+  }},
+  { id:'B05', render(nsEl, fxEl){
+    nsEl.innerHTML = partySquadHtml(52, true);
+    for(let i = 0; i < 14; i++){
+      const c = ['#fb7185','#38bdf8','#34d399','#facc15'][i % 4];
+      const bEl = putTo(fxEl, `<div style="width:36px;height:44px;border-radius:50%;background:${c};border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.3)"></div>`, `left:${8+Math.random()*84}%;bottom:-55px`);
+      bEl.animate([
+        {transform:'translateY(0) scale(.85)',opacity:0},
+        {transform:`translate(${(Math.random()-0.5)*60}px,-112vh) scale(1.1)`,opacity:1}
+      ],{duration:2400+Math.random()*900,delay:i*110,easing:'ease-out',fill:'forwards'}).onfinish = () => bEl.remove();
+    }
+  }},
+  { id:'B06', render(nsEl, fxEl){
+    nsEl.innerHTML = partySquadHtml(52, true);
+    const cols = ['#fb7185','#38bdf8','#34d399','#facc15'];
+    for(let i = 0; i < 16; i++){
+      const stEl = putTo(fxEl, star(cols[i % 4], 34), `left:${Math.random()*100}%;top:-30px`);
+      stEl.animate([
+        {transform:'translate(0,0) rotate(0deg) scale(.5)',opacity:0},
+        {transform:`translate(${(Math.random()-0.5)*140}px,105vh) rotate(720deg) scale(1.25)`,opacity:1}
+      ],{duration:1600+Math.random()*900,delay:i*75,fill:'forwards'}).onfinish = () => stEl.remove();
+    }
   }}
 ];
 
-function pickNextPartyPattern(){
-  let unused = PARTY_PATTERNS.filter(p => !usedPartyIds.includes(p.id));
-  if(!unused.length){ usedPartyIds = []; unused = PARTY_PATTERNS; }
+function pickNextPartyCelebration(){
+  let unused = PARTY_CELEBRATIONS.filter(p => !usedPartyIds.includes(p.id));
+  if(!unused.length){ usedPartyIds = []; unused = PARTY_CELEBRATIONS; }
   const chosen = unused[Math.floor(Math.random() * unused.length)];
   usedPartyIds.push(chosen.id);
   return chosen;
 }
 
-const bEl = $('#board');
-bEl.innerHTML = D.map((d,k) => {
-  const list = B.filter(x => x.k === k);
-  return `<div class="pn" id="p${k}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}">
-    <h3><span>${escapeHtml(d[0])}</span><span id="pc${k}">0/${list.length}</span></h3>
-    <div class="code-grid">${list.map(x => `<button type="button" class="code-chip" id="b${x.id}" data-id="${x.id}" title="${escapeHtml(x.n)}">${escapeHtml(countryCode(x.n))}</button>`).join('')}</div>
-  </div>`;
-}).join('');
-$('#tot').textContent = B.length;
+function getPoolForColorMode(mode){
+  const undrawn = B.filter(x => !drawn.some(y => y.id === x.id));
+  if(mode === 'all') return undrawn;
+  const targetK = Number(mode);
+  const filtered = undrawn.filter(x => x.k === targetK);
+  return filtered.length ? filtered : undrawn;
+}
+
+function pickUniquePatternForColor(k){
+  const allowed = PATTERNS.filter(p => p.onlyColor === null || p.onlyColor === k);
+  let unused = allowed.filter(p => !usedPatternIds.includes(p.id));
+  if(!unused.length){
+    usedPatternIds = [];
+    unused = allowed;
+  }
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  usedPatternIds.push(chosen.id);
+  return chosen;
+}
+
+function parseAnimToken(token){
+  if(!token) return null;
+  if(token.includes(':')){
+    const [introId, patId] = token.split(':');
+    return {
+      intro: INTRO_PATTERNS.find(p => p.id === introId) || INTRO_PATTERNS[0],
+      pat: PATTERNS.find(p => p.id === patId) || PATTERNS[0]
+    };
+  }
+  return {
+    intro: INTRO_PATTERNS[0],
+    pat: PATTERNS.find(p => p.id === token) || PATTERNS[0]
+  };
+}
 
 function escapeHtml(s){
   return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 }
 
-function getActiveReachCount(){
-  const now = Date.now();
-  let count = 0;
-  if(reachMap && typeof reachMap === 'object'){
-    Object.entries(reachMap).forEach(([cid, entry]) => {
-      if(!entry) return;
-      const isOn = typeof entry === 'object' ? !!entry.on : !!entry;
-      const ts = typeof entry === 'object' ? Number(entry.ts || 0) : now;
-      if(isOn && (now - ts <= PRESENCE_ACTIVE_MS)){
-        count++;
-      }
-    });
-  }
-  return count;
+function formatDateTimeJp(isoOrDate){
+  const dt = isoOrDate ? new Date(isoOrDate) : new Date();
+  if(Number.isNaN(dt.getTime())) return '';
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  const hh = String(dt.getHours()).padStart(2, '0');
+  const mm = String(dt.getMinutes()).padStart(2, '0');
+  const ss = String(dt.getSeconds()).padStart(2, '0');
+  return `${y}/${m}/${d} ${hh}:${mm}:${ss}`;
 }
 
-function getActiveOnlineCount(){
-  const now = Date.now();
-  const activeIds = new Set();
-  if(presenceMap && typeof presenceMap === 'object'){
-    Object.entries(presenceMap).forEach(([cid, ts]) => {
-      if(typeof ts === 'number' && (now - ts) <= PRESENCE_ACTIVE_MS){
-        activeIds.add(cid);
-      }
-    });
-  }
-  activeIds.add(myClientId);
-  return Math.min(ONLINE_MAX, Math.max(1, activeIds.size));
-}
-
-function updateOnlineAndReachUi(){
-  const oEl = $('#onlineCnt');
-  if(oEl) oEl.textContent = String(getActiveOnlineCount());
-  const rEl = $('#reachCnt');
-  if(rEl) rEl.textContent = String(getActiveReachCount());
-  const rBtn = $('#reachBtn');
-  if(rBtn){
-    rBtn.classList.toggle('active', !!isMyReach);
-    rBtn.setAttribute('aria-pressed', isMyReach ? 'true' : 'false');
-    rBtn.textContent = isMyReach ? '🔥 リーチ中！' : 'リーチ！';
-  }
+function isHostAuthenticated(){
+  return HOST && (window.__HOST_AUTH_STATE === 'authenticated' || manualMode);
 }
 
 function updateReactionDockVisibility(){
   const dock = $('#reactionDock');
   if(!dock) return;
-  const partyOpen = !!$('#party')?.classList.contains('on');
-  const thanksOpen = !!$('#thanksParty')?.classList.contains('on');
-  const cardVisible = card.style.display === 'flex';
-  const show = !HOST && !partyOpen && !thanksOpen && !drawInProgress && (cardVisible || drawn.length > 0);
+  const partyOpen = $('#party')?.classList.contains('on');
+  const thanksOpen = $('#thanksParty')?.classList.contains('on');
+  const show = !HOST && drawn.length > 0 && !drawInProgress && !partyOpen && !thanksOpen;
   dock.classList.toggle('visible', show);
 }
 
-async function flushReactionDelta(){
-  clearTimeout(reactionFlushTimer);
-  reactionFlushTimer = null;
-  const d0 = pendingReactionDelta.s0 || 0;
-  const d1 = pendingReactionDelta.s1 || 0;
-  const d2 = pendingReactionDelta.s2 || 0;
-  pendingReactionDelta = { s0: 0, s1: 0, s2: 0 };
-  if(d0 === 0 && d1 === 0 && d2 === 0) return;
-
-  const nextReactions = {
-    s0: Math.max(0, Number(reactions.s0) || 0) + d0,
-    s1: Math.max(0, Number(reactions.s1) || 0) + d1,
-    s2: Math.max(0, Number(reactions.s2) || 0) + d2
-  };
-  reactions = nextReactions;
-  lastRenderedReactions = { ...nextReactions };
-  await writeRoomState(buildStateSnapshot({ reactions: nextReactions }), true);
+function updateReachButtonUi(){
+  const btn = $('#reachBtn');
+  if(!btn) return;
+  btn.classList.toggle('active', isMyReach);
+  btn.setAttribute('aria-pressed', isMyReach ? 'true' : 'false');
+  btn.textContent = isMyReach ? 'リーチ中！' : 'リーチ！';
 }
 
-async function flushReachUpdate(){
-  clearTimeout(reachFlushTimer);
-  reachFlushTimer = null;
-  if(!pendingReachUpdate) return;
-  const upd = pendingReachUpdate;
-  pendingReachUpdate = null;
+function updateOnlineAndReachStats(){
+  const now = Date.now();
+  const activeIds = Object.entries(presenceMap || {})
+    .filter(([, ts]) => (now - Number(ts || 0)) <= PRESENCE_ACTIVE_MS)
+    .map(([cid]) => cid);
 
-  const nextReachMap = { ...(reachMap || {}) };
-  if(upd.on){
-    nextReachMap[myClientId] = { on: true, ts: Date.now() };
-  } else {
-    delete nextReachMap[myClientId];
+  if(!activeIds.includes(myClientId)){
+    activeIds.push(myClientId);
   }
-  reachMap = nextReachMap;
-  updateOnlineAndReachUi();
-  await writeRoomState(buildStateSnapshot({ reachMap: nextReachMap }), true);
+  const onlineCount = Math.min(ONLINE_MAX, Math.max(1, activeIds.length));
+
+  const activeSet = new Set(activeIds);
+  const reachCount = Object.entries(reachMap || {})
+    .filter(([cid, flagVal]) => Boolean(flagVal) && (activeSet.has(cid) || cid === myClientId))
+    .length;
+
+  const onlineEl = $('#onlineCnt');
+  const reachEl = $('#reachCnt');
+  if(onlineEl) onlineEl.textContent = String(onlineCount);
+  if(reachEl) reachEl.textContent = String(reachCount);
 }
 
-function initReactionIcons(){
-  const r0 = $('#rIcon0');
-  const r1 = $('#rIcon1');
-  const r2 = $('#rIcon2');
-  if(r0) r0.innerHTML = cuteHeartBtnSvg(20);
-  if(r1) r1.innerHTML = cuteSmileBtnSvg(20);
-  if(r2) r2.innerHTML = cuteClapBtnSvg(20);
-
-  const tb = $('#thanksBtnIcon');
-  const vtb = $('#viewerThanksBtnIcon');
-  if(tb) tb.innerHTML = heartOrb('#fb7185', 18);
-  if(vtb) vtb.innerHTML = heartOrb('#fb7185', 16);
-}
-
-document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
-  btn.addEventListener('click', async () => {
-    const idx = Number(btn.dataset.r);
-    if(![0, 1, 2].includes(idx)) return;
-    if(pickedReactionForSeq === seq) return;
-    pickedReactionForSeq = seq;
-
-    await unlockAudio(false);
-    playTone(idx === 0 ? 880 : (idx === 1 ? 987.77 : 1046.5), 'triangle', 0.11, 0, 0.13, 1318.5);
-    spawnReactionBurst(idx, 1);
-
-    if(idx === 0) pendingReactionDelta.s0 += 1;
-    else if(idx === 1) pendingReactionDelta.s1 += 1;
-    else if(idx === 2) pendingReactionDelta.s2 += 1;
-
-    if(!reactionFlushTimer){
-      reactionFlushTimer = setTimeout(flushReactionDelta, 500);
-    }
-  });
-});
-
-$('#reachBtn')?.addEventListener('click', async () => {
-  await unlockAudio(false);
-  isMyReach = !isMyReach;
-  if(isMyReach){
-    playTone(1046.5, 'triangle', 0.14, 0, 0.15, 1318.5);
-    spawnReachBurst();
-  } else {
-    playTone(520, 'sine', 0.1, 0, 0.1, 390);
-  }
-  updateOnlineAndReachUi();
-  pendingReachUpdate = { on: isMyReach };
-  if(!reachFlushTimer){
-    reachFlushTimer = setTimeout(flushReachUpdate, 400);
-  }
-});
-
-document.querySelectorAll('#partyChoiceBar .party-choice-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const kind = btn.dataset.kind;
-    if(kind) submitPartyChoice(kind);
-  });
-});
-
-function formatNowJp(){
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
-  return `${y}/${m}/${d} ${hh}:${mm}:${ss}`;
+function updateColorBadge(){
+  const badge = $('#colorBadge');
+  if(!badge) return;
+  badge.textContent = COLOR_LABELS[colorMode] || '色: おまかせ';
+  badge.style.display = 'inline-block';
 }
 
 function getPrizeTotalQty(){
   return prizes.reduce((sum, p) => sum + Math.max(0, Number(p.qty) || 0), 0);
 }
 
-function getPartyNthLabel(nth){
-  const n = Math.max(1, Number(nth) || 1);
-  return `🎉 ${n}人目`;
-}
-
-function renderPrizeMonitor(){
-  const targets = [$('#prizeMonitorList'), $('#viewerPrizeMonitorList')];
-  targets.forEach(listEl => {
-    if(!listEl) return;
-    if(!prizes.length){
-      listEl.innerHTML = `<span class="prize-mon-empty">商品未登録</span>`;
-      return;
-    }
-    listEl.innerHTML = prizes.map(p => {
-      const q = Math.max(0, Number(p.qty) || 0);
-      return `<span class="prize-mon-item" title="${escapeHtml(p.name)}: 残り${q}個">
-        <span class="prize-mon-name">${escapeHtml(p.name)}</span>
-        <span class="prize-mon-qty ${q === 0 ? 'zero' : ''}">${q}</span>
-      </span>`;
-    }).join('');
-  });
-}
-
-function renderPrizeEditor(){
-  const listEl = $('#prizeList');
-  if(!listEl) return;
-  if(!prizes.length){
-    listEl.innerHTML = `<div style="font-size:.76rem;color:#64748b;text-align:center;padding:8px">商品がまだ登録されていません</div>`;
-    return;
-  }
-  listEl.innerHTML = prizes.map((p, idx) => `
-    <div class="prize-row">
-      <span class="prize-row-name">${escapeHtml(p.name)}</span>
-      <div class="prize-row-ctrl">
-        <button type="button" data-p-act="dec" data-p-idx="${idx}">-</button>
-        <span class="prize-row-cnt">${Math.max(0, Number(p.qty) || 0)}</span>
-        <button type="button" data-p-act="inc" data-p-idx="${idx}">+</button>
-        <button type="button" class="prize-row-del" data-p-act="del" data-p-idx="${idx}">削除</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function renderBingoLogs(){
-  const listEl = $('#bingoLogList');
-  const cntEl = $('#bingoLogCount');
-  if(cntEl) cntEl.textContent = String(bingoLogs.length);
-  if(!listEl) return;
-  if(!bingoLogs.length){
-    listEl.innerHTML = `<div style="font-size:.74rem;color:#64748b;text-align:center;padding:6px">ビンゴ記録はまだありません</div>`;
-    return;
-  }
-  listEl.innerHTML = bingoLogs.map(item => `
-    <div class="bingo-log-item">
-      <span>${escapeHtml(item.label || `${item.nth || ''}人目`)}</span>
-      <span class="bingo-log-time">${escapeHtml(item.time || '')}</span>
-    </div>
-  `).join('');
-}
-
-function consumeOnePrizeOnBingo(){
-  if(!prizes.length) return null;
-  const idx = prizes.findIndex(p => (Number(p.qty) || 0) > 0);
-  if(idx < 0) return null;
-  prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
-  return prizes[idx].name;
-}
-
-function isThanksEligible(){
+function isThanksUnlocked(){
+  if(thanksUnlockedByHost) return true;
   if(allowEarlyThanks) return true;
-  if(drawn.length >= B.length) return true;
-  if(prizeInitialTotal > 0 && getPrizeTotalQty() <= 0) return true;
-  return false;
+  const allSquaresDrawn = drawn.length >= B.length;
+  const hasRegisteredPrizes = prizes.length > 0 || prizeInitialTotal > 0;
+  const allPrizesZero = hasRegisteredPrizes && getPrizeTotalQty() === 0;
+  return allSquaresDrawn || allPrizesZero;
 }
 
 function updateThanksButtonState(){
   const hostBtn = $('#thanksBtn');
   const viewerBtn = $('#viewerThanksBtn');
-  const eligible = isThanksEligible();
+  const authed = isHostAuthenticated();
+  const hostUnlocked = authed && !busy && isThanksUnlocked();
+
   if(hostBtn){
-    hostBtn.disabled = !(HOST && isHostAuthenticated() && !busy && eligible);
-    hostBtn.title = eligible
-      ? 'Thank you for joining !! / 参加してくれてありがとう♪'
-      : '全マス埋まりまたは商品残数0になると解放（設定で早期開放も可能）';
+    hostBtn.disabled = !hostUnlocked;
+    hostBtn.title = !authed
+      ? 'ログイン後に有効になります'
+      : hostUnlocked
+        ? 'Thank you for joining !! / 参加してくれてありがとう♪'
+        : '全マス終了・商品残数0・または設定の許可で有効になります';
   }
   if(viewerBtn){
     viewerBtn.disabled = !thanksUnlockedByHost;
     viewerBtn.title = thanksUnlockedByHost
       ? 'Thank you for joining !! / 参加してくれてありがとう♪'
-      : '運営がサプライズを発動すると押せるようになります';
+      : '運営が押すと開放されます';
   }
 }
 
-function syncColorModeUi(){
-  document.querySelectorAll('#colorModes button').forEach(b => {
-    b.classList.toggle('on', b.dataset.c === colorMode);
-  });
-  const badge = $('#colorBadge');
-  if(badge){
-    if(colorMode === 'all'){
-      badge.style.display = 'none';
-    } else {
-      badge.style.display = 'inline-block';
-      badge.textContent = COLOR_LABELS[colorMode] || '色指定';
-    }
+function renderPrizeMonitor(){
+  const targets = [$('#prizeMonitorList'), $('#viewerPrizeMonitorList')].filter(Boolean);
+  if(!targets.length) return;
+  if(!prizes.length){
+    targets.forEach(box => {
+      box.innerHTML = `<span class="prize-mon-empty">商品未登録</span>`;
+    });
+    return;
   }
+  const html = prizes.map(p => {
+    const q = Math.max(0, Number(p.qty) || 0);
+    return `<span class="prize-mon-item" title="${escapeHtml(p.name)} 残り${q}個"><span class="prize-mon-name">${escapeHtml(p.name)}</span><span class="prize-mon-qty${q===0?' zero':''}">${q}</span></span>`;
+  }).join('');
+  targets.forEach(box => {
+    box.innerHTML = html;
+  });
 }
 
-function render(){
-  const s = new Set(drawn.map(x => x.id));
-  bEl.querySelectorAll('.code-chip').forEach(el => {
-    el.classList.toggle('d', s.has(el.dataset.id));
-    el.classList.remove('l');
-  });
-  if(drawn.length){
-    const lastEl = $('#b' + drawn[drawn.length - 1].id);
-    if(lastEl) lastEl.classList.add('l');
+function renderPrizeEditorList(){
+  const list = $('#prizeList');
+  if(!list) return;
+  if(!prizes.length){
+    list.innerHTML = `<div style="font-size:.76rem;color:#64748b;text-align:center;padding:8px">上のフォームから商品名と個数を追加してください</div>`;
+    return;
   }
-  D.forEach((d, k) => {
-    const c = B.filter(x => x.k === k && s.has(x.id)).length;
-    const t = B.filter(x => x.k === k).length;
-    const pc = $('#pc' + k);
-    if(pc) pc.textContent = c + '/' + t;
-    const pn = $('#p' + k);
-    if(pn) pn.classList.toggle('has-hit', c > 0);
-  });
-  $('#cnt').textContent = drawn.length;
+  list.innerHTML = prizes.map((p, idx) => {
+    const q = Math.max(0, Number(p.qty) || 0);
+    return `<div class="prize-row" data-idx="${idx}">
+      <span class="prize-row-name">${escapeHtml(p.name)}</span>
+      <div class="prize-row-ctrl">
+        <button type="button" data-act="dec" data-idx="${idx}">-</button>
+        <span class="prize-row-cnt">${q}</span>
+        <button type="button" data-act="inc" data-idx="${idx}">+</button>
+        <button type="button" class="prize-row-del" data-act="del" data-idx="${idx}">削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBingoLogList(){
+  const list = $('#bingoLogList');
+  const cntEl = $('#bingoLogCount');
+  if(cntEl) cntEl.textContent = String(bingoLogs.length);
+  if(!list) return;
+  if(!bingoLogs.length){
+    list.innerHTML = `<div style="font-size:.74rem;color:#64748b;text-align:center;padding:8px">まだビンゴ記録はありません</div>`;
+    return;
+  }
+  list.innerHTML = bingoLogs.map(item => `
+    <div class="bingo-log-item">
+      <span>🏆 ${item.nth}人目（${escapeHtml(item.room || APPWRITE_CFG.roomId)}）</span>
+      <span class="bingo-log-time">${escapeHtml(item.at)}</span>
+    </div>
+  `).join('');
+}
+
+function consumeOnePrizeOnBingo(){
+  if(!prizes.length) return false;
+  const target = prizes.find(p => (Number(p.qty) || 0) > 0);
+  if(!target) return false;
+  target.qty = Math.max(0, (Number(target.qty) || 0) - 1);
   renderPrizeMonitor();
-  renderPrizeEditor();
-  renderBingoLogs();
-  updateDragonHud(0);
-  updateOnlineAndReachUi();
-  updateReactionDockVisibility();
-  updateThanksButtonState();
-}
-
-function isHostAuthenticated(){
-  if(manualMode) return true;
-  if(!HOST) return false;
-  if(window.__HOST_AUTH_STATE !== 'authenticated') return false;
-  if(!document.body.classList.contains('authed')) return false;
+  renderPrizeEditorList();
   return true;
 }
 
 function enforceAuthState(){
-  updateThanksButtonState();
   if(!HOST) return;
   const authed = isHostAuthenticated();
   const loginOv = $('#login');
   if(!authed){
-    ['go','cg','thanksBtn','gear','reset'].forEach(id => {
-      const btn = $('#' + id);
-      if(btn) btn.disabled = true;
-    });
+    document.body.classList.remove('authed');
     if(loginOv){
       loginOv.style.display = 'flex';
       loginOv.style.zIndex = '2147483646';
       loginOv.style.pointerEvents = 'auto';
       loginOv.classList.add('open');
     }
-    return;
+    ['go','cg','thanksBtn','gear','reset'].forEach(id => {
+      const el = $('#' + id);
+      if(el) el.disabled = true;
+    });
+  } else {
+    document.body.classList.add('authed');
+    if(loginOv){
+      loginOv.classList.remove('open');
+      loginOv.style.display = 'none';
+      loginOv.style.pointerEvents = 'none';
+    }
+    const goEl = $('#go'), cgEl = $('#cg'), gearEl = $('#gear'), resetEl = $('#reset');
+    if(goEl) goEl.disabled = busy || (drawn.length >= B.length);
+    if(cgEl) cgEl.disabled = busy;
+    if(gearEl) gearEl.disabled = busy;
+    if(resetEl) resetEl.disabled = busy;
   }
-
-  if(loginOv){
-    loginOv.classList.remove('open');
-    loginOv.style.display = 'none';
-    loginOv.style.pointerEvents = 'none';
-  }
-  const hasSelectableForColor = colorMode === 'all'
-    ? drawn.length < B.length
-    : B.some(x => x.k === Number(colorMode) && !drawn.some(d => d.id === x.id));
-  const goBtn = $('#go');
-  if(goBtn) goBtn.disabled = busy || !hasSelectableForColor;
-  const cgBtn = $('#cg');
-  if(cgBtn) cgBtn.disabled = busy || !drawn.length;
-  const gearBtn = $('#gear');
-  if(gearBtn) gearBtn.disabled = busy;
-  const resetBtn = $('#reset');
-  if(resetBtn) resetBtn.disabled = busy;
+  updateThanksButtonState();
 }
 
-function reveal(b, instant = false){
-  const d = D[b.k], code = countryCode(b.n);
-  const buddyIdx = (b.k + 1) % 4;
-  const buddyCol = D[buddyIdx][2];
-  const squadHtml = dragonAlly
-    ? `<div class="card-chars">${ninja(d[2], 58, b.k)}${blackDragon(68, 1, false)}${ninja(buddyCol, 52, buddyIdx)}</div>`
-    : `<div class="card-chars">${ninja(d[2], 66, b.k)}${ninja(buddyCol, 50, buddyIdx)}</div>`;
+function buildBoard(){
+  $('#tot').textContent = B.length;
+  const board = $('#board');
+  board.innerHTML = D.map((d,k) => `
+    <section class="pn" id="p${k}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}">
+      <h3><span>${d[0]}</span><span id="c${k}">0/${B.filter(x=>x.k===k).length}</span></h3>
+      <div class="code-grid" id="g${k}"></div>
+    </section>`).join('');
 
+  B.forEach(x => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'code-chip';
+    chip.id = 'b-' + x.id;
+    chip.textContent = countryCode(x.n);
+    chip.title = `${x.n} (${countryCode(x.n)})`;
+    chip.addEventListener('click', async () => {
+      if(manualMode || (!HOST && consecutiveSyncErrors >= 2)){
+        await handleManualChipToggle(x, false);
+        return;
+      }
+      showFlagPeek(x);
+    });
+    $('#g' + x.k).appendChild(chip);
+  });
+}
+
+function reveal(b, quiet = false){
+  const d = D[b.k];
+  const code = countryCode(b.n);
+  idle.style.display = 'none';
+  card.style.display = 'flex';
   card.style.setProperty('--c', d[2]);
   card.style.setProperty('--bg-soft', d[4]);
   card.style.setProperty('--neon', d[5]);
   card.innerHTML = `
-    ${squadHtml}
-    <div>
-      <div class="uni">${escapeHtml(d[0])}</div>
-      <div class="en">${escapeHtml(d[1])}</div>
-      <div class="nat">${flag(b.n, 32)}<span>${escapeHtml(b.n)}</span><span class="code-tag">${escapeHtml(code)}</span></div>
+    <div class="card-chars">${ninja(d[2], 66, b.k)}</div>
+    <div style="min-width:0;flex:1">
+      <div class="uni">${d[0]}</div>
+      <div class="en">${d[1]}</div>
+      <div class="nat">${flag(b.n, 32)}<span>${b.n}</span><span class="code-tag">${code}</span></div>
     </div>`;
-  idle.style.display = 'none';
-  card.style.display = 'flex';
-  updateReactionDockVisibility();
-  if(!instant){
+  if(!quiet){
     SFX.reveal();
     card.animate([
-      {transform:'translate(-50%,-50%) scale(.28) rotate(-6deg)',opacity:0},
-      {transform:'translate(-50%,-50%) scale(1.06) rotate(2deg)',opacity:1,offset:.72},
-      {transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1}
-    ],{duration:440,easing:'cubic-bezier(.2,1.35,.3,1)',fill:'forwards'});
-  } else {
-    card.style.transform = 'translate(-50%,-50%) scale(1)';
-    card.style.opacity = '1';
+      {transform:'translate(-50%,-50%) scale(.4)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.06)',opacity:1,offset:.72},
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1}
+    ],{duration:360,easing:'cubic-bezier(.2,1.25,.3,1)'});
   }
+  updateReactionDockVisibility();
+}
+
+function render(){
+  const last = drawn[drawn.length - 1];
+  const set = new Set(drawn.map(x => x.id));
+  B.forEach(x => {
+    const el = $('#b-' + x.id);
+    if(el) el.className = 'code-chip' + (set.has(x.id) ? ' d' : '') + (last && last.id === x.id ? ' l' : '');
+  });
+  D.forEach((_, k) => {
+    const items = B.filter(x => x.k === k);
+    const n = items.filter(x => set.has(x.id)).length;
+    $('#c' + k).textContent = `${n}/${items.length}`;
+    $('#p' + k).classList.toggle('has-hit', n > 0);
+  });
+  $('#cnt').textContent = drawn.length;
+  updateColorBadge();
+  renderPrizeMonitor();
+  renderPrizeEditorList();
+  renderBingoLogList();
+  updateThanksButtonState();
+  updateReactionDockVisibility();
+  updateReachButtonUi();
+  updateOnlineAndReachStats();
+  updateDragonHud(0);
+  if(HOST) enforceAuthState();
 }
 
 let seq = 0, cg = 0, thanksSeq = 0, first = true;
+const st = t => { const e = $('#st'); if(e) e.textContent = t; };
 
-function buildStateSnapshot(overrides = {}){
-  const activeId = overrides.ball !== undefined
-    ? overrides.ball
-    : (drawn.length ? drawn[drawn.length - 1].id : null);
-  const currentThanks = overrides.thanks || {
-    unlocked: thanksUnlockedByHost,
-    seq: thanksSeq,
-    ninjutsuSeq: ninjutsuTriggerSeq
-  };
-  return {
-    drawn: overrides.drawn !== undefined ? overrides.drawn : drawn.map(x => x.id),
-    ball: activeId,
-    seq: overrides.seq !== undefined ? overrides.seq : seq,
-    cg: overrides.cg !== undefined ? overrides.cg : cg,
-    anim: overrides.anim !== undefined ? overrides.anim : null,
-    colorMode: overrides.colorMode !== undefined ? overrides.colorMode : colorMode,
-    skipMode: overrides.skipMode !== undefined ? overrides.skipMode : skipMode,
-    manualMode: overrides.manualMode !== undefined ? overrides.manualMode : manualMode,
-    dragonHp: overrides.dragonHp !== undefined ? overrides.dragonHp : dragonHp,
-    prizes: overrides.prizes !== undefined ? overrides.prizes : prizes,
-    prizeInitialTotal: overrides.prizeInitialTotal !== undefined ? overrides.prizeInitialTotal : prizeInitialTotal,
-    bingoLogs: overrides.bingoLogs !== undefined ? overrides.bingoLogs : bingoLogs,
-    allowEarlyThanks: overrides.allowEarlyThanks !== undefined ? overrides.allowEarlyThanks : allowEarlyThanks,
-    thanks: currentThanks,
-    reactions: overrides.reactions !== undefined ? overrides.reactions : reactions,
-    reachMap: overrides.reachMap !== undefined ? overrides.reachMap : reachMap,
-    partyCheer: overrides.partyCheer !== undefined ? overrides.partyCheer : partyCheer,
-    presence: overrides.presence !== undefined ? overrides.presence : presenceMap
-  };
+function localBackupKey(){
+  return 'NINJA_BINGO_STATE_BACKUP_' + APPWRITE_CFG.roomId;
 }
 
-function normalizeState(raw){
-  const obj = (raw && typeof raw === 'object') ? raw : {};
-  const validIds = new Set(B.map(x => x.id));
-  const cleanDrawn = Array.isArray(obj.drawn)
-    ? [...new Set(obj.drawn.filter(id => typeof id === 'string' && validIds.has(id)))]
-    : [];
-  const cleanBall = (typeof obj.ball === 'string' && validIds.has(obj.ball))
-    ? obj.ball
-    : (cleanDrawn.length ? cleanDrawn[cleanDrawn.length - 1] : null);
-  const cleanSeq = Number.isFinite(Number(obj.seq)) && Number(obj.seq) >= 0 ? Math.floor(Number(obj.seq)) : 0;
-  const cleanCg = Number.isFinite(Number(obj.cg)) && Number(obj.cg) >= 0 ? Math.floor(Number(obj.cg)) : 0;
-  const cleanAnim = (typeof obj.anim === 'string' && obj.anim.length > 0) ? obj.anim : null;
-  const cm = String(obj.colorMode ?? 'all');
-  const cleanColorMode = ['all','0','1','2','3'].includes(cm) ? cm : 'all';
-  const cleanSkip = !!obj.skipMode;
-  const cleanManual = !!obj.manualMode;
-  const cleanDragonHp = Number.isFinite(Number(obj.dragonHp))
-    ? Math.max(0, Math.min(DRAGON_MAX_HP, Math.floor(Number(obj.dragonHp))))
-    : DRAGON_MAX_HP;
-
-  const cleanPrizes = Array.isArray(obj.prizes)
-    ? obj.prizes
-        .filter(p => p && typeof p.name === 'string' && p.name.trim().length > 0)
-        .map(p => ({ name: p.name.trim().slice(0, 40), qty: Math.max(0, Math.min(999, Math.floor(Number(p.qty) || 0))) }))
-    : [];
-  const cleanPrizeInit = Number.isFinite(Number(obj.prizeInitialTotal))
-    ? Math.max(0, Math.floor(Number(obj.prizeInitialTotal)))
-    : cleanPrizes.reduce((s, p) => s + p.qty, 0);
-
-  const cleanLogs = Array.isArray(obj.bingoLogs)
-    ? obj.bingoLogs
-        .filter(l => l && typeof l === 'object')
-        .slice(-50)
-        .map(l => ({
-          nth: Number(l.nth) || 1,
-          label: String(l.label || '').slice(0, 30),
-          time: String(l.time || '').slice(0, 30)
-        }))
-    : [];
-
-  const cleanEarlyThanks = !!obj.allowEarlyThanks;
-  const thanksObj = (obj.thanks && typeof obj.thanks === 'object') ? obj.thanks : {};
-  const cleanThanks = {
-    unlocked: !!thanksObj.unlocked,
-    seq: Number.isFinite(Number(thanksObj.seq)) && Number(thanksObj.seq) >= 0 ? Math.floor(Number(thanksObj.seq)) : 0,
-    ninjutsuSeq: Number.isFinite(Number(thanksObj.ninjutsuSeq)) && Number(thanksObj.ninjutsuSeq) >= 0 ? Math.floor(Number(thanksObj.ninjutsuSeq)) : 0
-  };
-
-  const rxObj = (obj.reactions && typeof obj.reactions === 'object') ? obj.reactions : {};
-  const cleanReactions = {
-    s0: Math.max(0, Math.floor(Number(rxObj.s0) || 0)),
-    s1: Math.max(0, Math.floor(Number(rxObj.s1) || 0)),
-    s2: Math.max(0, Math.floor(Number(rxObj.s2) || 0))
-  };
-
-  const rmObj = (obj.reachMap && typeof obj.reachMap === 'object') ? obj.reachMap : {};
-  const cleanReachMap = {};
-  Object.entries(rmObj).slice(0, 120).forEach(([k, v]) => {
-    if(typeof k === 'string' && v){
-      if(typeof v === 'object' && v.on){
-        cleanReachMap[k] = { on: true, ts: Number(v.ts) || Date.now() };
-      } else if(v === true){
-        cleanReachMap[k] = { on: true, ts: Date.now() };
-      }
-    }
-  });
-
-  const pcObj = (obj.partyCheer && typeof obj.partyCheer === 'object') ? obj.partyCheer : {};
-  const cleanPartyCheer = {
-    coin: Math.max(0, Math.floor(Number(pcObj.coin) || 0)),
-    medal: Math.max(0, Math.floor(Number(pcObj.medal) || 0)),
-    trophy: Math.max(0, Math.floor(Number(pcObj.trophy) || 0))
-  };
-
-  const prObj = (obj.presence && typeof obj.presence === 'object') ? obj.presence : {};
-  const cleanPresence = {};
-  Object.entries(prObj).slice(0, 120).forEach(([k, v]) => {
-    if(typeof k === 'string' && typeof v === 'number' && Number.isFinite(v)){
-      cleanPresence[k] = v;
-    }
-  });
-
-  return {
-    drawn: cleanDrawn,
-    ball: cleanBall,
-    seq: cleanSeq,
-    cg: cleanCg,
-    anim: cleanAnim,
-    colorMode: cleanColorMode,
-    skipMode: cleanSkip,
-    manualMode: cleanManual,
-    dragonHp: cleanDragonHp,
-    prizes: cleanPrizes,
-    prizeInitialTotal: cleanPrizeInit,
-    bingoLogs: cleanLogs,
-    allowEarlyThanks: cleanEarlyThanks,
-    thanks: cleanThanks,
-    reactions: cleanReactions,
-    reachMap: cleanReachMap,
-    partyCheer: cleanPartyCheer,
-    presence: cleanPresence
-  };
+function saveLocalState(state){
+  try{
+    localStorage.setItem(localBackupKey(), JSON.stringify(state));
+  }catch(_){}
 }
 
-function getLocalKey(){
-  return `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId}`;
-}
-function saveLocalState(snap){
-  try{ localStorage.setItem(getLocalKey(), JSON.stringify(snap)); }catch(_){}
-}
 function loadLocalState(){
   try{
-    const raw = localStorage.getItem(getLocalKey());
+    const raw = localStorage.getItem(localBackupKey());
     if(!raw) return null;
-    return normalizeState(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? normalizeState(parsed) : null;
   }catch(_){
     return null;
   }
 }
 
-async function restore(rawState){
-  const state = normalizeState(rawState);
-  drawn = state.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
-  colorMode = state.colorMode;
-  skipMode = state.skipMode;
-  if(state.manualMode && !manualMode){
-    manualMode = true;
-    window.__MANUAL_MODE = true;
-    document.body.classList.add('manual-mode');
-    const m1 = $('#manualModeToggle');
-    const m2 = $('#viewerManualModeToggle');
-    if(m1) m1.checked = true;
-    if(m2) m2.checked = true;
-  }
-  dragonHp = state.dragonHp;
-  dragonAlly = dragonHp <= 0;
-  prizes = state.prizes;
-  prizeInitialTotal = state.prizeInitialTotal;
-  bingoLogs = state.bingoLogs;
-  allowEarlyThanks = state.allowEarlyThanks;
-  thanksUnlockedByHost = !!state.thanks.unlocked;
-  ninjutsuTriggerSeq = Math.max(ninjutsuTriggerSeq, state.thanks.ninjutsuSeq || 0);
+function buildStateSnapshot(override = {}){
+  const snap = {
+    drawn: drawn.map(x => x.id),
+    seq,
+    cg,
+    ball: drawn.length ? drawn[drawn.length - 1].id : null,
+    anim: null,
+    colorMode,
+    manualMode,
+    dragonHp,
+    prizes: prizes.map(p => ({ name: String(p.name), qty: Math.max(0, Number(p.qty) || 0) })),
+    prizeInitialTotal: Math.max(prizeInitialTotal, getPrizeTotalQty()),
+    bingoLogs: bingoLogs.slice(0, 100),
+    allowEarlyThanks,
+    reactions: {
+      s0: Math.max(0, Number(reactions.s0) || 0),
+      s1: Math.max(0, Number(reactions.s1) || 0),
+      s2: Math.max(0, Number(reactions.s2) || 0)
+    },
+    partyCheer: {
+      coin: Math.max(0, Number(partyCheer.coin) || 0),
+      medal: Math.max(0, Number(partyCheer.medal) || 0),
+      trophy: Math.max(0, Number(partyCheer.trophy) || 0)
+    },
+    reachMap: { ...reachMap },
+    presence: { ...presenceMap },
+    thanks: {
+      unlocked: thanksUnlockedByHost,
+      seq: thanksSeq,
+      ninjutsuSeq: ninjutsuTriggerSeq
+    },
+    ...override
+  };
+  return snap;
+}
 
-  reactions = { ...state.reactions };
-  lastRenderedReactions = { ...state.reactions };
-  reachMap = { ...state.reachMap };
-  isMyReach = !!(reachMap[myClientId] && reachMap[myClientId].on);
-  partyCheer = { ...state.partyCheer };
-  lastRenderedPartyCheer = { ...state.partyCheer };
+function normalizeState(raw){
+  const s = (raw && typeof raw === 'object') ? raw : {};
+  const normPrizes = Array.isArray(s.prizes)
+    ? s.prizes.filter(p => p && typeof p.name === 'string' && p.name.trim()).map(p => ({
+        name: p.name.trim(),
+        qty: Math.max(0, Number(p.qty) || 0)
+      }))
+    : [];
+  const normLogs = Array.isArray(s.bingoLogs)
+    ? s.bingoLogs.filter(x => x && typeof x === 'object').map(x => ({
+        nth: Number(x.nth) || 1,
+        at: String(x.at || ''),
+        room: String(x.room || APPWRITE_CFG.roomId)
+      }))
+    : [];
+  const normHp = (typeof s.dragonHp === 'number' && !Number.isNaN(s.dragonHp))
+    ? Math.max(0, Math.min(DRAGON_MAX_HP, s.dragonHp))
+    : DRAGON_MAX_HP;
 
+  return {
+    drawn: Array.isArray(s.drawn) ? s.drawn : [],
+    seq: Number(s.seq) || 0,
+    cg: Number(s.cg) || 0,
+    ball: s.ball || null,
+    anim: s.anim || null,
+    colorMode: ['all','0','1','2','3'].includes(String(s.colorMode)) ? String(s.colorMode) : 'all',
+    manualMode: Boolean(s.manualMode),
+    dragonHp: normHp,
+    prizes: normPrizes,
+    prizeInitialTotal: Math.max(Number(s.prizeInitialTotal) || 0, normPrizes.reduce((a,b)=>a+b.qty, 0)),
+    bingoLogs: normLogs,
+    allowEarlyThanks: Boolean(s.allowEarlyThanks),
+    reactions: {
+      s0: Math.max(0, Number(s.reactions?.s0) || 0),
+      s1: Math.max(0, Number(s.reactions?.s1) || 0),
+      s2: Math.max(0, Number(s.reactions?.s2) || 0)
+    },
+    partyCheer: {
+      coin: Math.max(0, Number(s.partyCheer?.coin) || 0),
+      medal: Math.max(0, Number(s.partyCheer?.medal) || 0),
+      trophy: Math.max(0, Number(s.partyCheer?.trophy) || 0)
+    },
+    reachMap: (s.reachMap && typeof s.reachMap === 'object') ? { ...s.reachMap } : {},
+    presence: (s.presence && typeof s.presence === 'object') ? { ...s.presence } : {},
+    thanks: {
+      unlocked: Boolean(s.thanks?.unlocked),
+      seq: Number(s.thanks?.seq) || 0,
+      ninjutsuSeq: Number(s.thanks?.ninjutsuSeq) || 0
+    }
+  };
+}
+
+function pruneStalePresenceAndReach(presObj, reachObj){
   const now = Date.now();
-  const mergedPresence = { ...(state.presence || {}) };
-  Object.keys(mergedPresence).forEach(k => {
-    if(typeof mergedPresence[k] !== 'number' || (now - mergedPresence[k]) > PRESENCE_ACTIVE_MS){
-      delete mergedPresence[k];
+  const nextPres = {};
+  const entries = Object.entries(presObj || {})
+    .filter(([, ts]) => (now - Number(ts || 0)) <= PRESENCE_ACTIVE_MS)
+    .sort((a, b) => Number(b[1]) - Number(a[1]))
+    .slice(0, ONLINE_MAX);
+
+  entries.forEach(([cid, ts]) => {
+    nextPres[cid] = Number(ts);
+  });
+  nextPres[myClientId] = now;
+
+  const activeSet = new Set(Object.keys(nextPres));
+  const nextReach = {};
+  Object.entries(reachObj || {}).forEach(([cid, val]) => {
+    if(val && activeSet.has(cid)){
+      nextReach[cid] = true;
     }
   });
-  mergedPresence[myClientId] = now;
-  presenceMap = mergedPresence;
-
-  syncColorModeUi();
-  const sk = $('#skipAnim');
-  if(sk) sk.checked = skipMode;
-  const vna = $('#viewerNoAnimToggle');
-  if(vna) vna.checked = skipMode;
-  const et = $('#allowEarlyThanksToggle');
-  if(et) et.checked = allowEarlyThanks;
-
-  render();
-  const activeItem = state.ball ? B.find(x => x.id === state.ball) : (drawn[drawn.length - 1] || null);
-  if(activeItem){
-    reveal(activeItem, true);
+  if(isMyReach){
+    nextReach[myClientId] = true;
   } else {
-    card.style.display = 'none';
-    if(!drawInProgress) idle.style.display = 'flex';
+    delete nextReach[myClientId];
   }
-  updateReactionDockVisibility();
-  seq = state.seq;
-  cg = state.cg;
-  thanksSeq = state.thanks.seq;
-  if(pickedReactionForSeq !== seq) pickedReactionForSeq = -1;
-  if(pickedPartyKindForCg && cg === 0) pickedPartyKindForCg = '';
-  saveLocalState(buildStateSnapshot());
+
+  return { nextPres, nextReach };
 }
 
-function party(nth, quiet){
-  const p = $('#party');
-  if(!p) return;
-  const badge = $('#partyNthBadge');
-  if(badge) badge.textContent = getPartyNthLabel(nth);
-  const prizeNames = prizes.filter(x => x.qty > 0).map(x => `${x.name}(残${x.qty})`).slice(0, 3);
-  $('#partySub').textContent = prizeNames.length
-    ? `おめでとうございます！／商品: ${prizeNames.join('・')}`
-    : 'おめでとうございます！';
-  $('#ns').innerHTML = partySquadHtml(56, true);
-  p.classList.add('on');
-  updateReactionDockVisibility();
-  updatePartyChoiceUi();
-  if(!quiet){
-    startBgm('celebrate');
-    if(!isNoAnimActive()){
-      const fxContainer = $('#partyFx');
-      if(fxContainer) fxContainer.innerHTML = '';
-      const pat = pickNextPartyPattern();
-      pat.run(p, fxContainer).catch(()=>{});
-    }
+function parseDocData(doc){
+  if(!doc || typeof doc !== 'object') return null;
+  if(typeof doc.data === 'string' && doc.data.trim()){
+    try{
+      return normalizeState(JSON.parse(doc.data));
+    }catch(_){}
   }
-}
-
-function closeParty(){
-  $('#party')?.classList.remove('on');
-  const fxContainer = $('#partyFx');
-  if(fxContainer) fxContainer.innerHTML = '';
-  if(!$('#thanksParty')?.classList.contains('on')) stopBgm();
-  updateReactionDockVisibility();
-}
-$('#partyCloseBtn')?.addEventListener('click', () => {
-  closeParty();
-  if(!HOST){
-    window.__openStartScreen();
+  if(doc.data && typeof doc.data === 'object'){
+    return normalizeState(doc.data);
   }
-});
-
-function buildBalloonSvg(color, size = 56){
-  const h = Math.round(size * 1.24);
-  return `<svg width="${size}" height="${h}" viewBox="0 0 60 74" aria-hidden="true">
-    <path d="M30 58 Q26 66 31 73" fill="none" stroke="rgba(71,85,105,.75)" stroke-width="2" stroke-linecap="round"/>
-    <polygon points="27,57 33,57 30,52" fill="${color}" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-    <ellipse cx="30" cy="29" rx="22" ry="25" fill="${color}" stroke="#ffffff" stroke-width="2.6"/>
-    <ellipse cx="21" cy="18" rx="6.5" ry="3.2" transform="rotate(-26 21 18)" fill="#ffffff" opacity=".82"/>
-  </svg>`;
-}
-
-function spawnFireworkAt(xPct, yPct, typeIdx = 0){
-  const layer = $('#thanksFx');
-  if(!layer) return;
-  SFX.firework();
-
-  const launchEl = putTo(layer, `<div style="width:8px;height:18px;border-radius:999px;background:linear-gradient(180deg,#ffffff,#fde047,#fb7185);box-shadow:0 0 12px #fde047"></div>`,
-    `left:${xPct}%;top:88%;z-index:9`);
-  launchEl.animate([
-    { transform: 'translate(-50%, 0) scale(1)', opacity: 1 },
-    { transform: `translate(-50%, ${-(88 - yPct) * 3.4}px) scale(0.7)`, opacity: 0.9 }
-  ], { duration: 320, easing: 'ease-out', fill: 'forwards' }).onfinish = () => launchEl.remove();
-
-  setTimeout(() => {
-    if(!$('#thanksParty')?.classList.contains('on')) return;
-    const mode = typeIdx % 3;
-    const count = mode === 0 ? 16 : (mode === 1 ? 18 : 14);
-    for(let i = 0; i < count; i++){
-      const angle = (i / count) * Math.PI * 2;
-      const col = SEVEN_RAINBOW[(i + typeIdx * 2) % SEVEN_RAINBOW.length];
-      let dist = 95;
-      let dx = Math.cos(angle) * dist;
-      let dy = Math.sin(angle) * dist;
-
-      if(mode === 1){
-        const t = angle;
-        const hx = 16 * Math.pow(Math.sin(t), 3);
-        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-        dx = hx * 5.2;
-        dy = hy * 5.2;
-      } else if(mode === 2){
-        const rFactor = (i % 2 === 0) ? 1.05 : 0.58;
-        dx = Math.cos(angle) * dist * rFactor;
-        dy = Math.sin(angle) * dist * rFactor;
-      }
-
-      const spark = putTo(layer,
-        `<div style="width:12px;height:12px;border-radius:50%;background:${col};border:2px solid #ffffff;box-shadow:0 0 12px ${col}"></div>`,
-        `left:${xPct}%;top:${yPct}%;margin-left:-6px;margin-top:-6px;z-index:10`
-      );
-      spark.animate([
-        { transform: 'translate(0,0) scale(0.35)', opacity: 1 },
-        { transform: `translate(${dx * 0.75}px, ${dy * 0.75}px) scale(1.25)`, opacity: 1, offset: 0.65 },
-        { transform: `translate(${dx}px, ${dy + 26}px) scale(0.2)`, opacity: 0 }
-      ], { duration: 920, easing: 'cubic-bezier(.16,.88,.32,1)', fill: 'forwards' }).onfinish = () => spark.remove();
-    }
-  }, 300);
-}
-
-function initThanksPartyContent(){
-  const enRow = $('#thanksEnglishRow');
-  const jpEl = $('#thanksJpFinale');
-  const ninjasEl = $('#thanksNinjas');
-  const balloonLayer = $('#thanksBalloonLayer');
-  const guide = $('#thanksGuidePill');
-
-  allBalloonsPopped = false;
-  seenFireworkTypes = new Set();
-  whirlwindTriggered = false;
-  ninjutsuReadyPromptShown = false;
-  snowmanHenshinStarted = false;
-  clearHenshinTimers();
-
-  if(guide){
-    guide.classList.remove('firework-mode');
-    guide.textContent = '画面をタッチしてクナイで風船を割ろう！';
-    guide.style.opacity = '1';
-  }
-
-  if(enRow){
-    enRow.innerHTML = '';
-    const chars = [...SURPRISE_EN_TEXT];
-    const total = chars.length;
-    chars.forEach((ch, idx) => {
-      const span = document.createElement('span');
-      span.className = 'thanks-en-char';
-      if(ch === ' '){
-        span.style.width = '0.42em';
-        span.innerHTML = '&nbsp;';
-      } else {
-        const col = SEVEN_RAINBOW[idx % SEVEN_RAINBOW.length];
-        span.style.color = col;
-        span.textContent = ch;
-      }
-      enRow.appendChild(span);
-
-      const delayMs = 280 + idx * 85;
-      setTimeout(() => {
-        if(!$('#thanksParty')?.classList.contains('on')) return;
-        span.classList.add('revealed');
-        if(ch !== ' '){
-          playTone(523.25 + (idx % 7) * 95, 'triangle', 0.14, 0, 0.11, 783.99 + (idx % 7) * 95);
-        }
-        if(idx === total - 1 && jpEl){
-          setTimeout(() => {
-            if(!$('#thanksParty')?.classList.contains('on')) return;
-            jpEl.textContent = SURPRISE_JP_TEXT;
-            jpEl.classList.add('show');
-            SFX.thanksFanfare();
-          }, 420);
-        }
-      }, delayMs);
-    });
-  }
-
-  if(jpEl){
-    jpEl.classList.remove('show');
-    jpEl.textContent = SURPRISE_JP_TEXT;
-  }
-
-  if(ninjasEl){
-    ninjasEl.innerHTML = fourNinjasOnlyHtml(50);
-  }
-
-  if(balloonLayer){
-    balloonLayer.innerHTML = '';
-    const totalBalloons = 10;
-    let poppedCount = 0;
-
-    for(let i = 0; i < totalBalloons; i++){
-      const col = FOUR_BALLOON_COLORS[i % FOUR_BALLOON_COLORS.length];
-      const bElItem = document.createElement('div');
-      bElItem.className = 'thanks-balloon';
-      bElItem.dataset.popped = '0';
-      const xPct = 10 + (i % 5) * 20 + (i >= 5 ? 4 : -2);
-      const topPx = 92 + (i % 3) * 48 + Math.floor(i / 5) * 26;
-      bElItem.style.cssText = `left:${xPct}%;top:${topPx}px;background:none;border:0;box-shadow:none;width:56px;height:70px;pointer-events:auto;cursor:pointer`;
-      bElItem.innerHTML = buildBalloonSvg(col, 56);
-
-      const swayAnim = bElItem.animate([
-        { transform: 'translate(-50%,-50%) translateY(0px) rotate(-4deg)' },
-        { transform: 'translate(-50%,-50%) translateY(-10px) rotate(4deg)' },
-        { transform: 'translate(-50%,-50%) translateY(0px) rotate(-4deg)' }
-      ], { duration: 1900 + i * 180, iterations: Infinity, easing: 'ease-in-out' });
-
-      bElItem.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        if(bElItem.dataset.popped === '1') return;
-        bElItem.dataset.popped = '1';
-        poppedCount++;
-        swayAnim.cancel();
-        SFX.balloonPop();
-
-        const rect = bElItem.getBoundingClientRect();
-        const fxLayer = $('#thanksFx');
-        if(fxLayer){
-          for(let k = 0; k < 8; k++){
-            const ang = (k / 8) * Math.PI * 2;
-            const p = putTo(fxLayer, star(col, 22), `left:${rect.left + rect.width/2}px;top:${rect.top + rect.height/2}px;z-index:12`);
-            p.animate([
-              { transform: 'translate(-50%,-50%) scale(0.4) rotate(0)', opacity: 1 },
-              { transform: `translate(${Math.cos(ang)*65 - 11}px, ${Math.sin(ang)*65 - 11}px) scale(1.2) rotate(360deg)`, opacity: 0 }
-            ], { duration: 520, easing: 'ease-out', fill: 'forwards' }).onfinish = () => p.remove();
-          }
-        }
-        bElItem.remove();
-
-        if(poppedCount >= totalBalloons && !allBalloonsPopped){
-          allBalloonsPopped = true;
-          if(guide){
-            guide.classList.add('firework-mode');
-            guide.textContent = '🎆 風船ぜんぶ割れた！花火を3種類打ち上げよう！（0 / 3種類） 🎆';
-            guide.style.opacity = '1';
-          }
-          spawnFireworkAt(28, 32, 0);
-          seenFireworkTypes.add(0);
-          setTimeout(() => {
-            if(!$('#thanksParty')?.classList.contains('on')) return;
-            spawnFireworkAt(72, 30, 1);
-            seenFireworkTypes.add(1);
-          }, 420);
-        }
-      });
-
-      balloonLayer.appendChild(bElItem);
-    }
-  }
-}
-
-function throwKunaiTo(clientX, clientY){
-  const fxLayer = $('#thanksFx');
-  const mainStage = $('#thanksMainStage');
-  if(!fxLayer || !mainStage) return;
-  const rect = mainStage.getBoundingClientRect();
-  const targetX = clientX - rect.left;
-  const targetY = clientY - rect.top;
-
-  SFX.kunai();
-  const startX = rect.width * (targetX < rect.width * 0.5 ? 0.15 : 0.85);
-  const startY = rect.height - 24;
-  const kEl = putTo(fxLayer, kunaiSvg(40), `left:${startX}px;top:${startY}px;z-index:11`);
-  const angleDeg = (Math.atan2(targetY - startY, targetX - startX) * 180 / Math.PI) + 45;
-
-  kEl.animate([
-    { transform: `translate(-50%,-50%) rotate(${angleDeg}deg) scale(0.8)`, opacity: 1 },
-    { transform: `translate(${targetX - startX - 20}px, ${targetY - startY - 20}px) rotate(${angleDeg + 180}deg) scale(1.15)`, opacity: 1, offset: 0.82 },
-    { transform: `translate(${targetX - startX - 20}px, ${targetY - startY - 20}px) rotate(${angleDeg + 360}deg) scale(0.3)`, opacity: 0 }
-  ], { duration: 300, easing: 'cubic-bezier(.2,.85,.3,1)', fill: 'forwards' }).onfinish = () => kEl.remove();
-
-  if(!allBalloonsPopped){
-    const balloons = Array.from(document.querySelectorAll('#thanksBalloonLayer .thanks-balloon[data-popped="0"]'));
-    for(const b of balloons){
-      const br = b.getBoundingClientRect();
-      const bx = br.left + br.width / 2;
-      const by = br.top + br.height / 2;
-      if(Math.hypot(bx - clientX, by - clientY) < 62){
-        b.click();
-        break;
-      }
-    }
-  } else {
-    const xPct = Math.max(14, Math.min(86, (targetX / Math.max(1, rect.width)) * 100));
-    const yPct = Math.max(16, Math.min(54, (targetY / Math.max(1, rect.height)) * 100));
-    const nextType = seenFireworkTypes.size % 3;
-    seenFireworkTypes.add(nextType);
-    spawnFireworkAt(xPct, yPct, nextType);
-
-    const guide = $('#thanksGuidePill');
-    if(seenFireworkTypes.size >= 3 && !whirlwindTriggered){
-      whirlwindTriggered = true;
-      SFX.whirlwind();
-      if(guide){
-        guide.classList.add('firework-mode');
-        guide.textContent = '✨ 3種類の花火コンプ！忍法・大旋風！ ✨';
-        guide.style.opacity = '1';
-      }
-      for(let i = 0; i < 18; i++){
-        const a = (i / 18) * Math.PI * 2;
-        const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
-        const swirl = putTo(fxLayer, star(col, 30), `left:50%;top:44%;margin-left:-15px;margin-top:-15px;z-index:11`);
-        swirl.animate([
-          { transform: `rotate(${a}rad) translateX(24px) scale(0.5)`, opacity: 1 },
-          { transform: `rotate(${a + Math.PI * 3}rad) translateX(145px) scale(1.35)`, opacity: 0 }
-        ], { duration: 1100, delay: i * 35, easing: 'ease-out', fill: 'forwards' }).onfinish = () => swirl.remove();
-      }
-      setTimeout(() => {
-        if(!$('#thanksParty')?.classList.contains('on')) return;
-        prepareNinjutsuTriggerStage();
-      }, 950);
-    } else if(!whirlwindTriggered && guide){
-      guide.classList.add('firework-mode');
-      guide.textContent = `🎆 花火を3種類打ち上げよう！（${seenFireworkTypes.size} / 3種類） 🎆`;
-      guide.style.opacity = '1';
-    }
-  }
-}
-
-$('#thanksMainStage')?.addEventListener('click', (e) => {
-  if(e.target.closest('.ninjutsu-trigger-btn')) return;
-  if(e.target.closest('.snowman-diamond-arena')) return;
-  throwKunaiTo(e.clientX, e.clientY);
-});
-
-async function openThanksParty(broadcastByHost = false){
-  closeParty();
-  thanksUnlockedByHost = true;
-  const tp = $('#thanksParty');
-  if(!tp) return;
-  tp.classList.add('on');
-  updateReactionDockVisibility();
-  updateThanksButtonState();
-  startBgm('thanks');
-  initThanksPartyContent();
-  showScreenshotRoll();
-
-  if(broadcastByHost && HOST && isHostAuthenticated() && !manualMode){
-    thanksSeq = Math.max(1, thanksSeq + 1);
-    const snap = buildStateSnapshot({
-      thanks: { unlocked: true, seq: thanksSeq, ninjutsuSeq: ninjutsuTriggerSeq }
-    });
-    saveLocalState(snap);
-    await writeRoomState(snap, true);
-  }
-}
-
-function closeThanksParty(){
-  $('#thanksParty')?.classList.remove('on');
-  hideScreenshotRoll();
-  const fx = $('#thanksFx');
-  if(fx) fx.innerHTML = '';
-  const bl = $('#thanksBalloonLayer');
-  if(bl) bl.innerHTML = '';
-  if(!$('#party')?.classList.contains('on')) stopBgm();
-  updateReactionDockVisibility();
-}
-
-$('#thanksCloseHomeBtn')?.addEventListener('click', () => {
-  closeThanksParty();
-  if(!HOST){
-    window.__openStartScreen();
-  }
-});
-
-const hasAppwriteConfig = Boolean(
-  APPWRITE_CFG.endpoint &&
-  APPWRITE_CFG.projectId &&
-  APPWRITE_CFG.databaseId &&
-  APPWRITE_CFG.collectionId &&
-  APPWRITE_CFG.roomId
-);
-
-function st(m){ const el = $('#st'); if(el) el.textContent = m; }
-
-async function initAppwriteClient(){
-  if(!hasAppwriteConfig) return null;
-  if(!window.__APPWRITE_MOD){
-    window.__APPWRITE_MOD = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-  }
-  const appwrite = window.__APPWRITE_MOD;
-  client = new appwrite.Client()
-    .setEndpoint(APPWRITE_CFG.endpoint)
-    .setProject(APPWRITE_CFG.projectId);
-  account = new appwrite.Account(client);
-  store = new appwrite.Databases(client);
-  return appwrite;
-}
-
-function readDataField(doc){
-  if(!doc) return null;
-  if(typeof doc.data === 'string') return doc.data;
-  if(doc.data && typeof doc.data === 'object') return JSON.stringify(doc.data);
   return null;
 }
 
 async function readRoomRow(){
   if(!store) return null;
+  const cfg = window.__normalizeAppwriteCfg(APPWRITE_CFG);
+  if(!cfg.databaseId || !cfg.collectionId || !cfg.roomId) return null;
   try{
     const doc = await store.getDocument(
-      APPWRITE_CFG.databaseId,
-      APPWRITE_CFG.collectionId,
-      APPWRITE_CFG.roomId
+      cfg.databaseId,
+      cfg.collectionId,
+      cfg.roomId
     );
-    return { data: readDataField(doc), updatedAt: doc.$updatedAt || '' };
+    if(doc && doc.$id){
+      hasRow = true;
+      return {
+        data: doc.data,
+        updatedAt: doc.$updatedAt || new Date().toISOString()
+      };
+    }
+    return null;
   }catch(e){
-    const code = e?.code;
-    const msg = String(e?.message || '');
-    if(code === 404 || msg.includes('could not be found') || msg.includes('not found')){
+    if(e && (e.code === 404 || String(e.message || '').includes('could not be found'))){
+      hasRow = false;
       return null;
     }
     throw e;
   }
 }
 
-async function writeRoomState(stateObj, force = false){
-  const normalized = normalizeState(stateObj);
-  const raw = JSON.stringify(normalized);
-  saveLocalState(normalized);
-  if(!store) return;
-  if(!force && raw === lastPayloadRaw) return;
-
-  if(syncWriteLock){
-    pendingWritePayload = { stateObj: normalized, force };
-    return;
+async function writeRoomState(stateObj, isImmediate = false){
+  if(!store){
+    saveLocalState(normalizeState(stateObj));
+    return false;
+  }
+  if(syncWriteLock && !isImmediate){
+    pendingWritePayload = stateObj;
+    return false;
   }
   syncWriteLock = true;
   try{
-    const payload = {
-      roomId: APPWRITE_CFG.roomId,
-      data: raw
-    };
-    const appwrite = window.__APPWRITE_MOD || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-    if(!hasRow){
+    const cfg = window.__normalizeAppwriteCfg(APPWRITE_CFG);
+    if(!cfg.collectionId){
+      throw new Error('collectionId が未設定です（config.js を確認してください）');
+    }
+
+    let remoteLatest = null;
+    try{
+      const row = await readRoomRow();
+      if(row && row.data){
+        remoteLatest = parseDocData(row);
+      }
+    }catch(_){}
+
+    const base = normalizeState(stateObj);
+    const mergedPres = { ...(remoteLatest?.presence || {}), ...(base.presence || {}), [myClientId]: Date.now() };
+    const mergedReachRaw = { ...(remoteLatest?.reachMap || {}), ...(base.reachMap || {}) };
+    if(isMyReach) mergedReachRaw[myClientId] = true;
+    else delete mergedReachRaw[myClientId];
+
+    const { nextPres, nextReach } = pruneStalePresenceAndReach(mergedPres, mergedReachRaw);
+
+    let mergedReactions = base.reactions;
+    if(!HOST){
+      const rBase = remoteLatest?.reactions || { s0: 0, s1: 0, s2: 0 };
+      mergedReactions = {
+        s0: Math.max(0, Number(rBase.s0) || 0) + pendingReactionDelta.s0,
+        s1: Math.max(0, Number(rBase.s1) || 0) + pendingReactionDelta.s1,
+        s2: Math.max(0, Number(rBase.s2) || 0) + pendingReactionDelta.s2
+      };
+      pendingReactionDelta = { s0: 0, s1: 0, s2: 0 };
+    }
+
+    let mergedCheer = base.partyCheer;
+    if(remoteLatest && Number(remoteLatest.cg) === Number(base.cg)){
+      mergedCheer = {
+        coin: Math.max(Number(remoteLatest.partyCheer?.coin) || 0, Number(base.partyCheer?.coin) || 0),
+        medal: Math.max(Number(remoteLatest.partyCheer?.medal) || 0, Number(base.partyCheer?.medal) || 0),
+        trophy: Math.max(Number(remoteLatest.partyCheer?.trophy) || 0, Number(base.partyCheer?.trophy) || 0)
+      };
+    }
+
+    const finalState = (HOST || manualMode)
+      ? normalizeState({
+          ...base,
+          presence: nextPres,
+          reachMap: nextReach,
+          reactions: mergedReactions,
+          partyCheer: mergedCheer
+        })
+      : normalizeState({
+          ...(remoteLatest || base),
+          presence: nextPres,
+          reachMap: nextReach,
+          reactions: mergedReactions,
+          partyCheer: mergedCheer
+        });
+
+    presenceMap = nextPres;
+    reachMap = nextReach;
+    reactions = finalState.reactions;
+    lastRenderedReactions = { ...finalState.reactions };
+    partyCheer = finalState.partyCheer;
+    lastRenderedPartyCheer = { ...finalState.partyCheer };
+
+    const raw = JSON.stringify(finalState);
+    saveLocalState(finalState);
+
+    let resDoc = null;
+    if(hasRow){
       try{
-        await store.createDocument(
-          APPWRITE_CFG.databaseId,
-          APPWRITE_CFG.collectionId,
-          APPWRITE_CFG.roomId,
-          payload
+        resDoc = await store.updateDocument(
+          cfg.databaseId,
+          cfg.collectionId,
+          cfg.roomId,
+          { data: raw }
         );
-        hasRow = true;
-      }catch(e){
-        const code = e?.code;
-        const msg = String(e?.message || '');
-        if(code === 409 || msg.includes('already exists') || msg.includes('Document with the requested ID already exists')){
-          hasRow = true;
-          await store.updateDocument(
-            APPWRITE_CFG.databaseId,
-            APPWRITE_CFG.collectionId,
-            APPWRITE_CFG.roomId,
-            payload
+      }catch(updateErr){
+        if(updateErr && (updateErr.code === 404 || String(updateErr.message || '').includes('could not be found'))){
+          hasRow = false;
+          resDoc = await store.createDocument(
+            cfg.databaseId,
+            cfg.collectionId,
+            cfg.roomId,
+            { data: raw }
           );
+          hasRow = true;
         } else {
-          throw e;
+          throw updateErr;
         }
       }
     } else {
       try{
-        await store.updateDocument(
-          APPWRITE_CFG.databaseId,
-          APPWRITE_CFG.collectionId,
-          APPWRITE_CFG.roomId,
-          payload
+        resDoc = await store.createDocument(
+          cfg.databaseId,
+          cfg.collectionId,
+          cfg.roomId,
+          { data: raw }
         );
-      }catch(e){
-        const code = e?.code;
-        const msg = String(e?.message || '');
-        if(code === 404 || msg.includes('could not be found') || msg.includes('not found')){
-          await store.createDocument(
-            APPWRITE_CFG.databaseId,
-            APPWRITE_CFG.collectionId,
-            APPWRITE_CFG.roomId,
-            payload
-          );
+        hasRow = true;
+      }catch(createErr){
+        if(createErr && (createErr.code === 409 || String(createErr.message || '').includes('already exists'))){
           hasRow = true;
+          resDoc = await store.updateDocument(
+            cfg.databaseId,
+            cfg.collectionId,
+            cfg.roomId,
+            { data: raw }
+          );
         } else {
-          throw e;
+          throw createErr;
         }
       }
     }
+
     lastPayloadRaw = raw;
+    if(resDoc && resDoc.$updatedAt){
+      lastUpdatedAt = resDoc.$updatedAt;
+    }
     consecutiveSyncErrors = 0;
     syncRetryDelay = 1000;
     if(!HOST && !manualMode){
       setViewerSyncBadge('ok', '自動同期ON');
     }
-    if(HOST && isHostAuthenticated() && !manualMode){
-      st('運営');
-    }
-    if(window.__showErr) window.__showErr('');
+    updateOnlineAndReachStats();
+    return true;
   }catch(e){
     consecutiveSyncErrors++;
-    syncRetryDelay = Math.min(8000, 1000 * Math.pow(1.5, Math.min(consecutiveSyncErrors, 5)));
-    if(!HOST && !manualMode){
-      setViewerSyncBadge('err', '通信エラー(タップ再試行)');
+    const errMsg = String(e?.message || e || '');
+    if(errMsg.includes('collectionId') || errMsg.includes('databaseId')){
+      window.__showErr('Appwrite設定エラー: ' + errMsg);
     }
-    if(HOST && !manualMode){
-      st('再接続中…');
+    if(HOST){
+      st(manualMode ? 'マニュアル' : '保存再試行中');
+    } else if(!manualMode){
+      setViewerSyncBadge('warn', '再接続中…');
     }
+    return false;
   }finally{
     syncWriteLock = false;
     if(pendingWritePayload){
       const next = pendingWritePayload;
       pendingWritePayload = null;
-      writeRoomState(next.stateObj, next.force).catch(()=>{});
+      writeRoomState(next, false);
     }
   }
 }
 
-async function applyRow(row){
-  if(!row || !row.data) return;
-  if(row.data === lastPayloadRaw && row.updatedAt && row.updatedAt === lastUpdatedAt) return;
-  lastPayloadRaw = row.data;
-  lastUpdatedAt = row.updatedAt || '';
+async function restore(s){
+  const state = normalizeState(s);
+  drawn = state.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
+  seq = state.seq;
+  cg = state.cg;
+  colorMode = state.colorMode;
 
-  let parsed = null;
-  try{ parsed = normalizeState(JSON.parse(row.data)); }catch(_){ return; }
-  saveLocalState(parsed);
+  if(state.manualMode !== manualMode && !manualParam){
+    manualMode = state.manualMode;
+    window.__MANUAL_MODE = manualMode;
+    document.body.classList.toggle('manual-mode', manualMode);
+    const m1 = $('#manualModeToggle');
+    const m2 = $('#viewerManualModeToggle');
+    if(m1) m1.checked = manualMode;
+    if(m2) m2.checked = manualMode;
+  }
 
   const prevHp = dragonHp;
-  const incomingHp = parsed.dragonHp;
-  const hpDropped = incomingHp < prevHp;
-  const dmgAmount = hpDropped ? (prevHp - incomingHp) : 0;
-  const justBecameAlly = prevHp > 0 && incomingHp <= 0;
+  dragonHp = state.dragonHp;
+  dragonAlly = dragonHp <= 0;
+  if(!first && prevHp > dragonHp){
+    const diff = prevHp - dragonHp;
+    updateDragonHud(diff);
+    if(prevHp > 0 && dragonHp === 0){
+      triggerDragonAllyCelebration(isNoAnimActive());
+    }
+  } else {
+    updateDragonHud(0);
+  }
+
+  prizes = state.prizes;
+  prizeInitialTotal = state.prizeInitialTotal;
+  bingoLogs = state.bingoLogs;
+  allowEarlyThanks = state.allowEarlyThanks;
+  thanksUnlockedByHost = state.thanks.unlocked;
+  thanksSeq = state.thanks.seq;
+  ninjutsuTriggerSeq = state.thanks.ninjutsuSeq || 0;
+
+  presenceMap = { ...state.presence, [myClientId]: Date.now() };
+  reachMap = { ...state.reachMap };
+  isMyReach = Boolean(reachMap[myClientId]);
+  reactions = { ...state.reactions };
+  lastRenderedReactions = { ...state.reactions };
+  partyCheer = { ...state.partyCheer };
+  lastRenderedPartyCheer = { ...state.partyCheer };
+
+  document.querySelectorAll('#colorModes button').forEach(b => {
+    b.classList.toggle('on', b.dataset.c === colorMode);
+  });
+  const earlyEl = $('#allowEarlyThanksToggle');
+  if(earlyEl) earlyEl.checked = allowEarlyThanks;
+
+  if(drawn.length){
+    reveal(drawn[drawn.length - 1], true);
+  } else {
+    card.style.display = 'none';
+    idle.style.display = 'flex';
+  }
+  render();
+  saveLocalState(state);
+}
+
+async function applyRow(row){
+  if(!row || !row.data) return;
+  hasRow = true;
+
+  const rawStr = typeof row.data === 'string' ? row.data : JSON.stringify(row.data);
+  const updatedAtStr = row.updatedAt || '';
+
+  // 中身も更新日時も完全に同一ならスキップ（中身が変わっていれば必ず反映）
+  if(rawStr === lastPayloadRaw && (!updatedAtStr || updatedAtStr === lastUpdatedAt)) return;
+
+  lastPayloadRaw = rawStr;
+  if(updatedAtStr) lastUpdatedAt = updatedAtStr;
+  consecutiveSyncErrors = 0;
+
+  const state = parseDocData(row);
+  if(!state) return;
 
   if(first){
     first = false;
-    await restore(parsed);
-    if(parsed.thanks.unlocked){
-      thanksUnlockedByHost = true;
-      updateThanksButtonState();
+    await restore(state);
+    if(!HOST && thanksUnlockedByHost && thanksSeq > 0){
+      await showThanksParty(true);
     }
     return;
   }
 
-  if(parsed.drawn.length === 0 && parsed.seq === 0 && parsed.cg === 0){
+  presenceMap = { ...state.presence, [myClientId]: Date.now() };
+  reachMap = { ...state.reachMap };
+  if(isMyReach) reachMap[myClientId] = true;
+  updateOnlineAndReachStats();
+
+  if(!HOST && state.manualMode !== manualMode && !manualParam){
+    manualMode = state.manualMode;
+    window.__MANUAL_MODE = manualMode;
+    document.body.classList.toggle('manual-mode', manualMode);
+    const m2 = $('#viewerManualModeToggle');
+    if(m2) m2.checked = manualMode;
+  }
+
+  const prevHp = dragonHp;
+  dragonHp = state.dragonHp;
+  dragonAlly = dragonHp <= 0;
+  if(prevHp !== dragonHp){
+    const diff = prevHp > dragonHp ? (prevHp - dragonHp) : 0;
+    updateDragonHud(diff);
+    if(prevHp > 0 && dragonHp === 0){
+      triggerDragonAllyCelebration(isNoAnimActive());
+    }
+  }
+
+  let uiDirty = false;
+  if(state.colorMode !== colorMode){
+    colorMode = state.colorMode;
+    document.querySelectorAll('#colorModes button').forEach(b => {
+      b.classList.toggle('on', b.dataset.c === colorMode);
+    });
+    uiDirty = true;
+  }
+  if(JSON.stringify(state.prizes) !== JSON.stringify(prizes) || state.prizeInitialTotal !== prizeInitialTotal){
+    prizes = state.prizes;
+    prizeInitialTotal = state.prizeInitialTotal;
+    uiDirty = true;
+  }
+  if(JSON.stringify(state.bingoLogs) !== JSON.stringify(bingoLogs)){
+    bingoLogs = state.bingoLogs;
+    uiDirty = true;
+  }
+  if(state.allowEarlyThanks !== allowEarlyThanks){
+    allowEarlyThanks = state.allowEarlyThanks;
+    const earlyEl = $('#allowEarlyThanksToggle');
+    if(earlyEl) earlyEl.checked = allowEarlyThanks;
+    uiDirty = true;
+  }
+  if(state.thanks.unlocked !== thanksUnlockedByHost){
+    thanksUnlockedByHost = state.thanks.unlocked;
+    uiDirty = true;
+  }
+
+  applyReactionsDelta(state.reactions);
+  applyPartyCheerDelta(state.partyCheer);
+
+  if(state.seq === 0 && drawn.length > 0){
     drawn = [];
     seq = 0;
     cg = 0;
     thanksSeq = 0;
     ninjutsuTriggerSeq = 0;
     thanksUnlockedByHost = false;
-    dragonHp = parsed.dragonHp;
-    dragonAlly = dragonHp <= 0;
-    prizes = parsed.prizes;
-    prizeInitialTotal = parsed.prizeInitialTotal;
-    bingoLogs = parsed.bingoLogs;
-    allowEarlyThanks = parsed.allowEarlyThanks;
-    reactions = { s0: 0, s1: 0, s2: 0 };
-    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-    pickedReactionForSeq = -1;
-    reachMap = {};
+    dragonHp = DRAGON_MAX_HP;
+    dragonAlly = false;
+    updateDragonHud(0);
     isMyReach = false;
-    partyCheer = { coin: 0, medal: 0, trophy: 0 };
-    lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
+    reachMap = {};
+    pickedReactionForSeq = -1;
     pickedPartyKindForCg = '';
+    usedPatternIds = [];
+    usedIntroIds = [];
+    usedPartyIds = [];
     closeParty();
     closeThanksParty();
     card.style.display = 'none';
     idle.style.display = 'flex';
     clearStageFx();
     render();
-    enforceAuthState();
+    saveLocalState(state);
     return;
   }
 
-  colorMode = parsed.colorMode;
-  skipMode = parsed.skipMode;
-  prizes = parsed.prizes;
-  prizeInitialTotal = parsed.prizeInitialTotal;
-  bingoLogs = parsed.bingoLogs;
-  allowEarlyThanks = parsed.allowEarlyThanks;
-  reachMap = { ...parsed.reachMap };
-  isMyReach = !!(reachMap[myClientId] && reachMap[myClientId].on);
-  if(parsed.presence && typeof parsed.presence === 'object'){
-    presenceMap = { ...presenceMap, ...parsed.presence, [myClientId]: Date.now() };
-  }
-  syncColorModeUi();
-  const sk = $('#skipAnim');
-  if(sk) sk.checked = skipMode;
-  const vna = $('#viewerNoAnimToggle');
-  if(vna) vna.checked = skipMode;
-  const et = $('#allowEarlyThanksToggle');
-  if(et) et.checked = allowEarlyThanks;
-  renderPrizeMonitor();
-  renderPrizeEditor();
-  renderBingoLogs();
-  updateOnlineAndReachUi();
-  updateThanksButtonState();
-
-  if(parsed.thanks.unlocked){
-    thanksUnlockedByHost = true;
-    updateThanksButtonState();
-  }
-  if(parsed.thanks.seq > thanksSeq){
-    thanksSeq = parsed.thanks.seq;
-    if(!HOST){
-      await openThanksParty(false);
-    }
-  }
-  if((parsed.thanks.ninjutsuSeq || 0) > ninjutsuTriggerSeq){
-    ninjutsuTriggerSeq = parsed.thanks.ninjutsuSeq;
-    if($('#thanksParty')?.classList.contains('on') && !snowmanHenshinStarted){
-      startSnowmanHenshinSequence();
-    }
-  }
-
-  if(parsed.seq !== seq && pickedReactionForSeq !== parsed.seq){
+  if(state.seq > seq){
+    seq = state.seq;
     pickedReactionForSeq = -1;
-  }
-  applyReactionsDelta(parsed.reactions);
+    reactions = { s0: 0, s1: 0, s2: 0 };
+    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
 
-  if(parsed.cg !== cg && pickedPartyKindForCg){
-    pickedPartyKindForCg = '';
-  }
-  applyPartyCheerDelta(parsed.partyCheer);
-
-  if(parsed.seq > seq){
-    seq = parsed.seq;
-    const item = parsed.ball ? B.find(x => x.id === parsed.ball) : null;
-    if(item){
-      closeParty();
-      if(hpDropped && prevHp > 0){
-        dragonHp = incomingHp;
-        dragonAlly = incomingHp <= 0;
-        updateDragonHud(dmgAmount);
-      } else {
-        dragonHp = incomingHp;
-        dragonAlly = incomingHp <= 0;
-        updateDragonHud(0);
-      }
-
-      const noAnim = isNoAnimActive();
-      const parts = typeof parsed.anim === 'string' ? parsed.anim.split(':') : [];
-      const introObj = INTRO_PATTERNS.find(p => p.id === parts[0]) || null;
-      const patObj = PATTERNS.find(p => p.id === parts[1]) || null;
-
-      if(!noAnim && (introObj || patObj)){
+    if(!HOST) closeParty();
+    const b = B.find(x => x.id === state.ball);
+    if(b){
+      if(!HOST && !isNoAnimActive() && state.anim){
+        const parsed = parseAnimToken(state.anim);
         busy = true;
         drawInProgress = true;
         updateReactionDockVisibility();
         idle.style.display = 'none';
         card.style.display = 'none';
         clearStageFx();
-        try{
-          if(introObj) await introObj.run(item);
-          if(patObj) await patObj.run(item);
-        }catch(_){}
+        if(parsed){
+          await parsed.intro.run(b);
+          await parsed.pat.run(b);
+        }
         clearStageFx();
-        drawn = parsed.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
         drawInProgress = false;
-        if(justBecameAlly){
-          await triggerDragonAllyCelebration(false);
-        }
-        reveal(item, false);
-        render();
         busy = false;
-        updateReactionDockVisibility();
-      } else {
-        drawn = parsed.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
-        if(justBecameAlly){
-          await triggerDragonAllyCelebration(true);
-        }
-        reveal(item, true);
-        render();
       }
+      drawn = state.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
+      reveal(b, HOST || isNoAnimActive());
+      render();
+      saveLocalState(state);
+      return;
     }
-  } else {
-    drawn = parsed.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
-    dragonHp = incomingHp;
-    dragonAlly = incomingHp <= 0;
-    updateDragonHud(0);
-    if(drawn.length && card.style.display !== 'flex'){
-      const activeItem = parsed.ball ? B.find(x => x.id === parsed.ball) : drawn[drawn.length - 1];
-      if(activeItem) reveal(activeItem, true);
+  } else if(JSON.stringify(state.drawn) !== JSON.stringify(drawn.map(x => x.id))){
+    drawn = state.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
+    if(drawn.length){
+      reveal(drawn[drawn.length - 1], true);
+    } else {
+      card.style.display = 'none';
+      idle.style.display = 'flex';
     }
-    render();
+    uiDirty = true;
   }
 
-  if(parsed.cg > cg){
-    cg = parsed.cg;
+  if(state.cg > cg){
+    cg = state.cg;
+    pickedPartyKindForCg = '';
     partyCheer = { coin: 0, medal: 0, trophy: 0 };
     lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-    pickedPartyKindForCg = '';
-    party(cg, false);
+    if(!HOST) showParty(cg);
+    uiDirty = true;
   }
-  enforceAuthState();
-}
 
-function resubscribeRealtime(){
-  if(realtimeUnsubs.length){
-    realtimeUnsubs.forEach(fn => {
-      try{ if(typeof fn === 'function') fn(); }catch(_){}
-    });
-    realtimeUnsubs = [];
+  if(state.thanks.seq > thanksSeq){
+    thanksSeq = state.thanks.seq;
+    thanksUnlockedByHost = true;
+    uiDirty = true;
+    if(!HOST) await showThanksParty(isNoAnimActive());
   }
-  if(!client || !hasAppwriteConfig) return;
 
-  try{
-    const channel = `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.collectionId}.documents.${APPWRITE_CFG.roomId}`;
-    const unsub = client.subscribe(channel, async (event) => {
-      lastRealtimeEventAt = Date.now();
-      const doc = event?.payload;
-      if(doc){
-        const dStr = readDataField(doc);
-        if(dStr){
-          await applyRow({ data: dStr, updatedAt: doc.$updatedAt || '' });
-          return;
-        }
-      }
-      try{
-        const row = await readRoomRow();
-        if(row && row.data) await applyRow(row);
-      }catch(_){}
-    });
-    if(typeof unsub === 'function'){
-      realtimeUnsubs.push(unsub);
+  if((state.thanks.ninjutsuSeq || 0) > ninjutsuTriggerSeq){
+    ninjutsuTriggerSeq = state.thanks.ninjutsuSeq || 0;
+    if(!HOST && $('#thanksParty')?.classList.contains('on')){
+      startSnowmanHenshinSequence();
     }
-  }catch(_){}
+  }
+
+  if(uiDirty){
+    render();
+    saveLocalState(state);
+  }
 }
 
 async function pollOnce(){
-  if(manualMode || !store || !hasAppwriteConfig) return;
+  if(!store || busy) return;
   try{
     const row = await readRoomRow();
     if(row && row.data){
-      hasRow = true;
       await applyRow(row);
     }
     consecutiveSyncErrors = 0;
     syncRetryDelay = 1000;
-    if(!HOST){
+    if(!HOST && !manualMode){
       setViewerSyncBadge('ok', '自動同期ON');
-    } else if(isHostAuthenticated()){
-      st('運営');
     }
   }catch(_){
     consecutiveSyncErrors++;
-    syncRetryDelay = Math.min(8000, 1000 * Math.pow(1.5, Math.min(consecutiveSyncErrors, 5)));
-    if(!HOST){
-      setViewerSyncBadge('err', '通信エラー(タップ再試行)');
-    } else if(isHostAuthenticated()){
-      st('再接続中…');
+    if(!HOST && !manualMode){
+      setViewerSyncBadge(consecutiveSyncErrors >= 3 ? 'err' : 'warn', consecutiveSyncErrors >= 3 ? '通信不安定(手動切替可)' : '再同期中…');
     }
   }
+}
+
+function scheduleAdaptivePoll(){
+  clearTimeout(syncRetryTimer);
+  const interval = consecutiveSyncErrors > 0
+    ? Math.min(8000, syncRetryDelay * Math.pow(1.4, Math.min(4, consecutiveSyncErrors)))
+    : 1000;
+  syncRetryTimer = setTimeout(async () => {
+    await pollOnce();
+    scheduleAdaptivePoll();
+  }, interval);
 }
 
 window.__forceSyncNow = async function(){
-  lastUpdatedAt = '';
-  if(!store && hasAppwriteConfig){
-    try{
-      await initAppwriteClient();
-      resubscribeRealtime();
-    }catch(_){}
-  }
-  if(store){
-    resubscribeRealtime();
-  }
+  if(!HOST && !manualMode) setViewerSyncBadge('warn', '同期中…');
   await pollOnce();
 };
 
-function startBackgroundSyncLoop(){
-  setInterval(() => {
-    if(document.hidden || manualMode) return;
-    pollOnce();
-    if(client && (!lastRealtimeEventAt || (Date.now() - lastRealtimeEventAt) > 25000)){
-      resubscribeRealtime();
-    }
-  }, 1000);
+function clearRealtimeSubs(){
+  realtimeUnsubs.forEach(fn => {
+    try{ if(typeof fn === 'function') fn(); }catch(_){}
+  });
+  realtimeUnsubs = [];
+}
 
-  setInterval(() => {
-    if(document.hidden || manualMode || !store) return;
-    presenceMap[myClientId] = Date.now();
-    const activeOnly = {};
-    const now = Date.now();
-    Object.entries(presenceMap).forEach(([k, v]) => {
-      if(typeof v === 'number' && (now - v) <= PRESENCE_ACTIVE_MS){
-        activeOnly[k] = v;
-      }
+function resubscribeRealtime(){
+  clearRealtimeSubs();
+  if(!client) return;
+  const cfg = window.__normalizeAppwriteCfg(APPWRITE_CFG);
+  if(!cfg.databaseId || !cfg.collectionId || !cfg.roomId) return;
+
+  const docChannel = `databases.${cfg.databaseId}.collections.${cfg.collectionId}.documents.${cfg.roomId}`;
+  const colChannel = `databases.${cfg.databaseId}.collections.${cfg.collectionId}.documents`;
+
+  const onRealtimeMsg = (res) => {
+    if(!res || !res.payload) return;
+    if(res.payload.$id && res.payload.$id !== cfg.roomId) return;
+    lastRealtimeEventAt = Date.now();
+    applyRow({
+      data: res.payload.data,
+      updatedAt: res.payload.$updatedAt || new Date().toISOString()
     });
-    activeOnly[myClientId] = now;
-    presenceMap = activeOnly;
-    updateOnlineAndReachUi();
+  };
 
-    if((HOST && isHostAuthenticated()) || (!HOST && hasRow)){
-      writeRoomState(buildStateSnapshot({ presence: presenceMap }), false).catch(()=>{});
+  try{
+    const unsubDoc = client.subscribe(docChannel, onRealtimeMsg);
+    realtimeUnsubs.push(unsubDoc);
+  }catch(_){}
+
+  try{
+    const unsubCol = client.subscribe(colChannel, onRealtimeMsg);
+    realtimeUnsubs.push(unsubCol);
+  }catch(_){}
+}
+
+function startRealtimeWatchdog(){
+  clearInterval(realtimeResubTimer);
+  lastRealtimeEventAt = Date.now();
+  realtimeResubTimer = setInterval(() => {
+    if(document.visibilityState === 'visible' && client){
+      if(Date.now() - lastRealtimeEventAt > 12000){
+        resubscribeRealtime();
+        lastRealtimeEventAt = Date.now();
+      }
+    }
+  }, 5000);
+}
+
+function startPresenceHeartbeat(){
+  setInterval(() => {
+    if(document.visibilityState === 'visible'){
+      writeRoomState(buildStateSnapshot(), false);
     }
   }, 20000);
+}
 
-  document.addEventListener('visibilitychange', () => {
-    if(!document.hidden && !manualMode){
-      presenceMap[myClientId] = Date.now();
-      if(store) resubscribeRealtime();
-      pollOnce();
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible'){
+    resubscribeRealtime();
+    pollOnce();
+    writeRoomState(buildStateSnapshot(), false);
+  }
+});
+window.addEventListener('online', () => {
+  resubscribeRealtime();
+  pollOnce();
+  writeRoomState(buildStateSnapshot(), false);
+});
+
+async function initializeHostRoomAfterLogin(authClient, authAccount, appwriteMod){
+  client = authClient;
+  account = authAccount;
+  store = new appwriteMod.Databases(client);
+
+  let row = null;
+  try{
+    row = await readRoomRow();
+  }catch(_){}
+
+  if(row && row.data){
+    await applyRow(row);
+  } else {
+    const localSaved = loadLocalState();
+    if(localSaved){
+      await restore(localSaved);
     }
-  });
+    const initSnap = buildStateSnapshot();
+    await writeRoomState(initSnap, true);
+  }
+
+  isHost = true;
+  st(manualMode ? 'マニュアル' : '運営');
+  enforceAuthState();
+  resubscribeRealtime();
+  startRealtimeWatchdog();
+  startPresenceHeartbeat();
+  scheduleAdaptivePoll();
 }
 
-function pickNextItem(){
-  const pool = colorMode === 'all'
-    ? B.filter(x => !drawn.some(d => d.id === x.id))
-    : B.filter(x => x.k === Number(colorMode) && !drawn.some(d => d.id === x.id));
-  if(!pool.length) return null;
-  return pool[Math.floor(Math.random() * pool.length)];
-}
+window.__onHostLoginSuccess = async function(authClient, authAccount, appwriteMod){
+  await initializeHostRoomAfterLogin(authClient, authAccount, appwriteMod);
+};
 
-async function draw(){
-  if(busy) return;
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
+window.__onHostLoginFailed = function(){
+  isHost = false;
+  st('未認証');
+  enforceAuthState();
+};
+
+async function init(){
+  updateRoomSelectionUi();
+  if(manualMode){
+    document.body.classList.add('manual-mode');
+    const m1 = $('#manualModeToggle');
+    const m2 = $('#viewerManualModeToggle');
+    if(m1) m1.checked = true;
+    if(m2) m2.checked = true;
+  }
+
+  buildBoard();
+  render();
+  if(HOST) enforceAuthState();
+
+  const localInitial = loadLocalState();
+  if(localInitial){
+    localInitial.thanks.unlocked = false;
+    await restore(localInitial);
+  }
+
+  const cfg = window.__normalizeAppwriteCfg(APPWRITE_CFG);
+  window.__APPWRITE_CFG = cfg;
+
+  if(!cfg.endpoint || !cfg.projectId){
+    st('設定未完了');
+    if(!HOST) setViewerSyncBadge('warn', 'ローカルモード');
     return;
   }
+
+  try{
+    const appwriteMod = window.__APPWRITE_MOD || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+    window.__APPWRITE_MOD = appwriteMod;
+    client = new appwriteMod.Client()
+      .setEndpoint(cfg.endpoint)
+      .setProject(cfg.projectId);
+    account = new appwriteMod.Account(client);
+    store = new appwriteMod.Databases(client);
+
+    if(HOST){
+      let existingUser = null;
+      try{
+        existingUser = await account.get();
+      }catch(_){}
+
+      if(existingUser && existingUser.email === cfg.hostEmail){
+        if(window.__HOST_AUTH_STATE === 'authenticated'){
+          document.body.classList.add('authed');
+          const loginOv = $('#login');
+          if(loginOv){
+            loginOv.classList.remove('open');
+            loginOv.style.display = 'none';
+            loginOv.style.pointerEvents = 'none';
+          }
+          await initializeHostRoomAfterLogin(client, account, appwriteMod);
+        } else {
+          try{ await account.deleteSession('current'); }catch(_){}
+          window.__HOST_AUTH_STATE = 'locked';
+          st('ログイン待ち');
+          enforceAuthState();
+        }
+      } else {
+        if(existingUser){
+          try{ await account.deleteSession('current'); }catch(_){}
+        }
+        if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+        window.__HOST_AUTH_STATE = 'locked';
+        st('ログイン待ち');
+        enforceAuthState();
+      }
+      return;
+    }
+
+    try{
+      const row = await readRoomRow();
+      if(row && row.data) await applyRow(row);
+      setViewerSyncBadge('ok', manualMode ? 'マニュアル' : '自動同期ON');
+    }catch(_){
+      setViewerSyncBadge('warn', '再接続中…');
+    }
+    resubscribeRealtime();
+    startRealtimeWatchdog();
+    writeRoomState(buildStateSnapshot(), false);
+    startPresenceHeartbeat();
+    scheduleAdaptivePoll();
+  }catch(_){
+    st('接続待機');
+    if(!HOST) setViewerSyncBadge('err', '手動同期モード');
+  }
+}
+
+$('#go').onclick = async () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
   await unlockAudio(false);
+  const pool = getPoolForColorMode(colorMode);
+  if(busy || !pool.length) return;
   closeParty();
+  busy = true;
+  drawInProgress = true;
+  updateReactionDockVisibility();
+  enforceAuthState();
 
-  const item = pickNextItem();
-  if(!item){
-    enforceAuthState();
-    return;
-  }
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  const intro = pickNextIntro();
+  const pat = pickUniquePatternForColor(b.k);
+  const token = `${intro.id}:${pat.id}`;
+  const noAnim = isNoAnimActive();
 
   const prevHp = dragonHp;
   const nextHp = Math.max(0, prevHp - DRAW_DMG);
@@ -4996,24 +4821,13 @@ async function draw(){
   dragonAlly = nextHp <= 0;
   if(prevHp > 0) updateDragonHud(DRAW_DMG);
 
-  const intro = pickNextIntro();
-  const pat = pickUniquePatternForColor(item.k);
-  const token = `${intro.id}:${pat.id}`;
-  const noAnim = isNoAnimActive();
-
-  busy = true;
-  drawInProgress = true;
-  updateReactionDockVisibility();
-  enforceAuthState();
-
   const nextSeq = seq + 1;
-  const nextDrawnIds = [...drawn.map(x => x.id), item.id];
-
+  const nextDrawnIds = [...drawn.map(x => x.id), b.id];
   const snapForSync = normalizeState({
     ...buildStateSnapshot(),
     drawn: nextDrawnIds,
     seq: nextSeq,
-    ball: item.id,
+    ball: b.id,
     anim: token,
     dragonHp: nextHp,
     reactions: { s0: 0, s1: 0, s2: 0 }
@@ -5022,40 +4836,36 @@ async function draw(){
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
   saveLocalState(snapForSync);
-  await writeRoomState(snapForSync, true);
+  if(!manualMode){
+    await writeRoomState(snapForSync, true);
+  }
 
   idle.style.display = 'none';
   card.style.display = 'none';
   clearStageFx();
-
   if(!noAnim){
     try{
-      await intro.run(item);
-      await pat.run(item);
+      await intro.run(b);
+      await pat.run(b);
     }catch(_){}
     clearStageFx();
   }
-
-  drawn.push(item);
+  drawn.push(b);
   drawInProgress = false;
   if(justBecameAlly){
     await triggerDragonAllyCelebration(noAnim);
   }
-  reveal(item, noAnim);
+  reveal(b, noAnim);
   render();
   busy = false;
   enforceAuthState();
-}
+};
 
-async function bingo(){
-  if(busy || !drawn.length) return;
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
-    return;
-  }
+$('#cg').onclick = async () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
   await unlockAudio(false);
-  busy = true;
-  enforceAuthState();
+  if(busy) return;
+  cg += 1;
 
   const prevHp = dragonHp;
   const nextHp = Math.max(0, prevHp - BINGO_DMG);
@@ -5064,82 +4874,69 @@ async function bingo(){
   dragonAlly = nextHp <= 0;
   if(prevHp > 0) updateDragonHud(BINGO_DMG);
 
-  consumeOnePrizeOnBingo();
-  const nth = cg + 1;
-  bingoLogs.push({
-    nth,
-    label: `${nth}人目`,
-    time: formatNowJp()
-  });
-
-  const nextCg = nth;
-  cg = nextCg;
+  pickedPartyKindForCg = '';
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  pickedPartyKindForCg = '';
-
-  const snapForSync = normalizeState({
-    ...buildStateSnapshot(),
-    cg: nextCg,
-    dragonHp: nextHp,
-    prizes,
-    bingoLogs,
-    partyCheer: { coin: 0, medal: 0, trophy: 0 }
+  consumeOnePrizeOnBingo();
+  bingoLogs.unshift({
+    nth: cg,
+    at: formatDateTimeJp(),
+    room: APPWRITE_CFG.roomId
   });
-  saveLocalState(snapForSync);
-  await writeRoomState(snapForSync, true);
-
+  render();
   if(justBecameAlly){
     await triggerDragonAllyCelebration(isNoAnimActive());
   }
-  party(nextCg, false);
+  showParty(cg);
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot(), true);
+  } else {
+    saveLocalState(buildStateSnapshot());
+  }
+};
+
+$('#thanksBtn').onclick = async () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
+  await unlockAudio(false);
+  if(busy || !isThanksUnlocked()) return;
+  thanksUnlockedByHost = true;
+  thanksSeq += 1;
   render();
-  busy = false;
-  enforceAuthState();
-}
-
-$('#go')?.addEventListener('click', draw);
-$('#cg')?.addEventListener('click', bingo);
-
-$('#thanksBtn')?.addEventListener('click', async () => {
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
-    return;
+  await showThanksParty(isNoAnimActive());
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot({ thanks: { unlocked: true, seq: thanksSeq, ninjutsuSeq: ninjutsuTriggerSeq } }), true);
+  } else {
+    saveLocalState(buildStateSnapshot({ thanks: { unlocked: true, seq: thanksSeq, ninjutsuSeq: ninjutsuTriggerSeq } }));
   }
-  await unlockAudio(false);
-  await openThanksParty(true);
-});
+};
 
-$('#viewerThanksBtn')?.addEventListener('click', async () => {
+$('#viewerThanksBtn').onclick = async () => {
+  await unlockAudio(false);
   if(!thanksUnlockedByHost) return;
-  await unlockAudio(false);
-  await openThanksParty(false);
+  await showThanksParty(isNoAnimActive());
+};
+
+$('#viewerSyncNote')?.addEventListener('click', () => {
+  window.__forceSyncNow && window.__forceSyncNow();
 });
 
-bEl.addEventListener('click', e => {
-  const chip = e.target.closest('.code-chip');
-  if(!chip) return;
-  const item = B.find(x => x.id === chip.dataset.id);
-  if(!item) return;
-
-  if(manualMode){
-    if(HOST && !isHostAuthenticated()) return;
-    handleManualChipToggle(item, false);
-    return;
-  }
-
-  if(HOST && isHostAuthenticated() && !busy){
-    showFlagPeek(item);
-  }
-});
-
+let secretTapCount = 0;
+let secretTapTimer = null;
 $('#titleSecretTrigger')?.addEventListener('click', () => {
-  const next = !manualMode;
-  setManualMode(next, true);
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    setManualMode(!manualMode, true);
+    playTone(manualMode ? 880 : 440, 'triangle', 0.16, 0, 0.16);
+  }
 });
+
 $('#exitManualBtn')?.addEventListener('click', () => {
   setManualMode(false, true);
 });
+
 $('#manualModeToggle')?.addEventListener('change', e => {
   setManualMode(e.target.checked, true);
 });
@@ -5150,90 +4947,72 @@ $('#loginManualFallbackBtn')?.addEventListener('click', () => {
   setManualMode(true, false);
 });
 
-$('#gear')?.addEventListener('click', () => {
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
-    return;
-  }
-  renderPrizeEditor();
-  renderBingoLogs();
+$('#gear').onclick = () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
+  renderPrizeEditorList();
+  renderBingoLogList();
   $('#ov').classList.add('open');
-});
-$('#closeOv')?.addEventListener('click', async () => {
+};
+$('#closeOv').onclick = () => $('#ov').classList.remove('open');
+
+$('#viewerGear').onclick = () => $('#viewerOv').classList.add('open');
+$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+
+$('#hostHomeBtn').onclick = () => {
   $('#ov').classList.remove('open');
-  if(HOST && isHostAuthenticated() && !manualMode){
-    await writeRoomState(buildStateSnapshot(), true);
-  }
-  enforceAuthState();
-});
-
-$('#viewerGear')?.addEventListener('click', () => {
-  $('#viewerOv').classList.add('open');
-});
-$('#closeViewerOv')?.addEventListener('click', () => {
+  $('#resetConfirmOv').classList.remove('open');
+  closeParty();
+  closeThanksParty();
+};
+$('#viewerHomeBtn').onclick = () => {
   $('#viewerOv').classList.remove('open');
-});
-
-$('#viewerSoundToggle')?.addEventListener('change', e => {
-  soundEnabled = !!e.target.checked;
-  if(!soundEnabled) stopBgm();
-  else unlockAudio(true);
-});
-$('#hostSoundToggle')?.addEventListener('change', e => {
-  soundEnabled = !!e.target.checked;
-  if(!soundEnabled) stopBgm();
-  else unlockAudio(true);
-});
-
-$('#viewerSyncNote')?.addEventListener('click', async () => {
-  if(manualMode){
-    setViewerSyncBadge('ok', 'マニュアル');
-    return;
-  }
-  setViewerSyncBadge('warn', '再同期中…');
-  await window.__forceSyncNow();
-});
-
-$('#hostHomeBtn')?.addEventListener('click', async () => {
-  if(HOST && isHostAuthenticated() && !manualMode){
-    await writeRoomState(buildStateSnapshot(), true);
-  }
   closeParty();
   closeThanksParty();
-  window.__clearHostAuthFlag();
-  window.__HOST_AUTH_STATE = 'locked';
-  document.body.classList.remove('authed');
-  const pwInput = $('#pw');
-  if(pwInput) pwInput.value = '';
-  enforceAuthState();
-});
+  if(window.__openStartScreen) window.__openStartScreen();
+};
 
-$('#viewerHomeBtn')?.addEventListener('click', () => {
-  closeParty();
+$('#partyCloseBtn').onclick = () => closeParty();
+$('#thanksCloseHomeBtn').onclick = () => {
   closeThanksParty();
-  window.__openStartScreen();
+  if(!HOST && window.__openStartScreen){
+    window.__openStartScreen();
+  }
+};
+
+$('#partyChoiceBar').addEventListener('click', async e => {
+  const btn = e.target.closest('.party-choice-btn');
+  if(!btn) return;
+  await submitPartyChoice(btn.dataset.kind);
 });
 
 function addPrizeFromInput(){
-  const nameEl = $('#prizeNameInput');
-  const qtyEl = $('#prizeQtyInput');
-  const rawName = (nameEl?.value || '').trim();
-  const qty = Math.max(0, Math.min(999, Math.floor(Number(qtyEl?.value) || 0)));
-  if(!rawName) return;
-  prizes.push({ name: rawName.slice(0, 40), qty });
+  const nameInput = $('#prizeNameInput');
+  const qtyInput = $('#prizeQtyInput');
+  const name = (nameInput.value || '').trim();
+  const qty = Math.max(0, Math.min(999, parseInt(qtyInput.value, 10) || 0));
+  if(!name) return;
+  const existing = prizes.find(p => p.name === name);
+  if(existing){
+    existing.qty = Math.max(0, Number(existing.qty) || 0) + qty;
+  } else {
+    prizes.push({ name, qty });
+  }
   prizeInitialTotal = Math.max(prizeInitialTotal, getPrizeTotalQty());
-  if(nameEl) nameEl.value = '';
-  if(qtyEl) qtyEl.value = '10';
+  nameInput.value = '';
+  qtyInput.value = '10';
   render();
+  if(isHostAuthenticated() && !manualMode) writeRoomState(buildStateSnapshot(), true);
+  else saveLocalState(buildStateSnapshot());
 }
-$('#prizeAddBtn')?.addEventListener('click', addPrizeFromInput);
-$('#prizeForm')?.addEventListener('submit', e => { e.preventDefault(); addPrizeFromInput(); });
 
-$('#prizeList')?.addEventListener('click', e => {
-  const btn = e.target.closest('button[data-p-act]');
+$('#prizeAddBtn').onclick = addPrizeFromInput;
+$('#prizeForm').onsubmit = e => { e.preventDefault(); addPrizeFromInput(); };
+
+$('#prizeList').onclick = e => {
+  const btn = e.target.closest('button[data-act]');
   if(!btn) return;
-  const act = btn.dataset.pAct;
-  const idx = Number(btn.dataset.pIdx);
+  const idx = Number(btn.dataset.idx);
+  const act = btn.dataset.act;
   if(!prizes[idx]) return;
   if(act === 'inc'){
     prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
@@ -5242,67 +5021,81 @@ $('#prizeList')?.addEventListener('click', e => {
     prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
   } else if(act === 'del'){
     prizes.splice(idx, 1);
+    if(!prizes.length) prizeInitialTotal = 0;
   }
   render();
-});
+  if(isHostAuthenticated() && !manualMode) writeRoomState(buildStateSnapshot(), true);
+  else saveLocalState(buildStateSnapshot());
+};
 
-$('#copyBingoLogBtn')?.addEventListener('click', async () => {
-  if(!bingoLogs.length) return;
-  const txt = bingoLogs.map(x => `${x.label || (x.nth + '人目')}: ${x.time}`).join('\n');
+$('#copyBingoLogBtn').onclick = async () => {
+  const text = bingoLogs.length
+    ? bingoLogs.map(x => `${x.nth}人目 (${x.room || APPWRITE_CFG.roomId}): ${x.at}`).join('\n')
+    : 'ビンゴ記録なし';
   try{
-    await navigator.clipboard.writeText(txt);
-    $('#copyBingoLogBtn').textContent = 'コピー完了！';
-    setTimeout(() => { $('#copyBingoLogBtn').textContent = 'ログをコピー'; }, 1200);
+    await navigator.clipboard.writeText(text);
+    const btn = $('#copyBingoLogBtn');
+    const old = btn.textContent;
+    btn.textContent = 'コピー完了！';
+    setTimeout(() => { btn.textContent = old; }, 1400);
   }catch(_){}
-});
+};
 
-$('#clearBingoLogBtn')?.addEventListener('click', () => {
+$('#clearBingoLogBtn').onclick = () => {
+  if(!isHostAuthenticated()) return;
   bingoLogs = [];
-  renderBingoLogs();
-});
+  renderBingoLogList();
+  if(!manualMode) writeRoomState(buildStateSnapshot(), true);
+  else saveLocalState(buildStateSnapshot());
+};
 
-$('#allowEarlyThanksToggle')?.addEventListener('change', e => {
-  allowEarlyThanks = !!e.target.checked;
+$('#allowEarlyThanksToggle').onchange = e => {
+  allowEarlyThanks = e.target.checked;
   updateThanksButtonState();
-});
+  if(isHostAuthenticated() && !manualMode) writeRoomState(buildStateSnapshot(), true);
+  else saveLocalState(buildStateSnapshot());
+};
 
-document.querySelectorAll('#colorModes button').forEach(b => {
-  b.addEventListener('click', () => {
-    colorMode = b.dataset.c;
-    syncColorModeUi();
-    enforceAuthState();
-  });
-});
+$('#colorModes').onclick = e => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
+  const b = e.target.closest('button');
+  if(!b) return;
+  colorMode = b.dataset.c;
+  document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x === b));
+  updateColorBadge();
+  if(!manualMode) writeRoomState(buildStateSnapshot(), true);
+  else saveLocalState(buildStateSnapshot());
+};
 
-$('#skipAnim')?.addEventListener('change', e => {
-  skipMode = !!e.target.checked;
-  const vna = $('#viewerNoAnimToggle');
-  if(vna) vna.checked = skipMode;
-});
-$('#viewerNoAnimToggle')?.addEventListener('change', e => {
-  const checked = !!e.target.checked;
-  if(HOST) skipMode = checked;
-  const sk = $('#skipAnim');
-  if(sk) sk.checked = checked;
-});
-
-function openResetConfirm(){
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
-    return;
+function syncSoundToggles(val){
+  soundEnabled = Boolean(val);
+  const h = $('#hostSoundToggle');
+  const v = $('#viewerSoundToggle');
+  if(h) h.checked = soundEnabled;
+  if(v) v.checked = soundEnabled;
+  if(!soundEnabled){
+    stopBgm();
+  } else {
+    unlockAudio(true);
+    if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    else if($('#party')?.classList.contains('on')) startBgm('celebrate');
   }
-  $('#resetConfirmOv')?.classList.add('open');
 }
-function closeResetConfirm(){
-  $('#resetConfirmOv')?.classList.remove('open');
-}
-async function executeReset(){
-  closeResetConfirm();
-  if(HOST && !isHostAuthenticated()){
-    enforceAuthState();
-    return;
-  }
-  await unlockAudio(false);
+$('#hostSoundToggle').onchange = e => syncSoundToggles(e.target.checked);
+$('#viewerSoundToggle').onchange = e => syncSoundToggles(e.target.checked);
+
+$('#skipAnim').onchange = e => { skipMode = e.target.checked; };
+
+$('#reset').onclick = () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
+  if(busy) return;
+  $('#resetConfirmOv').classList.add('open');
+};
+$('#cancelResetBtn').onclick = () => $('#resetConfirmOv').classList.remove('open');
+$('#confirmResetBtn').onclick = async () => {
+  if(!isHostAuthenticated()){ enforceAuthState(); return; }
+  $('#resetConfirmOv').classList.remove('open');
+  if(busy) return;
   drawn = [];
   seq = 0;
   cg = 0;
@@ -5311,12 +5104,12 @@ async function executeReset(){
   thanksUnlockedByHost = false;
   dragonHp = DRAGON_MAX_HP;
   dragonAlly = false;
-  prizeInitialTotal = getPrizeTotalQty();
+  updateDragonHud(0);
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
   pickedReactionForSeq = -1;
-  reachMap = {};
   isMyReach = false;
+  reachMap = { [myClientId]: false };
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
   pickedPartyKindForCg = '';
@@ -5329,172 +5122,716 @@ async function executeReset(){
   idle.style.display = 'flex';
   clearStageFx();
   render();
-  enforceAuthState();
-  const emptySnap = buildStateSnapshot({
+  const snap = buildStateSnapshot({
     drawn: [],
-    ball: null,
     seq: 0,
     cg: 0,
+    ball: null,
     anim: null,
     dragonHp: DRAGON_MAX_HP,
-    prizeInitialTotal,
-    thanks: { unlocked: false, seq: 0, ninjutsuSeq: 0 },
     reactions: { s0: 0, s1: 0, s2: 0 },
+    partyCheer: { coin: 0, medal: 0, trophy: 0 },
     reachMap: {},
-    partyCheer: { coin: 0, medal: 0, trophy: 0 }
+    thanks: { unlocked: false, seq: 0, ninjutsuSeq: 0 }
   });
-  saveLocalState(emptySnap);
-  await writeRoomState(emptySnap, true);
-}
-
-$('#reset')?.addEventListener('click', openResetConfirm);
-$('#cancelResetBtn')?.addEventListener('click', closeResetConfirm);
-$('#confirmResetBtn')?.addEventListener('click', executeReset);
-
-window.__onHostLoginSuccess = async function(loggedInClient, loggedInAccount, appwriteMod){
-  client = loggedInClient;
-  account = loggedInAccount;
-  store = new appwriteMod.Databases(client);
-  isHost = true;
-  st('運営');
-  enforceAuthState();
-  resubscribeRealtime();
-  const row = await readRoomRow();
-  if(row && row.data){
-    hasRow = true;
-    await applyRow(row);
-  } else {
-    hasRow = false;
-    const localSnap = loadLocalState() || buildStateSnapshot();
-    await writeRoomState(localSnap, true);
-  }
-  enforceAuthState();
+  saveLocalState(snap);
+  if(!manualMode) await writeRoomState(snap, true);
 };
 
-window.__onHostLoginFailed = function(){
-  isHost = false;
-  st('未認証');
-  enforceAuthState();
-};
-
-function populateStartScreenNinjas(){
-  const row = $('#startNinjasRow');
-  if(!row) return;
-  row.innerHTML = [
-    ninja(D[0][2], 44, 0),
-    ninja(D[1][2], 44, 1),
-    ninja(D[2][2], 44, 2),
-    ninja(D[3][2], 44, 3)
-  ].join('');
+async function flushReactionBatch(){
+  clearTimeout(reactionFlushTimer);
+  reactionFlushTimer = null;
+  if(pendingReactionDelta.s0 === 0 && pendingReactionDelta.s1 === 0 && pendingReactionDelta.s2 === 0) return;
+  await writeRoomState(buildStateSnapshot(), false);
 }
 
-function populateNinjaBg(){
-  const layer = $('#ninjaBgLayer');
-  if(!layer) return;
-  const items = [
-    { html: star('#fde047', 28), left: '8%',  dur: '6.8s', delay: '0s' },
-    { html: ninja('#fb7185', 42, 0), left: '19%', dur: '8.4s', delay: '-2.1s' },
-    { html: kunaiSvg(28), left: '31%', dur: '7.2s', delay: '-4.0s' },
-    { html: ninja('#38bdf8', 42, 1), left: '46%', dur: '8.8s', delay: '-1.3s' },
-    { html: star('#38bdf8', 26), left: '58%', dur: '6.5s', delay: '-3.2s' },
-    { html: ninja('#34d399', 42, 2), left: '72%', dur: '8.2s', delay: '-5.1s' },
-    { html: kunaiSvg(28), left: '84%', dur: '7.4s', delay: '-1.8s' },
-    { html: ninja('#facc15', 42, 3), left: '92%', dur: '8.6s', delay: '-4.6s' }
-  ];
-  items.forEach(it => {
-    const el = document.createElement('div');
-    el.className = 'bg-float-item';
-    el.style.left = it.left;
-    el.style.setProperty('--dur', it.dur);
-    el.style.animationDelay = it.delay;
-    el.innerHTML = it.html;
-    layer.appendChild(el);
-  });
-}
-
-(async function init(){
-  updateRoomSelectionUi();
-  populateStartScreenNinjas();
-  populateNinjaBg();
-  initReactionIcons();
-  render();
-  startBackgroundSyncLoop();
-
-  if(manualMode){
-    setManualMode(true, false);
-  }
-
-  if(!hasAppwriteConfig){
-    if(HOST){
-      st('設定未完了');
-      enforceAuthState();
+$('#reactionDock').addEventListener('click', async e => {
+  const reachBtn = e.target.closest('#reachBtn');
+  if(reachBtn){
+    await unlockAudio(false);
+    isMyReach = !isMyReach;
+    updateReachButtonUi();
+    if(isMyReach){
+      SFX.cheer();
+      spawnReachBurst();
+      reachMap[myClientId] = true;
     } else {
-      setViewerSyncBadge('err', '設定未完了');
-      const localSnap = loadLocalState();
-      if(localSnap) await restore(localSnap);
+      playTone(420, 'sine', 0.1, 0, 0.1, 320);
+      delete reachMap[myClientId];
     }
+    updateOnlineAndReachStats();
+
+    pendingReachUpdate = isMyReach;
+    clearTimeout(reachFlushTimer);
+    reachFlushTimer = setTimeout(async () => {
+      pendingReachUpdate = null;
+      await writeRoomState(buildStateSnapshot(), false);
+    }, 500);
     return;
   }
 
-  try{
-    await initAppwriteClient();
-    resubscribeRealtime();
-  }catch(_){}
+  const btn = e.target.closest('.reaction-btn');
+  if(!btn) return;
+  await unlockAudio(false);
+  const idx = Number(btn.dataset.r) || 0;
+  if(pickedReactionForSeq === seq) return;
+  pickedReactionForSeq = seq;
 
-  if(HOST){
-    enforceAuthState();
-    let hasSession = false;
-    try{
-      const u = await account.get();
-      if(u && u.email === APPWRITE_CFG.hostEmail){
-        hasSession = true;
-      }
-    }catch(_){}
+  if(idx === 0) SFX.pop();
+  else if(idx === 1) SFX.cheer();
+  else SFX.drum();
 
-    if(hasSession){
-      window.__HOST_AUTH_STATE = 'authenticated';
-      document.body.classList.add('authed');
-      isHost = true;
-      st('運営');
-      enforceAuthState();
-      const row = await readRoomRow();
-      if(row && row.data){
-        hasRow = true;
-        await applyRow(row);
-      } else {
-        hasRow = false;
-        const localSnap = loadLocalState() || buildStateSnapshot();
-        await writeRoomState(localSnap, true);
-      }
-      enforceAuthState();
+  spawnReactionBurst(idx, 2);
+
+  if(idx === 0) pendingReactionDelta.s0 += 1;
+  else if(idx === 1) pendingReactionDelta.s1 += 1;
+  else pendingReactionDelta.s2 += 1;
+
+  if(!reactionFlushTimer){
+    reactionFlushTimer = setTimeout(flushReactionBatch, 700);
+  }
+});
+
+function showParty(nth){
+  const p = $('#party');
+  const nsEl = $('#ns');
+  const fxEl = $('#partyFx');
+  const nthBadge = $('#partyNthBadge');
+  const subEl = $('#partySub');
+  if(!p || !nsEl || !fxEl) return;
+
+  if(nthBadge) nthBadge.textContent = `🎉 ${nth}人目`;
+  if(subEl) subEl.textContent = dragonAlly ? 'おめでとうございます！（黒ドラゴンも祝福！）' : 'おめでとうございます';
+  fxEl.innerHTML = '';
+
+  const celeb = pickNextPartyCelebration();
+  celeb.render(nsEl, fxEl);
+  updatePartyChoiceUi();
+
+  p.classList.add('on');
+  updateReactionDockVisibility();
+  SFX.comboFanfare();
+  startBgm('celebrate');
+}
+
+function closeParty(){
+  const p = $('#party');
+  const fxEl = $('#partyFx');
+  if(p) p.classList.remove('on');
+  if(fxEl) fxEl.innerHTML = '';
+  stopBgm();
+  updateReactionDockVisibility();
+}
+
+function buildEnglishLetters(){
+  const row = $('#thanksEnglishRow');
+  if(!row) return [];
+  row.innerHTML = '';
+  const spans = [];
+  let colorIdx = 0;
+  for(const ch of SURPRISE_EN_TEXT){
+    const sp = document.createElement('span');
+    sp.className = 'thanks-en-char';
+    if(ch === ' '){
+      sp.innerHTML = '&nbsp;';
+      sp.classList.add('revealed');
     } else {
-      window.__clearHostAuthFlag();
-      window.__HOST_AUTH_STATE = 'locked';
-      document.body.classList.remove('authed');
-      isHost = false;
-      st('未認証');
-      enforceAuthState();
+      sp.textContent = ch;
+      sp.style.color = SEVEN_RAINBOW[colorIdx % SEVEN_RAINBOW.length];
+      colorIdx++;
+      spans.push(sp);
     }
+    row.appendChild(sp);
+  }
+  return spans;
+}
+
+function updateGuideTextByProgress(revealedCount, totalLetters){
+  const guide = $('#thanksGuidePill');
+  if(!guide) return;
+
+  if(snowmanHenshinStarted || ninjutsuReadyPromptShown) return;
+
+  if(allBalloonsPopped){
+    guide.classList.add('firework-mode');
+    guide.style.opacity = '1';
+    guide.textContent = '✨ タップで打ち上げ花火！7種類コンプリートで大旋風！ ✨';
+    return;
+  }
+
+  guide.classList.remove('firework-mode');
+  guide.style.opacity = '1';
+  if(revealedCount === 0){
+    guide.textContent = '画面をタッチしてクナイで風船を割ろう！';
+  } else if(revealedCount < totalLetters){
+    guide.textContent = `風船を割って文字を出現させよう！（あと ${totalLetters - revealedCount} 個）`;
   } else {
-    isHost = false;
-    const localSnap = loadLocalState();
-    if(localSnap){
-      await restore(localSnap);
-    }
-    try{
-      const row = await readRoomRow();
-      if(row && row.data){
-        hasRow = true;
-        await applyRow(row);
-        setViewerSyncBadge('ok', '自動同期ON');
-      } else {
-        setViewerSyncBadge('ok', '自動同期ON');
+    guide.textContent = '全文字出現！風船を全部割ると…？';
+  }
+}
+
+function checkAllBalloonsCleared(fxLayer, mainStage){
+  const balloonLayer = $('#thanksBalloonLayer');
+  if(!balloonLayer || allBalloonsPopped) return;
+  const remaining = balloonLayer.querySelectorAll('.thanks-balloon').length;
+  if(remaining === 0){
+    allBalloonsPopped = true;
+    const jpFinale = $('#thanksJpFinale');
+    if(jpFinale) jpFinale.classList.add('show');
+    SFX.cheer();
+    SFX.reveal();
+    updateGuideTextByProgress(99, 99);
+    launchColoredFirework(fxLayer, mainStage, 50, 32, 0);
+  }
+}
+
+function triggerSevenRainbowWhirlwind(fxLayer){
+  SFX.whirlwind();
+  const guide = $('#thanksGuidePill');
+  if(guide){
+    guide.textContent = '🌈 7色の大旋風完成！ありがとう！ 🌈';
+  }
+
+  const totalPetals = 49;
+  for(let i = 0; i < totalPetals; i++){
+    const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
+    const sz = 44 + (i % 3) * 14;
+    const petal = putTo(fxLayer, giantPetalSvg(col, sz), `left:50%;top:46%;margin-left:${-sz/2}px;margin-top:${-sz/2}px;z-index:11`);
+    const baseAngle = (i / totalPetals) * Math.PI * 2;
+    const endAngle = baseAngle + Math.PI * 4.5;
+    const maxRadius = 210 + (i % 5) * 38;
+    const midRadius = maxRadius * 0.45;
+
+    petal.animate([
+      { transform: 'translate(0, 0) rotate(0deg) scale(0.2)', opacity: 0 },
+      { transform: `translate(${Math.cos(baseAngle + 2.2) * midRadius}px, ${Math.sin(baseAngle + 2.2) * midRadius * 0.85}px) rotate(360deg) scale(1.25)`, opacity: 1, offset: 0.42 },
+      { transform: `translate(${Math.cos(endAngle) * maxRadius}px, ${Math.sin(endAngle) * maxRadius * 0.85 - 24}px) rotate(840deg) scale(0.8)`, opacity: 0 }
+    ], {
+      duration: 2100 + (i % 4) * 180,
+      delay: i * 18,
+      easing: 'cubic-bezier(.2,.8,.3,1)',
+      fill: 'forwards'
+    }).onfinish = () => petal.remove();
+  }
+}
+
+function launchColoredFirework(fxLayer, mainStage, xPct, yPct, typeIdx){
+  SFX.firework();
+  const mainCol = SEVEN_RAINBOW[typeIdx % SEVEN_RAINBOW.length];
+  const subCol = SEVEN_RAINBOW[(typeIdx + 2) % SEVEN_RAINBOW.length];
+
+  const rocket = putTo(fxLayer, `<div style="width:12px;height:28px;border-radius:999px;background:linear-gradient(180deg,#ffffff,${mainCol});box-shadow:0 0 18px ${mainCol}"></div>`, `left:${xPct}%;bottom:8%;margin-left:-6px;z-index:9`);
+  const riseDist = ((100 - yPct) / 100) * (mainStage.clientHeight || 520);
+
+  rocket.animate([
+    { transform: 'translateY(0) scale(1)', opacity: 1 },
+    { transform: `translateY(-${riseDist * 0.85}px) scale(0.75)`, opacity: 0.95, offset: 0.85 },
+    { transform: `translateY(-${riseDist}px) scale(0.2)`, opacity: 0 }
+  ], { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
+    rocket.remove();
+
+    const wave = putTo(fxLayer, '', `left:${xPct}%;top:${yPct}%;width:60px;height:60px;margin-left:-30px;margin-top:-30px;border-radius:50%;border:4px solid #ffffff;box-shadow:0 0 26px ${mainCol},inset 0 0 18px ${mainCol};z-index:9`);
+    wave.animate([
+      { transform: 'scale(.2)', opacity: 1 },
+      { transform: 'scale(3.6)', opacity: 0 }
+    ], { duration: 720, easing: 'ease-out', fill: 'forwards' }).onfinish = () => wave.remove();
+
+    if(typeIdx === 0){
+      for(let i = 0; i < 18; i++){
+        const ang = (i / 18) * Math.PI * 2;
+        const sp = putTo(fxLayer, `<div style="width:14px;height:14px;border-radius:50%;background:${i%2?mainCol:'#ffffff'};box-shadow:0 0 14px ${mainCol}"></div>`, `left:${xPct}%;top:${yPct}%;margin-left:-7px;margin-top:-7px;z-index:10`);
+        sp.animate([
+          { transform: 'translate(0,0) scale(.3)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang)*135}px,${Math.sin(ang)*135}px) scale(1.25)`, opacity: 1, offset: 0.65 },
+          { transform: `translate(${Math.cos(ang)*165}px,${Math.sin(ang)*165+28}px) scale(.35)`, opacity: 0 }
+        ], { duration: 920, easing: 'cubic-bezier(.16,.85,.32,1)', fill: 'forwards' }).onfinish = () => sp.remove();
       }
-    }catch(_){
-      setViewerSyncBadge('err', '通信エラー(タップ再試行)');
+    } else if(typeIdx === 1){
+      for(let i = 0; i < 14; i++){
+        const ang = (i / 14) * Math.PI * 2;
+        const st = putTo(fxLayer, star(i % 2 ? mainCol : '#fde047', 26), `left:${xPct}%;top:${yPct}%;margin-left:-13px;margin-top:-13px;z-index:10`);
+        st.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(.3)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang)*140}px,${Math.sin(ang)*140}px) rotate(360deg) scale(1.2)`, opacity: 1, offset: 0.7 },
+          { transform: `translate(${Math.cos(ang)*160}px,${Math.sin(ang)*160+24}px) rotate(540deg) scale(.4)`, opacity: 0 }
+        ], { duration: 960, easing: 'ease-out', fill: 'forwards' }).onfinish = () => st.remove();
+      }
+    } else if(typeIdx === 2){
+      heartPoints(16, xPct, yPct, 1.5, 1.55).forEach((pt, idx) => {
+        const h = putTo(fxLayer, heartOrb(idx % 2 ? mainCol : '#ff69b4', 24), `left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%);z-index:10`);
+        h.animate([
+          { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
+          { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1, offset: 0.55 },
+          { transform: 'translate(-50%,-75%) scale(.45)', opacity: 0 }
+        ], { duration: 950, delay: idx * 18, fill: 'forwards' }).onfinish = () => h.remove();
+      });
+    } else if(typeIdx === 3){
+      for(let i = 0; i < 16; i++){
+        const ang = (i / 16) * Math.PI * 2;
+        const petal = putTo(fxLayer, giantPetalSvg(i % 2 ? mainCol : subCol, 34), `left:${xPct}%;top:${yPct}%;margin-left:-17px;margin-top:-17px;z-index:10`);
+        petal.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(.3)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang)*130}px,${Math.sin(ang)*130}px) rotate(240deg) scale(1.2)`, opacity: 1, offset: 0.65 },
+          { transform: `translate(${Math.cos(ang)*155}px,${Math.sin(ang)*155+34}px) rotate(420deg) scale(.5)`, opacity: 0 }
+        ], { duration: 1020, easing: 'ease-out', fill: 'forwards' }).onfinish = () => petal.remove();
+      }
+    } else if(typeIdx === 4){
+      for(let r = 0; r < 2; r++){
+        const cnt = r === 0 ? 10 : 16;
+        const dist = r === 0 ? 75 : 145;
+        const col = r === 0 ? '#ffffff' : mainCol;
+        for(let i = 0; i < cnt; i++){
+          const ang = (i / cnt) * Math.PI * 2;
+          const dot = putTo(fxLayer, `<div style="width:13px;height:13px;border-radius:50%;background:${col};box-shadow:0 0 14px ${mainCol}"></div>`, `left:${xPct}%;top:${yPct}%;margin-left:-6px;margin-top:-6px;z-index:10`);
+          dot.animate([
+            { transform: 'translate(0,0) scale(.2)', opacity: 1 },
+            { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(1.2)`, opacity: 1, offset: 0.7 },
+            { transform: `translate(${Math.cos(ang)*(dist+24)}px,${Math.sin(ang)*(dist+24)+20}px) scale(.3)`, opacity: 0 }
+          ], { duration: 960, delay: r * 80, fill: 'forwards' }).onfinish = () => dot.remove();
+        }
+      }
+    } else if(typeIdx === 5){
+      for(let i = 0; i < 16; i++){
+        const ang = (i / 16) * Math.PI * 2;
+        const line = putTo(fxLayer, `<div style="width:8px;height:36px;border-radius:999px;background:linear-gradient(180deg,#ffffff,${mainCol});box-shadow:0 0 12px ${mainCol}"></div>`, `left:${xPct}%;top:${yPct}%;margin-left:-4px;margin-top:-18px;transform-origin:center center;z-index:10`);
+        const deg = (ang * 180 / Math.PI) + 90;
+        line.animate([
+          { transform: `rotate(${deg}deg) translateY(0) scaleY(.3)`, opacity: 1 },
+          { transform: `rotate(${deg}deg) translateY(-125px) scaleY(1.25)`, opacity: 1, offset: 0.65 },
+          { transform: `rotate(${deg}deg) translateY(-160px) scaleY(.4)`, opacity: 0 }
+        ], { duration: 900, fill: 'forwards' }).onfinish = () => line.remove();
+      }
+    } else {
+      for(let i = 0; i < 21; i++){
+        const c7 = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
+        const ang = (i / 21) * Math.PI * 2;
+        const gem = putTo(fxLayer, star(c7, 24), `left:${xPct}%;top:${yPct}%;margin-left:-12px;margin-top:-12px;z-index:10`);
+        gem.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(.25)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang)*145}px,${Math.sin(ang)*145}px) rotate(480deg) scale(1.25)`, opacity: 1, offset: 0.68 },
+          { transform: `translate(${Math.cos(ang)*175}px,${Math.sin(ang)*175+32}px) rotate(720deg) scale(.4)`, opacity: 0 }
+        ], { duration: 1040, fill: 'forwards' }).onfinish = () => gem.remove();
+      }
+    }
+
+    seenFireworkTypes.add(typeIdx);
+    if(seenFireworkTypes.size >= 7 && !whirlwindTriggered){
+      whirlwindTriggered = true;
+      setTimeout(() => {
+        triggerSevenRainbowWhirlwind(fxLayer);
+      }, 420);
+    }
+  };
+}
+
+function setupThanksBalloonsAndKunai(letterSpans, quiet = false){
+  const balloonLayer = $('#thanksBalloonLayer');
+  const fxLayer = $('#thanksFx');
+  const mainStage = $('#thanksMainStage');
+  const jpFinale = $('#thanksJpFinale');
+  if(!balloonLayer || !fxLayer || !mainStage) return;
+
+  balloonLayer.innerHTML = '';
+  fxLayer.innerHTML = '';
+  allBalloonsPopped = false;
+  seenFireworkTypes = new Set();
+  whirlwindTriggered = false;
+  if(jpFinale) jpFinale.classList.remove('show');
+
+  const totalLetters = letterSpans.length;
+  let nextRevealIdx = 0;
+
+  const revealNextLetter = () => {
+    if(nextRevealIdx < totalLetters){
+      letterSpans[nextRevealIdx].classList.add('revealed');
+      nextRevealIdx++;
+      updateGuideTextByProgress(nextRevealIdx, totalLetters);
+      if(nextRevealIdx === totalLetters){
+        if(jpFinale) jpFinale.classList.add('show');
+        SFX.cheer();
+      }
+    }
+  };
+
+  if(quiet){
+    letterSpans.forEach(sp => sp.classList.add('revealed'));
+    nextRevealIdx = totalLetters;
+    allBalloonsPopped = true;
+    if(jpFinale) jpFinale.classList.add('show');
+    updateGuideTextByProgress(totalLetters, totalLetters);
+    return;
+  }
+
+  updateGuideTextByProgress(0, totalLetters);
+
+  const slots = [
+    {x:14,y:24},{x:27,y:20},{x:40,y:23},{x:53,y:19},{x:66,y:22},{x:79,y:20},{x:89,y:26},
+    {x:11,y:39},{x:23,y:36},{x:36,y:38},{x:50,y:35},{x:64,y:38},{x:77,y:35},{x:89,y:40},
+    {x:16,y:53},{x:31,y:51},{x:46,y:52},{x:61,y:50},{x:75,y:53},{x:86,y:54}
+  ];
+
+  slots.forEach((pos, idx) => {
+    const col = FOUR_BALLOON_COLORS[idx % 4];
+    const bEl = document.createElement('div');
+    bEl.className = 'thanks-balloon';
+    bEl.dataset.color = col;
+    bEl.style.left = pos.x + '%';
+    bEl.style.top = pos.y + '%';
+    bEl.style.background = `radial-gradient(circle at 32% 28%, #ffffff 0%, ${col} 42%, ${col} 100%)`;
+    balloonLayer.appendChild(bEl);
+
+    bEl.animate([
+      { transform: 'translate(-50%,-50%) translateY(0px)' },
+      { transform: `translate(-50%,-50%) translateY(${idx%2===0?-8:8}px)` }
+    ], { duration: 1500 + (idx % 4) * 260, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' });
+  });
+
+  const popBalloon = (bEl) => {
+    if(!bEl || bEl.dataset.popped === '1') return;
+    bEl.dataset.popped = '1';
+    const rect = bEl.getBoundingClientRect();
+    const stageRect = mainStage.getBoundingClientRect();
+    const cx = rect.left - stageRect.left + rect.width / 2;
+    const cy = rect.top - stageRect.top + rect.height / 2;
+    const col = bEl.dataset.color || '#fde047';
+
+    SFX.balloonPop();
+    bEl.remove();
+
+    for(let i = 0; i < 8; i++){
+      const ang = (i / 8) * Math.PI * 2;
+      const spark = putTo(fxLayer, star(i % 2 ? col : '#fde047', 22), `left:${cx}px;top:${cy}px;margin-left:-11px;margin-top:-11px;z-index:9`);
+      spark.animate([
+        { transform: 'translate(0,0) scale(.3)', opacity: 1 },
+        { transform: `translate(${Math.cos(ang)*58}px,${Math.sin(ang)*58}px) rotate(360deg) scale(1.15)`, opacity: 0 }
+      ], { duration: 480, easing: 'ease-out', fill: 'forwards' }).onfinish = () => spark.remove();
+    }
+
+    revealNextLetter();
+    checkAllBalloonsCleared(fxLayer, mainStage);
+  };
+
+  mainStage.onclick = e => {
+    const rect = mainStage.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    const tapY = e.clientY - rect.top;
+
+    if(allBalloonsPopped){
+      const xPct = Math.max(12, Math.min(88, (tapX / Math.max(1, rect.width)) * 100));
+      const yPct = Math.max(14, Math.min(58, (tapY / Math.max(1, rect.height)) * 100));
+      const typeIdx = Math.floor(Math.random() * 7);
+      launchColoredFirework(fxLayer, mainStage, xPct, yPct, typeIdx);
+      return;
+    }
+
+    const balloons = Array.from(balloonLayer.querySelectorAll('.thanks-balloon'));
+    if(!balloons.length){
+      checkAllBalloonsCleared(fxLayer, mainStage);
+      return;
+    }
+
+    let targetBalloon = null;
+    let bestDist = Infinity;
+    balloons.forEach(b => {
+      const br = b.getBoundingClientRect();
+      const bx = br.left - rect.left + br.width / 2;
+      const by = br.top - rect.top + br.height / 2;
+      const dist = Math.hypot(bx - tapX, by - tapY);
+      if(dist < bestDist){
+        bestDist = dist;
+        targetBalloon = b;
+      }
+    });
+
+    if(!targetBalloon) return;
+    const tr = targetBalloon.getBoundingClientRect();
+    const tx = tr.left - rect.left + tr.width / 2;
+    const ty = tr.top - rect.top + tr.height / 2;
+
+    SFX.kunai();
+    const startX = rect.width * 0.5;
+    const startY = rect.height * 0.78;
+    const kunai = putTo(fxLayer, kunaiSvg(44), `left:${startX}px;top:${startY}px;margin-left:-22px;margin-top:-22px;z-index:10`);
+    kunai.animate([
+      { left: `${startX}px`, top: `${startY}px`, transform: 'rotate(-20deg) scale(1.15)', opacity: 1 },
+      { left: `${tx}px`, top: `${ty}px`, transform: 'rotate(520deg) scale(.9)', opacity: 1 }
+    ], { duration: 220, easing: 'cubic-bezier(.2,.85,.3,1)', fill: 'forwards' }).onfinish = () => {
+      kunai.remove();
+      popBalloon(targetBalloon);
+    };
+  };
+}
+
+async function showThanksParty(quiet = false){
+  closeParty();
+  const tp = $('#thanksParty');
+  const ninjasEl = $('#thanksNinjas');
+  if(!tp || !ninjasEl) return;
+
+  ninjutsuReadyPromptShown = false;
+  snowmanHenshinStarted = false;
+  clearHenshinTimers();
+
+  ninjasEl.innerHTML = fourNinjasOnlyHtml(50);
+
+  const letterSpans = buildEnglishLetters();
+  setupThanksBalloonsAndKunai(letterSpans, quiet);
+
+  tp.classList.add('on');
+  updateReactionDockVisibility();
+
+  showScreenshotRoll();
+
+  if(!quiet){
+    SFX.thanksFanfare();
+    startBgm('thanks');
+  }
+}
+
+function closeThanksParty(){
+  const tp = $('#thanksParty');
+  const fxEl = $('#thanksFx');
+  const bEl = $('#thanksBalloonLayer');
+  if(tp) tp.classList.remove('on');
+  if(fxEl) fxEl.innerHTML = '';
+  if(bEl) bEl.innerHTML = '';
+  hideScreenshotRoll();
+  stopBgm();
+  updateReactionDockVisibility();
+}
+
+function initStartScreenBackground(){
+  const layer = $('#ninjaBgLayer');
+  const row = $('#startNinjasRow');
+  if(row){
+    row.innerHTML = D.map((d, idx) => ninja(d[2], 50, idx)).join('');
+  }
+  if(!layer) return;
+  const cols = ['#fb7185', '#38bdf8', '#34d399', '#facc15', '#fde047'];
+  for(let i = 0; i < 14; i++){
+    const el = document.createElement('div');
+    el.className = 'bg-float-item';
+    el.style.left = `${4 + (i * 7) % 92}%`;
+    el.style.setProperty('--dur', `${6.5 + (i % 5) * 1.4}s`);
+    el.style.animationDelay = `-${(i * 0.9) % 7}s`;
+    if(i % 2 === 0){
+      el.innerHTML = star(cols[i % cols.length], 24 + (i % 3) * 6);
+    } else {
+      el.innerHTML = verticalKoban(26 + (i % 2) * 6);
+    }
+    layer.appendChild(el);
+  }
+}
+
+function initStaticIcons(){
+  const t1 = $('#thanksBtnIcon');
+  const t2 = $('#viewerThanksBtnIcon');
+  if(t1) t1.innerHTML = neonHeartSvg(22);
+  if(t2) t2.innerHTML = neonHeartSvg(22);
+
+  const r0 = $('#rIcon0');
+  const r1 = $('#rIcon1');
+  const r2 = $('#rIcon2');
+  if(r0) r0.innerHTML = cuteHeartBtnSvg(22);
+  if(r1) r1.innerHTML = cuteSmileBtnSvg(22);
+  if(r2) r2.innerHTML = cuteClapBtnSvg(22);
+
+  updateDragonHud(0);
+}
+
+initStartScreenBackground();
+initStaticIcons();
+
+(function(){
+  const stageEl = document.getElementById('stage');
+  if (!stageEl) return;
+
+  const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CHAR_SIZE = 44;
+
+  const ninjas = D.map((d, idx) => {
+    const el = document.createElement('div');
+    el.className = 'roam-ninja';
+    el.style.width = CHAR_SIZE + 'px';
+    el.style.height = CHAR_SIZE + 'px';
+    el.innerHTML = ninja(d[2], CHAR_SIZE, idx);
+    stageEl.appendChild(el);
+    return {
+      el, color: d[2], idx, x: 40 + idx * 65, y: 50 + (idx % 2) * 45,
+      vx: (idx % 2 === 0 ? 1 : -1) * (24 + idx * 5), vy: (idx < 2 ? 1 : -1) * (18 + idx * 4),
+      dir: idx % 2 === 0 ? 1 : -1, phase: idx * 1.4, nextTurn: 1.5 + idx * 0.7, state: 'walk', stateTimer: 0
+    };
+  });
+
+  const dragonState = {
+    el: null, x: 180, y: 70, vx: -26, vy: 15, dir: -1, phase: 0,
+    nextTurn: 2.2, nextBreath: 3.4, breathing: false, breathTimer: 0
+  };
+  {
+    const dEl = document.createElement('div');
+    dEl.className = 'roam-dragon';
+    dEl.style.width = '56px';
+    dEl.style.height = '56px';
+    dEl.innerHTML = blackDragon(56, 0, false);
+    stageEl.appendChild(dEl);
+    dragonState.el = dEl;
+  }
+
+  function spawnDragonBreath(x, y, dir, isAlly) {
+    if (REDUCED || stageEl.style.display === 'none') return;
+    const count = 4;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'dragon-breath-particle';
+      const sz = 10 + Math.random() * 10;
+      p.style.width = sz + 'px';
+      p.style.height = sz + 'px';
+      p.style.left = (x + (dir > 0 ? 44 : 4)) + 'px';
+      p.style.top = (y + 22 + (Math.random() - 0.5) * 10) + 'px';
+
+      if (isAlly) {
+        const cols = ['#fb7185', '#fde047', '#34d399', '#38bdf8', '#c084fc'];
+        const c = cols[(i + Math.floor(Math.random() * 5)) % cols.length];
+        p.style.background = `radial-gradient(circle, #ffffff 10%, ${c} 65%, transparent 100%)`;
+        p.style.boxShadow = `0 0 10px ${c}`;
+      } else {
+        p.style.background = 'radial-gradient(circle, #e9d5ff 8%, #581c87 48%, #090d16 90%)';
+        p.style.boxShadow = '0 0 10px #9333ea';
+      }
+
+      stageEl.appendChild(p);
+      const dx = dir * (45 + Math.random() * 55);
+      const dy = (Math.random() - 0.5) * 34;
+      p.animate([
+        { transform: 'translate(0,0) scale(0.5)', opacity: 0.95 },
+        { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) scale(1.25)`, opacity: 0.85, offset: 0.6 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.2)`, opacity: 0 }
+      ], { duration: 680 + Math.random() * 240, easing: 'ease-out', fill: 'forwards' }).onfinish = () => p.remove();
     }
   }
+
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+
+    const w = stageEl.clientWidth || 340;
+    const h = stageEl.clientHeight || 220;
+    const cardVisible = card && card.style.display !== 'none';
+    const hideRoamers = drawInProgress;
+
+    const topBound = 36;
+    const bottomBound = cardVisible ? Math.max(topBound + 32, h - 62) : (h - 54);
+    const leftBound = 10;
+    const rightBound = Math.max(leftBound + 40, w - 54);
+
+    if (!REDUCED) {
+      ninjas.forEach(n => {
+        n.el.style.display = hideRoamers ? 'none' : 'block';
+        if (hideRoamers) return;
+
+        n.phase += dt * 7.5;
+        n.nextTurn -= dt;
+        if (n.nextTurn <= 0) {
+          n.nextTurn = 1.6 + Math.random() * 2.4;
+          const speed = 22 + Math.random() * 24;
+          const angle = Math.random() * Math.PI * 2;
+          n.vx = Math.cos(angle) * speed;
+          n.vy = Math.sin(angle) * speed * 0.75;
+          if (Math.random() < 0.28) {
+            n.state = 'hop';
+            n.stateTimer = 0.55;
+          }
+        }
+
+        if (n.state === 'hop') {
+          n.stateTimer -= dt;
+          if (n.stateTimer <= 0) n.state = 'walk';
+        }
+
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+
+        if (n.x < leftBound) { n.x = leftBound; n.vx = Math.abs(n.vx); }
+        if (n.x > rightBound) { n.x = rightBound; n.vx = -Math.abs(n.vx); }
+        if (n.y < topBound) { n.y = topBound; n.vy = Math.abs(n.vy); }
+        if (n.y > bottomBound) { n.y = bottomBound; n.vy = -Math.abs(n.vy); }
+
+        if (Math.abs(n.vx) > 2) n.dir = n.vx >= 0 ? 1 : -1;
+
+        const bobY = n.state === 'hop'
+          ? -Math.abs(Math.sin(n.phase * 1.4)) * 12
+          : -Math.abs(Math.sin(n.phase)) * 3.5;
+        const tilt = Math.sin(n.phase) * 5;
+        n.el.style.transform = `translate3d(${n.x.toFixed(1)}px, ${(n.y + bobY).toFixed(1)}px, 0) scaleX(${n.dir}) rotate(${tilt.toFixed(1)}deg)`;
+      });
+
+      const d = dragonState;
+      d.el.style.display = hideRoamers ? 'none' : 'block';
+      if (!hideRoamers) {
+        d.phase += dt * 6.0;
+        d.nextTurn -= dt;
+        d.nextBreath -= dt;
+
+        if (d.nextTurn <= 0) {
+          d.nextTurn = 2.0 + Math.random() * 2.5;
+          if (dragonAlly) {
+            const target = ninjas[Math.floor(Math.random() * ninjas.length)];
+            const dx = (target.x + 28) - d.x;
+            const dy = target.y - d.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const spd = 28 + Math.random() * 16;
+            d.vx = (dx / dist) * spd;
+            d.vy = (dy / dist) * spd * 0.8;
+          } else {
+            const spd = 24 + Math.random() * 20;
+            const ang = Math.random() * Math.PI * 2;
+            d.vx = Math.cos(ang) * spd;
+            d.vy = Math.sin(ang) * spd * 0.75;
+          }
+        }
+
+        if (d.nextBreath <= 0 && !d.breathing) {
+          d.breathing = true;
+          d.breathTimer = 0.95;
+          d.nextBreath = dragonAlly ? (3.2 + Math.random() * 2.8) : (4.0 + Math.random() * 3.5);
+          d.el.innerHTML = blackDragon(56, 1, true);
+          spawnDragonBreath(d.x, d.y, d.dir, dragonAlly);
+        }
+
+        if (d.breathing) {
+          d.breathTimer -= dt;
+          if (Math.random() < 0.22) spawnDragonBreath(d.x, d.y, d.dir, dragonAlly);
+          if (d.breathTimer <= 0) {
+            d.breathing = false;
+            d.el.innerHTML = blackDragon(56, dragonAlly ? 2 : 0, false);
+          }
+        }
+
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+
+        const dRight = Math.max(leftBound + 40, w - 64);
+        if (d.x < leftBound) { d.x = leftBound; d.vx = Math.abs(d.vx); }
+        if (d.x > dRight) { d.x = dRight; d.vx = -Math.abs(d.vx); }
+        if (d.y < topBound) { d.y = topBound; d.vy = Math.abs(d.vy); }
+        if (d.y > bottomBound) { d.y = bottomBound; d.vy = -Math.abs(d.vy); }
+
+        if (Math.abs(d.vx) > 2) d.dir = d.vx >= 0 ? 1 : -1;
+
+        const stompY = -Math.abs(Math.sin(d.phase)) * 4.5;
+        const stompRot = Math.sin(d.phase) * 4;
+        d.el.style.transform = `translate3d(${d.x.toFixed(1)}px, ${(d.y + stompY).toFixed(1)}px, 0) scaleX(${d.dir}) rotate(${stompRot.toFixed(1)}deg)`;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
 })();
+
+init();
 </script>
 </body>
 </html>

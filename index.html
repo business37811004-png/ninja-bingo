@@ -1072,7 +1072,7 @@ const MAX_FX_NODES = 110;
 const FEVER_WINDOW_MS = 3000;
 const FEVER_MAX_COUNT = 12;
 const ONLINE_MAX = 100;
-const PRESENCE_ACTIVE_MS = 75000;
+const PRESENCE_ACTIVE_MS = 90000;
 
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, drawInProgress = false, colorMode = 'all', skipMode = false, prizes = [];
@@ -1103,6 +1103,7 @@ function getClientId(){
 const myClientId = getClientId();
 let presenceMap = {};
 let lastHeartbeatSentAt = 0;
+let heartbeatInFlight = false;
 
 const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
 
@@ -1113,8 +1114,8 @@ function normalizePresence(raw, now = Date.now()){
   const out = {};
   if(!raw || typeof raw !== 'object') return out;
   const entries = Object.entries(raw)
-    .map(([cid, ts]) => [String(cid).slice(0, 28), Number(ts) || 0])
-    .filter(([cid, ts]) => cid && ts > 0 && (now - ts) <= PRESENCE_ACTIVE_MS)
+    .map(([cid, ts]) => [String(cid || '').trim().slice(0, 28), Number(ts) || 0])
+    .filter(([cid, ts]) => cid && Number.isFinite(ts) && ts > 0 && ts <= now + 10000 && (now - ts) <= PRESENCE_ACTIVE_MS)
     .sort((a, b) => b[1] - a[1])
     .slice(0, ONLINE_MAX);
   for(const [cid, ts] of entries){
@@ -1124,9 +1125,10 @@ function normalizePresence(raw, now = Date.now()){
 }
 
 function mergePresence(a, b, now = Date.now()){
-  const merged = { ...normalizePresence(a, now) };
-  const other = normalizePresence(b, now);
-  for(const [cid, ts] of Object.entries(other)){
+  const base = normalizePresence(a, now);
+  const incoming = normalizePresence(b, now);
+  const merged = { ...base };
+  for(const [cid, ts] of Object.entries(incoming)){
     if(!merged[cid] || ts > merged[cid]){
       merged[cid] = ts;
     }
@@ -1139,9 +1141,9 @@ function getOnlineCount(now = Date.now()){
   return Math.min(ONLINE_MAX, Object.keys(presenceMap).length);
 }
 
-function renderOnlineCount(){
+function renderOnlineCount(now = Date.now()){
   const el = $('#onlineCnt');
-  if(el) el.textContent = String(getOnlineCount());
+  if(el) el.textContent = String(getOnlineCount(now));
 }
 
 function isHostAuthenticated(){
@@ -2515,15 +2517,16 @@ async function updateRoomRow(payload){
 
 async function writeRoomState(nextObj, allowViewerSync = false){
   if(!allowViewerSync && !await requireHostAuth()) return;
+  const now = Date.now();
   const normalized = normalizeState(nextObj);
-  normalized.presence = mergePresence(normalized.presence, presenceMap);
+  normalized.presence = mergePresence(normalized.presence, presenceMap, now);
   presenceMap = normalized.presence;
-  renderOnlineCount();
+  renderOnlineCount(now);
   saveLocalState(normalized);
   if(!store) return;
   const payload = {
     data: JSON.stringify(normalized),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date(now).toISOString()
   };
   try{
     if(!hasRow){
@@ -2566,29 +2569,38 @@ async function writeRoomState(nextObj, allowViewerSync = false){
 
 async function sendPresenceHeartbeat(force = false){
   if(document.visibilityState === 'hidden' && !force) return;
+  if(heartbeatInFlight) return;
+
   const now = Date.now();
-  if(!force && (now - lastHeartbeatSentAt) < 40000) return;
+  if(!force && (now - lastHeartbeatSentAt) < 35000) return;
+
+  heartbeatInFlight = true;
   lastHeartbeatSentAt = now;
 
-  if(store){
-    try{
-      const latestRow = await readRoomRow();
-      if(latestRow?.data){
-        const parsed = normalizeState(JSON.parse(latestRow.data));
-        presenceMap = mergePresence(presenceMap, parsed.presence, now);
-      }
-    }catch(_){}
+  try{
+    if(store){
+      try{
+        const latestRow = await readRoomRow();
+        if(latestRow?.data){
+          const parsed = normalizeState(JSON.parse(latestRow.data));
+          presenceMap = mergePresence(presenceMap, parsed.presence, Date.now());
+        }
+      }catch(_){}
+    }
+
+    const stamp = Date.now();
+    presenceMap = mergePresence(presenceMap, { [myClientId]: stamp }, stamp);
+    renderOnlineCount(stamp);
+
+    const snapshot = buildStateSnapshot({ presence: presenceMap });
+    saveLocalState(snapshot);
+
+    if(HOST && !isHostAuthenticated()) return;
+    if(!store) return;
+    await writeRoomState(snapshot, true);
+  }finally{
+    heartbeatInFlight = false;
   }
-
-  presenceMap = mergePresence(presenceMap, { [myClientId]: now }, now);
-  renderOnlineCount();
-
-  const snapshot = buildStateSnapshot({ presence: presenceMap });
-  saveLocalState(snapshot);
-
-  if(HOST && !isHostAuthenticated()) return;
-  if(!store) return;
-  await writeRoomState(snapshot, true);
 }
 
 async function push(partial){
@@ -2716,9 +2728,10 @@ function restore(d){
     enforceAuthState();
     return;
   }
+  const now = Date.now();
   const norm = normalizeState(d);
-  presenceMap = mergePresence(presenceMap, norm.presence);
-  renderOnlineCount();
+  presenceMap = mergePresence(presenceMap, norm.presence, now);
+  renderOnlineCount(now);
   saveLocalState({ ...norm, presence: presenceMap });
   const prevSeq = seq;
   drawn = norm.drawn.map(i => byId[i]).filter(Boolean);
@@ -2749,8 +2762,9 @@ function handle(d){
   }
   const ids = d.drawn || [];
   if(d.presence){
-    presenceMap = mergePresence(presenceMap, d.presence);
-    renderOnlineCount();
+    const now = Date.now();
+    presenceMap = mergePresence(presenceMap, d.presence, now);
+    renderOnlineCount(now);
   }
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(d.thanks){
@@ -2779,8 +2793,9 @@ function onRemote(d){
     return;
   }
   if(d.presence){
-    presenceMap = mergePresence(presenceMap, d.presence);
-    renderOnlineCount();
+    const now = Date.now();
+    presenceMap = mergePresence(presenceMap, d.presence, now);
+    renderOnlineCount(now);
   }
   if(first){
     first = false;
@@ -3155,7 +3170,7 @@ function closeParty(){
 }
 
 async function refreshRoomOnce(){
-  renderOnlineCount();
+  renderOnlineCount(Date.now());
   if(!store) return;
   try{
     const row = await readRoomRow();
@@ -3237,12 +3252,13 @@ window.__onHostLoginSuccess = async function(c, acc, mod) {
 };
 
 async function startCloud(){
+  const startNow = Date.now();
   const initialLocal = loadLocalState();
   if(initialLocal?.presence){
-    presenceMap = mergePresence(presenceMap, initialLocal.presence);
+    presenceMap = mergePresence(presenceMap, initialLocal.presence, startNow);
   }
-  presenceMap = mergePresence(presenceMap, { [myClientId]: Date.now() });
-  renderOnlineCount();
+  presenceMap = mergePresence(presenceMap, { [myClientId]: startNow }, startNow);
+  renderOnlineCount(startNow);
 
   if(HOST){
     enforceAuthState();
@@ -3300,12 +3316,16 @@ async function startCloud(){
     console.error('Realtime subscribe error:', e);
   }
 
+  setInterval(() => {
+    renderOnlineCount(Date.now());
+  }, 5000);
+
   if(!HOST){
     isHost = false;
     enforceAuthState();
     await refreshRoomOnce();
-    const jitterMs = Math.floor(Math.random() * 12000);
-    setTimeout(() => { sendPresenceHeartbeat(true); }, jitterMs);
+    const initialJitterMs = Math.floor(Math.random() * 2500);
+    setTimeout(() => { sendPresenceHeartbeat(true); }, initialJitterMs);
     setInterval(refreshRoomOnce, 3000);
     setInterval(() => { sendPresenceHeartbeat(false); }, 45000 + Math.floor(Math.random() * 15000));
   } else if(store){
@@ -3314,7 +3334,7 @@ async function startCloud(){
         await refreshRoomOnce();
         await sendPresenceHeartbeat(false);
       } else {
-        renderOnlineCount();
+        renderOnlineCount(Date.now());
       }
     }, 3500);
   }
@@ -3336,7 +3356,7 @@ async function startCloud(){
 
 function render(){
   $('#cnt').textContent = drawn.length;
-  renderOnlineCount();
+  renderOnlineCount(Date.now());
   updateColorBadge();
   renderPrizes();
   const last = drawn[drawn.length-1];
@@ -3403,10 +3423,13 @@ function bindUI(){
   $('#go').onclick = draw;
 
   document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.dataset.r);
-      submitViewerReaction(idx);
-    };
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.r, 10);
+      if(Number.isFinite(idx)){
+        await submitViewerReaction(idx);
+      }
+    });
   });
 
   $('#cg').onclick = async () => {
@@ -3414,21 +3437,40 @@ function bindUI(){
     await ensureAudio();
     decrementPrizeQty();
     renderPrizes();
-    cg++;
-    const pId = pickNextPartyPattern().id;
-    await push({ cg: { n: cg, skip: skipMode, pId }, prizes });
-    celebrate(skipMode, pId);
+    const nextCg = cg + 1;
+    const partyPat = pickNextPartyPattern();
+    celebrate(skipMode, partyPat.id);
+    await push({
+      drawn: drawn.map(x=>x.id),
+      seq,
+      ball: drawn.length ? drawn[drawn.length-1].id : null,
+      anim: null,
+      skip: skipMode,
+      cg: { n: nextCg, skip: skipMode, pId: partyPat.id },
+      prizes,
+      usedParty: usedPartyIds
+    });
+    cg = nextCg;
+    enforceAuthState();
   };
 
   $('#thanksBtn').onclick = async () => {
     if(busy || !await requireHostAuth()) return;
     if(!canHostTriggerThanks()) return;
     await ensureAudio();
-    thanksSeq++;
     thanksUnlockedByHost = true;
-    enforceAuthState();
-    await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
+    const nextThanks = thanksSeq + 1;
     celebrateThanks(skipMode);
+    await push({
+      drawn: drawn.map(x=>x.id),
+      seq,
+      ball: drawn.length ? drawn[drawn.length-1].id : null,
+      anim: null,
+      skip: skipMode,
+      thanks: { n: nextThanks, skip: skipMode, unlocked: true }
+    });
+    thanksSeq = nextThanks;
+    enforceAuthState();
   };
 
   if($('#viewerThanksBtn')){
@@ -3441,104 +3483,125 @@ function bindUI(){
 
   $('#party').onclick = closeParty;
   if($('#thanksCloseHomeBtn')) $('#thanksCloseHomeBtn').onclick = closeThanksParty;
-  if($('#thanksMainStage')) $('#thanksMainStage').onclick = onThanksStageTap;
+  if($('#thanksMainStage')) $('#thanksMainStage').addEventListener('click', onThanksStageTap);
 
   $('#gear').onclick = async () => {
-    if(!await requireHostAuth()) return;
-    await ensureAudio();
+    if(busy || !await requireHostAuth()) return;
     renderPrizes();
+    const earlyToggle = $('#allowEarlyThanksToggle');
+    if(earlyToggle) earlyToggle.checked = !!allowEarlyThanks;
+    const soundToggle = $('#hostSoundToggle');
+    if(soundToggle) soundToggle.checked = !!soundEnabled;
     $('#ov').classList.add('open');
   };
+
   $('#closeOv').onclick = () => $('#ov').classList.remove('open');
 
-  $('#viewerGear').onclick = async () => {
-    await ensureAudio();
-    $('#viewerOv').classList.add('open');
-  };
-  $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+  document.querySelectorAll('#colorModes button').forEach(b => {
+    b.onclick = async () => {
+      if(!await requireHostAuth()) return;
+      document.querySelectorAll('#colorModes button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      colorMode = b.dataset.c;
+      updateColorBadge();
+    };
+  });
 
   if($('#allowEarlyThanksToggle')){
-    $('#allowEarlyThanksToggle').onchange = e => {
+    $('#allowEarlyThanksToggle').onchange = async e => {
+      if(!await requireHostAuth()){ e.target.checked = !!allowEarlyThanks; return; }
       allowEarlyThanks = !!e.target.checked;
       enforceAuthState();
     };
   }
 
-  const syncSoundToggle = async (checked) => {
-    soundEnabled = !!checked;
-    if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
-    if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
-    if(soundEnabled){
-      await ensureAudio();
-      if($('#party')?.classList.contains('on')) startBgm('celebrate');
-      else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-    } else {
-      stopBgm();
-    }
-  };
-  if($('#hostSoundToggle')) $('#hostSoundToggle').onchange = e => syncSoundToggle(e.target.checked);
-  if($('#viewerSoundToggle')) $('#viewerSoundToggle').onchange = e => syncSoundToggle(e.target.checked);
-
-  $('#colorModes').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const b = e.target.closest('button[data-c]'); if(!b) return;
-    colorMode = b.dataset.c || 'all';
-    $('#colorModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    updateColorBadge();
-  };
-
-  $('#prizeForm').onsubmit = async () => {
-    if(!await requireHostAuth()) return;
-    const nameEl = $('#prizeNameInput');
-    const qtyEl = $('#prizeQtyInput');
-    const name = String(nameEl.value || '').trim();
-    const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
-    if(!name) return;
-    prizes.push({
-      id: `p_${Date.now()}_${Math.random().toString(36).slice(2,7)}`,
-      name,
-      qty
-    });
-    nameEl.value = '';
-    qtyEl.value = '5';
-    renderPrizes();
-    enforceAuthState();
-    await syncPrizesState();
-  };
-
-  $('#prizeList').onclick = async e => {
-    if(!await requireHostAuth()) return;
-    const row = e.target.closest('.prize-row');
-    if(!row) return;
-    const idx = parseInt(row.dataset.idx, 10);
-    if(isNaN(idx) || !prizes[idx]) return;
-
-    if(e.target.closest('.p-inc')){
-      prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
-    } else if(e.target.closest('.p-dec')){
-      prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
-    } else if(e.target.closest('.p-del')){
-      prizes.splice(idx, 1);
-    } else {
-      return;
-    }
-    renderPrizes();
-    enforceAuthState();
-    await syncPrizesState();
-  };
-
-  $('#modes').onclick = e => {
-    const b = e.target.closest('button[data-m]'); if(!b) return;
-    $('#modes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  };
+  if($('#hostSoundToggle')){
+    $('#hostSoundToggle').onchange = async e => {
+      soundEnabled = !!e.target.checked;
+      if(soundEnabled){
+        await ensureAudio();
+        playTone(783.99, 'triangle', 0.14, 0, 0.12);
+      } else {
+        stopBgm();
+      }
+    };
+  }
 
   $('#skipAnim').onchange = async e => {
-    if(!await requireHostAuth()) { e.target.checked = skipMode; return; }
+    if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
     skipMode = e.target.checked;
-    if($('#viewerNoAnimToggle')) $('#viewerNoAnimToggle').checked = skipMode;
-    await push({ skip: skipMode });
+    await push({
+      drawn: drawn.map(x=>x.id),
+      seq,
+      ball: drawn.length ? drawn[drawn.length-1].id : null,
+      anim: null,
+      skip: skipMode,
+      cg: { n: cg, skip: skipMode, pId: null },
+      thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 }
+    });
   };
 
+  if($('#prizeForm')){
+    $('#prizeForm').onsubmit = async () => {
+      if(!await requireHostAuth()) return;
+      const nameEl = $('#prizeNameInput');
+      const qtyEl = $('#prizeQtyInput');
+      const name = String(nameEl?.value || '').trim();
+      const qty = Math.max(0, parseInt(qtyEl?.value, 10) || 0);
+      if(!name) return;
+      prizes.push({
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        qty
+      });
+      if(nameEl) nameEl.value = '';
+      if(qtyEl) qtyEl.value = '5';
+      renderPrizes();
+      enforceAuthState();
+      await syncPrizesState();
+    };
+  }
+
+  if($('#prizeList')){
+    $('#prizeList').onclick = async e => {
+      if(!await requireHostAuth()) return;
+      const row = e.target.closest('.prize-row');
+      if(!row) return;
+      const idx = parseInt(row.dataset.idx, 10);
+      if(!Number.isFinite(idx) || !prizes[idx]) return;
+      if(e.target.closest('.p-inc')){
+        prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
+      } else if(e.target.closest('.p-dec')){
+        prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
+      } else if(e.target.closest('.p-del')){
+        prizes.splice(idx, 1);
+      } else {
+        return;
+      }
+      renderPrizes();
+      enforceAuthState();
+      await syncPrizesState();
+    };
+  }
+
+  if($('#viewerGear')){
+    $('#viewerGear').onclick = () => {
+      const stToggle = $('#viewerSoundToggle');
+      if(stToggle) stToggle.checked = !!soundEnabled;
+      if($('#viewerOv')) $('#viewerOv').classList.add('open');
+    };
+  }
+  if($('#viewerSoundToggle')){
+    $('#viewerSoundToggle').onchange = async e => {
+      soundEnabled = !!e.target.checked;
+      if(soundEnabled){
+        await ensureAudio();
+        playTone(783.99, 'triangle', 0.14, 0, 0.12);
+      } else {
+        stopBgm();
+      }
+    };
+  }
   if($('#viewerNoAnimToggle')){
     $('#viewerNoAnimToggle').onchange = e => {
       if(e.target.checked){
@@ -3547,43 +3610,52 @@ function bindUI(){
       }
     };
   }
-
-  $('#reset').onclick = async () => {
-    if(!await requireHostAuth()) return;
-    $('#resetConfirmOv').classList.add('open');
-  };
-  if($('#cancelResetBtn')) $('#cancelResetBtn').onclick = closeResetConfirm;
-  if($('#confirmResetBtn')){
-    $('#confirmResetBtn').onclick = async () => {
-      closeResetConfirm();
-      if(!await requireHostAuth()) return;
-      drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
-      usedPatternIds = []; usedIntroIds = []; usedPartyIds = [];
-      reactions = { s0: 0, s1: 0, s2: 0 };
-      lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-      pickedReactionForSeq = -1;
-      drawInProgress = false;
-      updateReactionDockVisibility();
-      card.style.display='none'; idle.style.display='flex'; fx.innerHTML='';
-      render();
-      const resetSnapshot = normalizeState({
-        drawn:[], seq:0, ball:null, anim:null, skip:skipMode,
-        cg:{n:0,skip:skipMode,pId:null},
-        thanks:{n:0,skip:skipMode,unlocked:false},
-        prizes,
-        reactions:{s0:0,s1:0,s2:0},
-        presence:presenceMap,
-        usedPatterns:[], usedIntro:[], usedParty:[]
-      });
-      await writeRoomState(resetSnapshot);
+  if($('#closeViewerOv')){
+    $('#closeViewerOv').onclick = () => {
+      if($('#viewerOv')) $('#viewerOv').classList.remove('open');
     };
   }
 
-  enforceAuthState();
-  render();
+  $('#reset').onclick = async () => {
+    if(busy || !await requireHostAuth()) return;
+    const ov = $('#resetConfirmOv');
+    if(ov) ov.classList.add('open');
+  };
+  if($('#cancelResetBtn')) $('#cancelResetBtn').onclick = closeResetConfirm;
+  if($('#confirmResetBtn')) $('#confirmResetBtn').onclick = async () => {
+    closeResetConfirm();
+    if(busy || !await requireHostAuth()) return;
+    drawn = []; seq = 0; cg = 0; thanksSeq = 0; pending = null;
+    thanksUnlockedByHost = false;
+    pickedReactionForSeq = -1;
+    reactions = { s0: 0, s1: 0, s2: 0 };
+    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
+    usedPatternIds = [];
+    usedIntroIds = [];
+    usedPartyIds = [];
+    card.style.display = 'none'; idle.style.display = 'flex'; fx.innerHTML = '';
+    closeParty();
+    closeThanksParty();
+    render();
+    await push({
+      drawn: [],
+      seq: 0,
+      ball: null,
+      anim: null,
+      skip: skipMode,
+      cg: { n: 0, skip: skipMode, pId: null },
+      thanks: { n: 0, skip: skipMode, unlocked: false },
+      prizes,
+      reactions: { s0: 0, s1: 0, s2: 0 },
+      usedPatterns: [],
+      usedIntro: [],
+      usedParty: []
+    });
+  };
 }
 
 bindUI();
+render();
 startCloud();
 </script>
 </body>

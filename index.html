@@ -305,8 +305,9 @@ body.started .scroll-wrap{display:none!important}
   display:grid;place-items:center;
   transition:transform .12s, box-shadow .12s;
 }
+/* 虹ボタンは4色のまま維持 */
 #thanksBtn,#viewerThanksBtn{
-  background:linear-gradient(135deg,#ff7eb3 0%,#fde047 45%,#38bdf8 78%,#c084fc 100%);
+  background:linear-gradient(90deg, #fb7185 0%, #facc15 35%, #34d399 70%, #38bdf8 100%);
   color:#1e1b4b;
 }
 @media (prefers-color-scheme:dark){
@@ -322,7 +323,7 @@ body.started .scroll-wrap{display:none!important}
   }
 }
 #go:active:not(:disabled),#cg:active:not(:disabled),#thanksBtn:active:not(:disabled),#gear:active:not(:disabled),#reset:active:not(:disabled),#viewerGear:active:not(:disabled),#viewerThanksBtn:active:not(:disabled),#viewerHomeBtn:active:not(:disabled),#hostHomeBtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(2,132,199,.18)}
-#go:disabled,#cg:disabled,#thanksBtn:disabled,#gear:disabled,#reset:disabled,#viewerThanksBtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.45)}
+#go:disabled,#cg:disabled,#thanksBtn:disabled,#gear:disabled,#reset:disabled,#viewerThanksBtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
 
 .viewer-bar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;width:100%}
 .vnote{
@@ -448,6 +449,7 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
 .ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
 #loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
 
+/* ビンゴ演出 */
 #party{
   position:fixed;inset:0;z-index:90;
   background:
@@ -520,88 +522,139 @@ body.host.authed #login{display:none!important;pointer-events:none!important}
   font-size:.76rem;font-weight:900;color:#fef08a;min-height:1.2em;
 }
 
+/* サプライズ演出（風船＋クナイ＋英文＋七色虹・花火） */
 #thanksParty{
   position:fixed;inset:0;z-index:110;
   display:none;flex-direction:column;align-items:center;justify-content:space-between;
   text-align:center;color:#ffffff;overflow:hidden;padding:12px 10px 14px;
   user-select:none;
+  touch-action:manipulation;
   background:
-    radial-gradient(circle at 50% 48%, rgba(255,255,255,.28), transparent 60%),
-    radial-gradient(circle at 15% 18%, rgba(251,207,232,.22), transparent 45%),
-    radial-gradient(circle at 85% 18%, rgba(186,230,253,.22), transparent 45%),
-    linear-gradient(180deg, #08132c 0%, #152052 52%, #23164f 100%);
+    radial-gradient(circle at 50% 48%, rgba(255,255,255,.22), transparent 62%),
+    radial-gradient(circle at 15% 18%, rgba(251,207,232,.2), transparent 45%),
+    radial-gradient(circle at 85% 18%, rgba(186,230,253,.2), transparent 45%),
+    linear-gradient(180deg, #060d21 0%, #111b44 52%, #1d1442 100%);
 }
 #thanksParty.on{display:flex}
 
 .light-rays{
   position:absolute;inset:-20%;
-  background:conic-gradient(from 165deg at 50% -10%, transparent 0deg 12deg, rgba(255,255,255,.20) 12deg 20deg, transparent 20deg 34deg, rgba(254,240,138,.22) 34deg 44deg, transparent 44deg 58deg, rgba(186,230,253,.18) 58deg 68deg, transparent 68deg 360deg);
-  filter:blur(6px);animation:rayShift 7s ease-in-out infinite alternate;pointer-events:none;z-index:1;
+  background:conic-gradient(from 165deg at 50% -10%, transparent 0deg 12deg, rgba(255,255,255,.16) 12deg 20deg, transparent 20deg 34deg, rgba(254,240,138,.18) 34deg 44deg, transparent 44deg 58deg, rgba(186,230,253,.15) 58deg 68deg, transparent 68deg 360deg);
+  filter:blur(6px);animation:rayShift 8s ease-in-out infinite alternate;pointer-events:none;z-index:1;
 }
 @keyframes rayShift{0%{transform:rotate(-4deg) scale(1);opacity:.72}100%{transform:rotate(4deg) scale(1.05);opacity:1}}
 
-.thanks-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.thanks-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#thanksBalloonLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 
 .thanks-main-stage{
-  position:relative;z-index:4;width:100%;max-width:540px;
-  height:min(74dvh, 470px);min-height:350px;margin:auto 0;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:14px;
+  position:relative;z-index:4;width:100%;max-width:580px;
+  flex:1 1 auto;min-height:360px;margin:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;
+  cursor:pointer;
 }
 
-.thanks-banners-top{
-  position:relative;z-index:8;width:100%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:6px;margin-bottom:10px;padding:0 6px;
-}
-.thanks-line-banner{
-  display:inline-flex;align-items:center;justify-content:center;max-width:100%;white-space:nowrap;
-  font-weight:900;line-height:1.22;letter-spacing:.03em;padding:5px 14px;border-radius:999px;
-  border:2px solid #ffffff;box-shadow:0 6px 18px rgba(15,23,42,.42), 0 0 14px rgba(255,255,255,.45);
-}
-.thanks-line-banner.en{font-size:clamp(0.88rem, 4.1vw, 1.26rem);background:linear-gradient(90deg, #ff7eb3 0%, #fde047 50%, #38bdf8 100%);color:#0f172a}
-.thanks-line-banner.jp{font-size:clamp(0.92rem, 4.3vw, 1.32rem);background:rgba(255,255,255,.95);color:#1e1b4b}
-
-.fever-meter-wrap{
-  width:min(86vw, 350px);
-  background:rgba(15,23,42,.82);
-  border:2px solid rgba(255,255,255,.9);
-  border-radius:999px;
-  padding:5px 11px;
+.thanks-guide-pill{
+  position:relative;z-index:8;
+  font-size:clamp(0.84rem, 3.6vw, 1.05rem);font-weight:900;
+  color:#fef08a;background:rgba(15,23,42,.74);
+  border:2px solid rgba(254,240,138,.75);
+  padding:6px 16px;border-radius:999px;
   margin-bottom:10px;
-  z-index:8;
-  box-shadow:0 4px 16px rgba(0,0,0,.4);
-}
-.fever-meter-top{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
-  font-size:.7rem;font-weight:900;color:#fef08a;padding:0 3px 3px;
-}
-.fever-bar-track{
-  width:100%;height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;
-}
-.fever-bar-fill{
-  width:0%;height:100%;border-radius:999px;
-  background:linear-gradient(90deg,#38bdf8 0%,#fde047 48%,#fb7185 80%,#c084fc 100%);
-  transition:width .12s ease-out;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+  transition:opacity .5s ease;
 }
 
+.thanks-english-row{
+  position:relative;z-index:8;width:100%;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:4px;padding:6px 8px;margin-bottom:10px;min-height:54px;
+}
+.thanks-en-char{
+  display:inline-block;
+  font-size:clamp(1.25rem, 5.2vw, 2.15rem);
+  font-weight:900;
+  line-height:1.15;
+  text-shadow:0 0 12px rgba(255,255,255,.85), 0 3px 8px rgba(0,0,0,.75);
+  opacity:0;
+  transform:translateY(18px) scale(.7);
+  transition:opacity .65s ease, transform .65s cubic-bezier(.2,.9,.3,1);
+}
+.thanks-en-char.revealed{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+.thanks-jp-finale{
+  position:relative;z-index:9;
+  font-size:clamp(1.2rem, 5.2vw, 1.95rem);
+  font-weight:900;
+  padding:8px 20px;
+  border-radius:999px;
+  background:rgba(255,255,255,.95);
+  color:#1e1b4b;
+  border:3px solid #ffffff;
+  box-shadow:0 0 24px rgba(254,240,138,.9), 0 8px 22px rgba(0,0,0,.45);
+  margin-bottom:14px;
+  opacity:0;
+  transform:scale(.82);
+  transition:opacity 1.1s ease, transform 1.1s cubic-bezier(.2,.9,.3,1);
+  pointer-events:none;
+}
+.thanks-jp-finale.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* サプライズ内の七色の虹 */
 .rainbow-semicircle{
-  position:relative;width:min(84vw, 376px);height:calc(min(84vw, 376px) * 0.5);
+  position:relative;width:min(86vw, 390px);height:calc(min(86vw, 390px) * 0.5);
   border-radius:999px 999px 0 0;
   background:radial-gradient(circle at 50% 100%, transparent 0% 42%, #8b5cf6 42.5% 49.5%, #2563eb 49.5% 56.5%, #06b6d4 56.5% 63.5%, #22c55e 63.5% 70.5%, #facc15 70.5% 77.5%, #f97316 77.5% 84.5%, #ef4444 84.5% 91.5%, transparent 92% 100%);
-  box-shadow:0 0 28px rgba(255,255,255,.35);pointer-events:none;flex-shrink:0;
+  box-shadow:0 0 32px rgba(255,255,255,.4);pointer-events:none;flex-shrink:0;
 }
 
 .arch-cloud{position:absolute;bottom:0;transform:translateY(14%);width:76px;height:44px;pointer-events:none;z-index:6;filter:drop-shadow(0 5px 10px rgba(15,23,42,.35))}
-.arch-cloud.left{left:calc(50% - min(42vw, 188px) - 22px)}
-.arch-cloud.right{left:calc(50% + min(42vw, 188px) - 54px)}
+.arch-cloud.left{left:calc(50% - min(43vw, 195px) - 22px)}
+.arch-cloud.right{left:calc(50% + min(43vw, 195px) - 54px)}
 
-.arch-ninjas{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(68vw, 296px);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:4px;z-index:6}
+.arch-ninjas{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(68vw, 296px);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:4px;z-index:6}
 .arch-ninjas .tsum-wrap{animation:tsumBounce .68s ease-in-out infinite alternate}
 .arch-ninjas .tsum-wrap:nth-child(2){animation-delay:.12s}
 .arch-ninjas .tsum-wrap:nth-child(3){animation-delay:.24s}
 .arch-ninjas .tsum-wrap:nth-child(4){animation-delay:.36s}
 
-.thanks-bottom-bar{position:relative;z-index:8;width:100%;max-width:540px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 6px;flex-shrink:0}
+/* 風船アイテム */
+.thanks-balloon{
+  position:absolute;
+  width:52px;
+  height:62px;
+  margin-left:-26px;
+  margin-top:-31px;
+  border-radius:50% 50% 48% 48%;
+  border:2.5px solid #ffffff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.35rem;
+  font-weight:900;
+  color:#ffffff;
+  text-shadow:0 2px 4px rgba(0,0,0,.55);
+  box-shadow:inset -6px -8px 14px rgba(0,0,0,.18), 0 6px 16px rgba(0,0,0,.35);
+  pointer-events:none;
+}
+.thanks-balloon:after{
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-18px;
+  width:2px;
+  height:18px;
+  background:rgba(255,255,255,.7);
+  transform:translateX(-50%);
+}
+
+.thanks-bottom-bar{position:relative;z-index:8;width:100%;max-width:580px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 6px;flex-shrink:0}
 #thanksCloseHomeBtn{
   width:46px;height:46px;border-radius:16px;border:2.5px solid #ffffff;
   background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);color:#0f172a;
@@ -723,7 +776,7 @@ window.addEventListener('unhandledrejection', function(e){
     <button type="button" id="cg" aria-label="おめでとう" title="おめでとう" disabled>
       <span id="cgBtnIcon"></span>
     </button>
-    <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joining ！！ / 参加してくれてありがとう♪" disabled>
+    <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joining !! / 参加してくれてありがとう♪" disabled>
       <span id="thanksBtnIcon"></span>
     </button>
     <button type="button" id="gear" aria-label="設定" title="設定" disabled>🔑</button>
@@ -736,7 +789,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
       <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
     </div>
-    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="運営が解除すると押せます" disabled>
+    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="運営が押すと開放されます" disabled>
       <span id="viewerThanksBtnIcon"></span>
     </button>
     <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
@@ -780,7 +833,7 @@ window.addEventListener('unhandledrejection', function(e){
     </div>
 
     <div class="toggle-box">
-      <label for="allowEarlyThanksToggle" class="toggle-label">全マス埋まり・商品終了前でもありがとう演出を発動できるようにする</label>
+      <label for="allowEarlyThanksToggle" class="toggle-label">全マス埋まり・商品終了前でも運営がサプライズを発動できるようにする</label>
       <input type="checkbox" id="allowEarlyThanksToggle">
     </div>
 
@@ -1000,25 +1053,17 @@ window.addEventListener('unhandledrejection', function(e){
   <div class="party-choice-status" id="partyChoiceStatus">1つ選んでお祝いしよう！</div>
 </div>
 
-<div id="thanksParty" aria-label="Thank you for joining ！！ / 参加してくれてありがとう♪">
+<div id="thanksParty" aria-label="Thank you for joining !! / 参加してくれてありがとう♪">
   <div class="light-rays" aria-hidden="true"></div>
   <div class="thanks-fx-layer" id="thanksFx" aria-hidden="true"></div>
+  <div id="thanksBalloonLayer" aria-hidden="true"></div>
 
   <div class="thanks-main-stage" id="thanksMainStage">
-    <div class="thanks-banners-top">
-      <div class="thanks-line-banner en">Thank you for joining ！！</div>
-      <div class="thanks-line-banner jp">参加してくれてありがとう♪</div>
-    </div>
+    <div class="thanks-guide-pill" id="thanksGuidePill">画面をタッチしてクナイで風船を割ろう！</div>
 
-    <div class="fever-meter-wrap" id="feverMeterWrap">
-      <div class="fever-meter-top">
-        <span id="feverStatusLabel">3秒以内に連打して量アップ！</span>
-        <span id="feverCountText">0回（3.0s）</span>
-      </div>
-      <div class="fever-bar-track">
-        <div class="fever-bar-fill" id="feverBarFill"></div>
-      </div>
-    </div>
+    <div class="thanks-english-row" id="thanksEnglishRow" aria-label="Thank you for joining !!"></div>
+
+    <div class="thanks-jp-finale" id="thanksJpFinale">参加してくれてありがとう！</div>
 
     <div class="rainbow-semicircle" aria-hidden="true"></div>
 
@@ -1122,6 +1167,12 @@ const D = [
   ['岐阜＆豊橋','Gifu Univ. & Toyohashi Univ. of Technology','#34d399','Ghana,Philippines,India,Tanzania,Indonesia,Indonesia,Indonesia,China,Timor Leste,Bangladesh,China,Bangladesh,Ethiopia,Malaysia','rgba(52,211,153,.16)','rgba(52,211,153,.88)']
 ];
 
+const SEVEN_RAINBOW = ['#ff2a55', '#ff8c00', '#ffd700', '#00e676', '#00b0ff', '#2979ff', '#d500f9'];
+const FOUR_BALLOON_COLORS = ['#fb7185', '#38bdf8', '#facc15', '#34d399'];
+
+const SURPRISE_JP_TEXT = '参加してくれてありがとう♪';
+const SURPRISE_EN_TEXT = 'Thank you for joining !!';
+
 const COLOR_LABELS = {
   all: '色: おまかせ',
   '0': '色: 赤',
@@ -1130,9 +1181,7 @@ const COLOR_LABELS = {
   '3': '色: 緑'
 };
 
-const MAX_FX_NODES = 110;
-const FEVER_WINDOW_MS = 3000;
-const FEVER_MAX_COUNT = 12;
+const MAX_FX_NODES = 120;
 const ONLINE_MAX = 100;
 const PRESENCE_ACTIVE_MS = 90000;
 
@@ -1181,7 +1230,6 @@ let isHost = false;
 let audioCtx = null;
 let bgmTimer = null;
 let bgmStep = 0;
-let activeBgmStyle = 'celebrate';
 
 async function unlockAudio(playConfirm = false){
   if(!soundEnabled) return null;
@@ -1245,7 +1293,6 @@ const BGM_SCALES = {
 function startBgm(style = 'celebrate'){
   if(!soundEnabled){ stopBgm(); return; }
   unlockAudio(false);
-  activeBgmStyle = style;
   stopBgm();
   bgmStep = 0;
   const notes = BGM_SCALES[style] || BGM_SCALES.celebrate;
@@ -1261,7 +1308,7 @@ function startBgm(style = 'celebrate'){
   };
 
   tickBgm();
-  bgmTimer = setInterval(tickBgm, style === 'thanks' ? 380 : 300);
+  bgmTimer = setInterval(tickBgm, style === 'thanks' ? 420 : 300);
 }
 
 function stopBgm(){
@@ -1288,7 +1335,8 @@ const SFX = {
     playTone(baseFreq * 2.2, 'triangle', 0.24, 0.06, 0.15, baseFreq * 0.8);
   },
   shuriken(){ playTone(980, 'triangle', 0.14, 0, 0.15, 320); playTone(1420, 'sawtooth', 0.1, 0.05, 0.11, 540); },
-  kunai(){ playTone(1480, 'sawtooth', 0.09, 0, 0.12, 440); playTone(1760, 'triangle', 0.08, 0.06, 0.11, 680); },
+  kunai(){ playTone(1480, 'sawtooth', 0.09, 0, 0.13, 440); playTone(1760, 'triangle', 0.08, 0.06, 0.12, 680); },
+  balloonPop(){ playTone(560, 'sine', 0.11, 0, 0.18, 1280); playTone(980, 'triangle', 0.13, 0.04, 0.14, 1520); },
   smokeBomb(){ playTone(180, 'sine', 0.28, 0, 0.18, 65); },
   scrollUnroll(){ playTone(320, 'triangle', 0.26, 0, 0.15, 920); },
   targetHit(){ playTone(880, 'square', 0.12, 0, 0.14, 1320); playTone(1320, 'triangle', 0.18, 0.06, 0.16, 1760); },
@@ -1304,30 +1352,6 @@ const SFX = {
   taikoRoll(){
     [0, 0.09, 0.18, 0.26].forEach((d, i) => {
       playTone(125 - i * 8, 'sine', 0.14, d, 0.2, 45);
-    });
-  },
-  tapSimple(count){
-    const base = 480 + Math.min(12, count) * 48;
-    playTone(base, 'sine', 0.08, 0, 0.13, base * 1.25);
-  },
-  tierSmall(){
-    playTone(523.25, 'triangle', 0.14, 0, 0.14);
-    playTone(659.25, 'triangle', 0.16, 0.08, 0.14);
-  },
-  tierHalf(){
-    playTone(523.25, 'triangle', 0.14, 0, 0.15);
-    playTone(659.25, 'triangle', 0.14, 0.07, 0.15);
-    playTone(783.99, 'triangle', 0.2, 0.14, 0.16);
-  },
-  tierLarge(){
-    [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
-      playTone(n, 'triangle', 0.2, idx * 0.06, 0.17);
-    });
-  },
-  tierFull(){
-    SFX.drum();
-    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
-      playTone(n, 'triangle', 0.24, idx * 0.05, 0.19);
     });
   },
   coin(){
@@ -1346,11 +1370,6 @@ const SFX = {
   },
   reveal(){ playTone(523.25, 'triangle', 0.14, 0, 0.16); playTone(659.25, 'triangle', 0.14, 0.08, 0.16); playTone(1046.5, 'triangle', 0.26, 0.16, 0.17); },
   firework(){ playTone(220, 'sine', 0.22, 0, 0.15, 980); playTone(920, 'triangle', 0.3, 0.16, 0.16, 190); },
-  sparkleChime(){
-    [1046.5, 1318.5, 1567.98, 2093.0].forEach((f, i) => {
-      playTone(f, 'sine', 0.18, i * 0.055, 0.11);
-    });
-  },
   comboFanfare(){
     [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
       playTone(n, 'triangle', 0.22, idx * 0.08, 0.18);
@@ -1358,13 +1377,9 @@ const SFX = {
   },
   thanksFanfare(){
     [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1318.5, 1567.98].forEach((n, idx) => {
-      playTone(n, 'sine', 0.34, idx * 0.09, 0.17);
-      playTone(n * 0.5, 'triangle', 0.36, idx * 0.09, 0.1);
+      playTone(n, 'sine', 0.34, idx * 0.1, 0.17);
+      playTone(n * 0.5, 'triangle', 0.36, idx * 0.1, 0.1);
     });
-  },
-  bingo(){
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, idx) => playTone(n, 'triangle', 0.2, idx * 0.1, 0.17));
   }
 };
 
@@ -1374,7 +1389,7 @@ function isNoAnimActive(){
   return false;
 }
 
-const I = {China:'CN',Cambodia:'KH','South Africa':'ZA',Japan:'JP',Nigeria:'NG',Pakistan:'PK',Bangladesh:'BD',Indonesia:'ID',Gambia:'GM',Uganda:'UG',Morocco:'MA',Malaysia:'MY',France:'FR',Brazil:'BR',USA:'US',Peru:'PE',Ghana:'GH',Philippines:'PH',India:'IN',Tanzania:'TZ','Timor Leste':'TL',Ethiopia:'ET',Poland:'PL','South Korea':'KR',Germany:'DE',Uzbekistan:'UZ',Mongolia:'MN',Vietnam:'VN',Holland:'NL',Kazakhstan:'KZ',Italy:'IT'};
+const I = {China:'CN',Cambodia:'KH','South Africa':'ZA',Japan:'JP',Nigeria:'NG',Pakistan:'PK',Bangladesh:'BD',Indonesia:'ID',Gambia:'GM',Uganda:'UG',Morocco:'MA',Malaysia:'MY',France:'FR',Brazil:'BR',USA:'US',Peru:'PE',Ghana:'GH',Philippines:'PH',India:'IN',Tanzania:'TZ','Timor Leste':'TL',Ethiopia:'ET',Poland:'PL','South Korea:'KR',Germany:'DE',Uzbekistan:'UZ',Mongolia:'MN',Vietnam:'VN',Holland:'NL',Kazakhstan:'KZ',Italy:'IT'};
 const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
 const Hs=(...c)=>c.map((f,i)=>R(0,i*20/c.length,30,20/c.length+.1,f)).join('');
 const Vs=(...c)=>c.map((f,i)=>R(i*30/c.length,0,30/c.length+.1,20,f)).join('');
@@ -1494,7 +1509,7 @@ const verticalKoban=(s=36)=>`<svg width="${Math.round(s*0.76)}" height="${s}" vi
 const arcadeMedal=(s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2.6"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2.5"/><path d="M13 13C15.5 10.5 20 10 23 11.5" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/><text x="20" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">★</text></svg>`;
 const trophyBadge=(s=34)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M12 8H28V18C28 23.5 24.4 27 20 27C15.6 27 12 23.5 12 18Z" fill="#fde047" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 11H7C7 16 9.5 18.5 12 18.5M28 11H33C33 16 30.5 18.5 28 18.5" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round"/><rect x="17.5" y="27" width="5" height="5" fill="#fbbf24"/><rect x="12" y="32" width="16" height="4" rx="2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.6"/></svg>`;
 const sakuraPetal=(s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2C16 6 20 11 16 18C14 21 12 19 12 19C12 19 10 21 8 18C4 11 8 6 12 2Z" fill="#fbcfe8" stroke="#ffffff" stroke-width="1.5"/></svg>`;
-const kunaiSvg=(s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><circle cx="11" cy="37" r="5.5" fill="none" stroke="#fbbf24" stroke-width="3"/><line x1="15" y1="33" x2="26" y2="22" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/><polygon points="22,18 42,6 30,26" fill="#e2e8f0" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const kunaiSvg=(s=42)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48"><circle cx="11" cy="37" r="5.5" fill="none" stroke="#fbbf24" stroke-width="3"/><line x1="15" y1="33" x2="26" y2="22" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/><polygon points="22,18 42,6 30,26" fill="#e2e8f0" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const heartOrb=(fill='#fb7185',s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M16 28C16 28 4 20 4 11.5C4 7.5 7.2 4.5 11 4.5C13.4 4.5 15.1 5.8 16 7.5C16.9 5.8 18.6 4.5 21 4.5C24.8 4.5 28 7.5 28 11.5C28 20 16 28 16 28Z" fill="${fill}" stroke="#ffffff" stroke-width="2"/></svg>`;
 const rainbowPrism=(s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 28 28"><path d="M4 22A10 10 0 0 1 24 22" fill="none" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/><path d="M7 22A7 7 0 0 1 21 22" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round"/><path d="M10 22A4 4 0 0 1 18 22" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`;
 
@@ -2430,14 +2445,6 @@ function renderOnlineCount(now = Date.now()){
   if(el) el.textContent = String(getOnlineCount(now));
 }
 
-function decrementPrizeQty(){
-  if(!Array.isArray(prizes) || !prizes.length) return null;
-  const target = prizes.find(p => (Number(p.qty) || 0) > 0);
-  if(!target) return null;
-  target.qty = Math.max(0, (Number(target.qty) || 0) - 1);
-  return target;
-}
-
 function renderPrizes(){
   const html = !prizes.length
     ? '<div class="prize-mon-empty">商品なし</div>'
@@ -2483,7 +2490,7 @@ function buildStateSnapshot(extra = {}){
     anim: null,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost },
     prizes,
     reactions,
     partyCheer,
@@ -2530,7 +2537,7 @@ function normalizeState(raw){
     thanks: {
       n: Number(raw.thanks?.n) || 0,
       skip: !!raw.thanks?.skip,
-      unlocked: !!(raw.thanks?.unlocked || (Number(raw.thanks?.n) || 0) > 0)
+      unlocked: !!raw.thanks?.unlocked
     },
     prizes: normalizePrizes(raw.prizes),
     reactions: normalizeReactions(raw.reactions),
@@ -2684,7 +2691,7 @@ async function push(partial){
   const merged = buildStateSnapshot({
     ...partial,
     cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null } : { n: cg, skip: skipMode, pId: null },
-    thanks: partial.thanks ? { n: partial.thanks.n, skip: !!partial.thanks.skip, unlocked: !!(partial.thanks.unlocked || partial.thanks.n > 0 || thanksUnlockedByHost) } : { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 }
+    thanks: partial.thanks ? { n: partial.thanks.n, skip: !!partial.thanks.skip, unlocked: !!partial.thanks.unlocked } : { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost }
   });
   await writeRoomState(merged);
 }
@@ -2699,7 +2706,7 @@ function canHostTriggerThanks(){
   return allowEarlyThanks || hasBoardCompleted() || hasAllPrizesDepleted();
 }
 function canViewerTriggerThanks(){
-  return thanksUnlockedByHost || thanksSeq > 0;
+  return !!thanksUnlockedByHost;
 }
 
 function enforceAuthState(){
@@ -2738,8 +2745,10 @@ function enforceAuthState(){
       loginEl.classList.remove('open');
       loginEl.style.display = 'none';
     }
-    if($('#viewerThanksBtn')){
-      $('#viewerThanksBtn').disabled = busy || !canViewerTriggerThanks();
+    const vBtn = $('#viewerThanksBtn');
+    if(vBtn){
+      vBtn.disabled = busy || !canViewerTriggerThanks();
+      vBtn.title = canViewerTriggerThanks() ? 'サプライズを開く' : '運営が押すまでは押せません';
     }
   }
   updateReactionDockVisibility();
@@ -2920,7 +2929,7 @@ async function draw(){
     anim: token,
     skip: skipMode,
     cg: { n: cg, skip: skipMode, pId: null },
-    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost || thanksSeq > 0 },
+    thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost },
     prizes,
     reactions: { s0: 0, s1: 0, s2: 0 },
     partyCheer,
@@ -2952,7 +2961,7 @@ function restore(d){
   }
   cg = norm.cg?.n || 0;
   thanksSeq = norm.thanks?.n || 0;
-  thanksUnlockedByHost = !!(norm.thanks?.unlocked || thanksSeq > 0);
+  thanksUnlockedByHost = !!norm.thanks?.unlocked;
   prizes = norm.prizes || [];
   reactions = normalizeReactions(norm.reactions);
   lastRenderedReactions = { ...reactions };
@@ -2981,7 +2990,7 @@ function handle(d){
   }
   if(Array.isArray(d.prizes)) prizes = normalizePrizes(d.prizes);
   if(d.thanks){
-    thanksUnlockedByHost = !!(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0 || thanksUnlockedByHost);
+    thanksUnlockedByHost = !!d.thanks.unlocked;
   }
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   if(Array.isArray(d.usedIntro)) usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
@@ -3015,7 +3024,7 @@ function onRemote(d){
     first = false;
     cg = d.cg?.n || 0;
     thanksSeq = d.thanks?.n || 0;
-    thanksUnlockedByHost = !!(d.thanks?.unlocked || thanksSeq > 0);
+    thanksUnlockedByHost = !!d.thanks?.unlocked;
     reactions = normalizeReactions(d.reactions);
     lastRenderedReactions = { ...reactions };
     partyCheer = normalizePartyCheer(d.partyCheer);
@@ -3037,11 +3046,7 @@ function onRemote(d){
     renderPrizes();
   }
   if(d.thanks){
-    if(d.thanks.unlocked || (Number(d.thanks.n) || 0) > 0){
-      thanksUnlockedByHost = true;
-    } else if((Number(d.thanks.n) || 0) === 0 && !d.thanks.unlocked){
-      thanksUnlockedByHost = false;
-    }
+    thanksUnlockedByHost = !!d.thanks.unlocked;
   }
   if(Array.isArray(d.usedPatterns)) usedPatternIds = d.usedPatterns.filter(id => !!PATTERN_BY_ID[id]);
   if(Array.isArray(d.usedIntro)) usedIntroIds = d.usedIntro.filter(id => INTRO_PATTERNS.some(p=>p.id===id));
@@ -3060,7 +3065,12 @@ function onRemote(d){
   if(HOST && isHost) return;
 
   const t = d.thanks?.n || 0;
-  if(t > thanksSeq){ thanksSeq = t; celebrateThanks(!!d.thanks?.skip || isNoAnimActive()); }
+  if(t > thanksSeq){
+    thanksSeq = t;
+    thanksUnlockedByHost = true;
+    enforceAuthState();
+    celebrateThanks(!!d.thanks?.skip || isNoAnimActive());
+  }
   const c = d.cg?.n || 0;
   if(c > cg){
     cg = c;
@@ -3090,491 +3100,662 @@ function applyRow(row){
   }
 }
 
-function launchFireworkBurst(layer, spreadScale = 1.0){
+/* ===========================
+   七色の打ち上げ花火＆落下演出
+   =========================== */
+function launchSevenColorFirework(layer, spreadScale = 1.0){
   if(!layer || layer.childElementCount >= MAX_FX_NODES) return;
-  const palette = ['#fb7185','#38bdf8','#facc15','#34d399','#f472b6','#c084fc','#ffffff'];
-  const color = palette[Math.floor(Math.random() * palette.length)];
-  const spanX = Math.min(92, 42 * spreadScale);
+  const leadColor = SEVEN_RAINBOW[Math.floor(Math.random() * SEVEN_RAINBOW.length)];
+  const spanX = Math.min(86, 46 * spreadScale);
   const cx = 50 + (Math.random() - 0.5) * spanX;
-  const cy = 12 + Math.random() * 44;
+  const cy = 12 + Math.random() * 38;
 
-  const trail = putTo(layer, '', `left:${cx}%;bottom:0;width:5px;height:22px;border-radius:999px;background:${color};box-shadow:0 0 14px ${color}`);
-  const riseDist = Math.max(120, innerHeight * (1 - cy / 100));
+  const trail = putTo(layer, '', `left:${cx}%;bottom:0;width:5px;height:24px;border-radius:999px;background:${leadColor};box-shadow:0 0 14px ${leadColor}`);
+  const riseDist = Math.max(130, innerHeight * (1 - cy / 100));
   trail.animate([
     {transform:'translateY(0)',opacity:1},
     {transform:`translateY(-${riseDist}px)`,opacity:0}
-  ],{duration:360,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
+  ],{duration:440,easing:'ease-out',fill:'forwards'}).onfinish = () => trail.remove();
 
-  const sparks = Math.max(8, Math.round(14 * spreadScale));
-  const radius = (42 + Math.random() * 38) * spreadScale;
+  const sparks = Math.max(14, Math.round(21 * spreadScale));
+  const radius = (48 + Math.random() * 44) * spreadScale;
   for(let i = 0; i < sparks; i++){
     if(layer.childElementCount >= MAX_FX_NODES) break;
     const ang = (i / sparks) * Math.PI * 2;
+    const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
     const sz = 7 + (i % 3) * 3;
-    const dot = putTo(layer, '', `left:${cx}%;top:${cy}%;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px;margin-top:-${sz/2}px;border-radius:50%;background:${i%4===0?'#ffffff':color};box-shadow:0 0 14px ${color}`);
+    const dot = putTo(layer, '', `left:${cx}%;top:${cy}%;width:${sz}px;height:${sz}px;margin-left:-${sz/2}px;margin-top:-${sz/2}px;border-radius:50%;background:${i%7===0?'#ffffff':col};box-shadow:0 0 14px ${col}`);
     const tx = Math.cos(ang) * radius;
-    const ty = Math.sin(ang) * radius + 12;
+    const ty = Math.sin(ang) * radius + 14;
     dot.animate([
       {transform:'translate(0,0) scale(.3)',opacity:1},
-      {transform:`translate(${tx*.75}px,${ty*.75}px) scale(1.35)`,opacity:1,offset:.6},
-      {transform:`translate(${tx}px,${ty+12}px) scale(.2)`,opacity:0}
-    ],{duration:720+Math.random()*200,delay:300,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
+      {transform:`translate(${tx*.72}px,${ty*.72}px) scale(1.38)`,opacity:1,offset:.6},
+      {transform:`translate(${tx}px,${ty+16}px) scale(.2)`,opacity:0}
+    ],{duration:920+Math.random()*240,delay:360,easing:'ease-out',fill:'forwards'}).onfinish = () => dot.remove();
   }
 }
 
-function spawnKobanAndSparkles(layer){
+function spawnArcadeShower(layer, count = 6){
   if(!layer) return;
-  launchFireworkBurst(layer, 1.0);
-  for(let i = 0; i < 6; i++){
+  const safeCount = Math.min(22, Math.max(1, count));
+  for(let i = 0; i < safeCount; i++){
     if(layer.childElementCount >= MAX_FX_NODES) break;
-    const sz = 30 + Math.floor(Math.random() * 12);
-    const kind = i % 3;
-    const kEl = putTo(layer, kind === 0 ? verticalKoban(sz) : (kind === 1 ? arcadeMedal(sz) : sakuraPetal(sz * 0.75)), `left:${4 + Math.random()*90}%;top:-48px;filter:drop-shadow(0 0 12px rgba(254,240,138,.85))`);
+    const sz = 28 + Math.floor(Math.random() * 14);
+    const kind = i % 4;
+    const itemHtml = kind === 0
+      ? verticalKoban(sz)
+      : kind === 1
+      ? arcadeMedal(sz)
+      : kind === 2
+      ? star(SEVEN_RAINBOW[i % SEVEN_RAINBOW.length], sz * 0.85)
+      : sakuraPetal(sz * 0.78);
+    const kEl = putTo(layer, itemHtml, `left:${3 + Math.random()*92}%;top:-52px;filter:drop-shadow(0 0 10px rgba(254,240,138,.85))`);
     const driftX = (Math.random() - 0.5) * 140;
     const rotDeg = (Math.random() - 0.5) * 720;
     kEl.animate([
       {transform:'translate(0,0) rotate(0) scale(.85)',opacity:1},
-      {transform:`translate(${driftX}px,${innerHeight + 60}px) rotate(${rotDeg}deg) scale(1.1)`,opacity:.95}
+      {transform:`translate(${driftX}px,${innerHeight + 65}px) rotate(${rotDeg}deg) scale(1.12)`,opacity:.95}
     ],{
-      duration: 1600 + Math.random() * 800,
-      delay: Math.random() * 160,
+      duration: 1450 + Math.random() * 750,
+      delay: Math.random() * 150,
       easing: 'ease-in',
       fill: 'forwards'
     }).onfinish = () => kEl.remove();
   }
 }
 
-let windowTapCount = 0;
-let windowStartAt = 0;
-let windowTimer = null;
-let countdownUiTimer = null;
+/* ===================================================
+   サプライズ演出：
+   下から日本文1文字ずつ入った4色ランダム風船 →
+   タッチでクナイ発射・風船割り →
+   ゆっくり英文横並び表示 →
+   七色打ち上げ花火＆「参加してくれてありがとう！」
+   =================================================== */
+let surpriseBalloons = [];
+let surpriseAnimFrame = null;
+let surpriseFinaleTriggered = false;
+let surpriseTapTimestamps = [];
+let surpriseTotalTaps = 0;
 
-function getFeverTier(count){
-  if(count >= FEVER_MAX_COUNT) return 'full';
-  if(count >= 8) return 'large';
-  if(count >= 4) return 'half';
-  if(count >= 1) return 'small';
-  return 'none';
-}
+function initSurpriseBalloonsAndEnglish(){
+  const balloonLayer = $('#thanksBalloonLayer');
+  const englishRow = $('#thanksEnglishRow');
+  const jpFinale = $('#thanksJpFinale');
+  const guidePill = $('#thanksGuidePill');
 
-function updateFeverUi(){
-  const countEl = $('#feverCountText');
-  const barEl = $('#feverBarFill');
-  const labelEl = $('#feverStatusLabel');
-  const pct = Math.min(100, Math.round((windowTapCount / FEVER_MAX_COUNT) * 100));
-
-  let remSecText = '3.0s';
-  if(windowTapCount > 0 && windowStartAt > 0){
-    const remMs = Math.max(0, FEVER_WINDOW_MS - (Date.now() - windowStartAt));
-    remSecText = `${(remMs / 1000).toFixed(1)}s`;
+  if(balloonLayer) balloonLayer.innerHTML = '';
+  if(englishRow) englishRow.innerHTML = '';
+  if(jpFinale) jpFinale.classList.remove('show');
+  if(guidePill){
+    guidePill.style.opacity = '1';
+    guidePill.textContent = '画面をタッチしてクナイで風船を割ろう！';
   }
 
-  if(countEl) countEl.textContent = `${windowTapCount}回 (${remSecText})`;
-  if(barEl) barEl.style.width = `${pct}%`;
-  if(labelEl){
-    if(windowTapCount === 0){
-      labelEl.textContent = '3秒以内に連打して量アップ！';
-    } else if(windowTapCount >= FEVER_MAX_COUNT){
-      labelEl.textContent = '超MAX！画面一杯バースト！（12+）';
-    } else if(windowTapCount >= 8){
-      labelEl.textContent = '大バースト！（8〜11回）';
-    } else if(windowTapCount >= 4){
-      labelEl.textContent = '半分サイズ（4〜7回）';
-    } else {
-      labelEl.textContent = '少量サイズ（1〜3回）';
+  surpriseBalloons = [];
+  surpriseFinaleTriggered = false;
+  surpriseTapTimestamps = [];
+  surpriseTotalTaps = 0;
+
+  // 横並びの英文（1文字ずつ準備、最初は非表示）
+  const enChars = SURPRISE_EN_TEXT.split('');
+  enChars.forEach((ch, idx) => {
+    const span = document.createElement('span');
+    span.className = 'thanks-en-char';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.color = SEVEN_RAINBOW[idx % SEVEN_RAINBOW.length];
+    if(englishRow) englishRow.appendChild(span);
+  });
+
+  // 下から日本文1文字ずつ入った4色ランダムの風船を生成
+  const jpChars = SURPRISE_JP_TEXT.split('');
+  const cols = Math.min(7, jpChars.length);
+  const w = Math.min(window.innerWidth, 560);
+  const h = window.innerHeight;
+
+  jpChars.forEach((ch, idx) => {
+    const rowIdx = Math.floor(idx / cols);
+    const colIdx = idx % cols;
+    const itemsInRow = Math.min(cols, jpChars.length - rowIdx * cols);
+    const spacing = Math.min(58, (w - 48) / Math.max(1, itemsInRow));
+    const startX = (window.innerWidth - spacing * (itemsInRow - 1)) / 2;
+    const baseX = startX + colIdx * spacing;
+    const targetY = Math.max(96, h * 0.16 + rowIdx * 68);
+    const color = FOUR_BALLOON_COLORS[Math.floor(Math.random() * FOUR_BALLOON_COLORS.length)];
+
+    const el = document.createElement('div');
+    el.className = 'thanks-balloon';
+    el.style.background = `radial-gradient(circle at 30% 28%, rgba(255,255,255,.55) 0%, ${color} 42%, ${color} 100%)`;
+    el.textContent = ch;
+    if(balloonLayer) balloonLayer.appendChild(el);
+
+    surpriseBalloons.push({
+      id: idx,
+      char: ch,
+      x: baseX,
+      y: h + 65 + idx * 24,
+      targetY,
+      vy: 1.05 + Math.random() * 0.35, // ゆっくり空へ浮かぶ
+      phase: Math.random() * Math.PI * 2,
+      popped: false,
+      color,
+      el
+    });
+  });
+
+  if(surpriseAnimFrame) cancelAnimationFrame(surpriseAnimFrame);
+  const loopBalloons = () => {
+    const overlay = $('#thanksParty');
+    if(!overlay || !overlay.classList.contains('on')) return;
+    for(const b of surpriseBalloons){
+      if(b.popped) continue;
+      if(b.y > b.targetY){
+        b.y -= b.vy;
+      }
+      b.phase += 0.025;
+      const drawX = b.x + Math.sin(b.phase) * 9;
+      b.el.style.left = `${drawX}px`;
+      b.el.style.top = `${b.y}px`;
     }
-  }
+    surpriseAnimFrame = requestAnimationFrame(loopBalloons);
+  };
+  surpriseAnimFrame = requestAnimationFrame(loopBalloons);
 }
 
-function emitTierBurst(tier, count){
+function popSurpriseBalloon(balloon){
+  if(!balloon || balloon.popped) return;
+  balloon.popped = true;
+  SFX.balloonPop();
+
   const layer = $('#thanksFx');
-  if(!layer || tier === 'none') return;
-
-  const rainbowColors = ['#fb7185','#fb923c','#facc15','#34d399','#38bdf8','#c084fc','#ffffff'];
-  const config = tier === 'full'
-    ? { count: 44, spreadX: 98, spreadY: 96, scale: 1.7,  ringCount: 3, ringScale: 5.5, fireworks: 5, flash: true }
-    : tier === 'large'
-    ? { count: 28, spreadX: 78, spreadY: 74, scale: 1.4,  ringCount: 2, ringScale: 4.0, fireworks: 3, flash: false }
-    : tier === 'half'
-    ? { count: 15, spreadX: 52, spreadY: 48, scale: 1.15, ringCount: 1, ringScale: 2.6, fireworks: 1, flash: false }
-    : { count: 6,  spreadX: 24, spreadY: 22, scale: 0.9,  ringCount: 1, ringScale: 1.5, fireworks: 0, flash: false };
-
-  const stageEl = $('#thanksMainStage');
-  if(stageEl){
-    const popScale = tier === 'full' ? 1.16 : (tier === 'large' ? 1.1 : (tier === 'half' ? 1.06 : 1.03));
-    stageEl.animate([
-      {transform:`scale(${popScale})`},
-      {transform:'scale(1)'}
-    ],{duration:420,easing:'ease-out'});
-  }
-
-  const ninjasEl = $('#thanksNinjas');
-  if(ninjasEl && (tier === 'large' || tier === 'full')){
-    ninjasEl.animate([
-      {transform:'translateX(-50%) translateY(0) scale(1)'},
-      {transform:'translateX(-50%) translateY(-28px) scale(1.14)',offset:.45},
-      {transform:'translateX(-50%) translateY(0) scale(1)'}
-    ],{duration:520,easing:'ease-out'});
-  }
-
-  if(config.flash){
-    const fl = putTo(layer, '', 'inset:0;background:#fef08a;opacity:0;z-index:7');
-    fl.animate([{opacity:0},{opacity:.55,offset:.25},{opacity:0}],{duration:380,fill:'forwards'}).onfinish = () => fl.remove();
-  }
-
-  for(let r = 0; r < config.ringCount; r++){
-    const ring = putTo(layer, '', `left:50%;top:48%;width:92px;height:92px;margin-left:-46px;margin-top:-46px;border-radius:50%;border:4.5px solid ${rainbowColors[r % rainbowColors.length]};box-shadow:0 0 28px #ffffff;z-index:7`);
-    ring.animate([
-      {transform:'scale(.18)',opacity:1},
-      {transform:`scale(${config.ringScale})`,opacity:0}
-    ],{duration:760,delay:r*120,easing:'ease-out',fill:'forwards'}).onfinish = () => ring.remove();
-  }
-
-  for(let f = 0; f < config.fireworks; f++){
-    setTimeout(() => launchFireworkBurst(layer, tier === 'full' ? 1.5 : 1.1), f * 120);
-  }
-
-  const items = [verticalKoban(32), arcadeMedal(32), star('#fde047', 28), sakuraPetal(26), heartOrb('#fb7185', 28)];
-  for(let i = 0; i < config.count; i++){
-    if(layer.childElementCount >= MAX_FX_NODES) break;
-    const ang = (i / config.count) * Math.PI * 2;
-    const dx = Math.cos(ang) * (innerWidth * 0.48 * (config.spreadX / 98));
-    const dy = Math.sin(ang) * (innerHeight * 0.44 * (config.spreadY / 96));
-    const el = putTo(layer, items[i % items.length], `left:50%;top:48%;margin-left:-16px;margin-top:-16px;z-index:6;filter:drop-shadow(0 0 12px ${rainbowColors[i % rainbowColors.length]})`);
-    el.animate([
-      {transform:'translate(0,0) scale(.25) rotate(0)',opacity:1},
-      {transform:`translate(${dx}px,${dy}px) scale(${config.scale}) rotate(${(i%2?1:-1)*360}deg)`,opacity:1,offset:.65},
-      {transform:`translate(${dx*1.12}px,${dy*1.12+24}px) scale(.3) rotate(${(i%2?1:-1)*540}deg)`,opacity:0}
-    ],{duration:950+Math.random()*320,easing:'cubic-bezier(.16,.88,.32,1)',fill:'forwards'}).onfinish = () => el.remove();
-  }
-
-  if(tier === 'full') SFX.tierFull();
-  else if(tier === 'large') SFX.tierLarge();
-  else if(tier === 'half') SFX.tierHalf();
-  else SFX.tierSmall();
-}
-
-function finalizeThreeSecondWindow(){
-  clearTimeout(windowTimer);
-  clearInterval(countdownUiTimer);
-  windowTimer = null;
-  countdownUiTimer = null;
-
-  const finalCount = windowTapCount;
-  const tier = getFeverTier(finalCount);
-  windowTapCount = 0;
-  windowStartAt = 0;
-  updateFeverUi();
-
-  if(tier !== 'none'){
-    emitTierBurst(tier, finalCount);
-  }
-}
-
-function startCountdownTicker(){
-  clearInterval(countdownUiTimer);
-  countdownUiTimer = setInterval(() => {
-    if(windowTapCount <= 0 || !windowStartAt){
-      clearInterval(countdownUiTimer);
-      countdownUiTimer = null;
-      updateFeverUi();
-      return;
+  if(layer){
+    for(let i = 0; i < 10; i++){
+      if(layer.childElementCount >= MAX_FX_NODES) break;
+      const ang = (i / 10) * Math.PI * 2;
+      const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
+      const p = putTo(layer, star(col, 22), `left:${balloon.x}px;top:${balloon.y}px;margin-left:-11px;margin-top:-11px`);
+      p.animate([
+        {transform:'translate(0,0) scale(.4)',opacity:1},
+        {transform:`translate(${Math.cos(ang)*62}px,${Math.sin(ang)*62}px) rotate(360deg) scale(1.2)`,opacity:0}
+      ],{duration:640,easing:'ease-out',fill:'forwards'}).onfinish = () => p.remove();
     }
-    const elapsed = Date.now() - windowStartAt;
-    if(elapsed >= FEVER_WINDOW_MS){
-      finalizeThreeSecondWindow();
-    } else {
-      updateFeverUi();
-    }
-  }, 100);
+  }
+
+  balloon.el.animate([
+    {transform:'scale(1)',opacity:1},
+    {transform:'scale(1.48)',opacity:0}
+  ],{duration:220,fill:'forwards'}).onfinish = () => balloon.el.remove();
+
+  // 割れた数に応じて英文の文字もゆっくり点灯していく
+  const totalBalloons = surpriseBalloons.length;
+  const poppedCount = surpriseBalloons.filter(b => b.popped).length;
+  const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
+  const revealUntil = Math.ceil((poppedCount / Math.max(1, totalBalloons)) * spans.length);
+  spans.forEach((sp, idx) => {
+    if(idx < revealUntil) sp.classList.add('revealed');
+  });
+
+  if(poppedCount >= totalBalloons && !surpriseFinaleTriggered){
+    triggerSlowEnglishAndFireworksFinale();
+  }
 }
 
-function handleThanksStageTap(){
+function triggerSlowEnglishAndFireworksFinale(){
+  surpriseFinaleTriggered = true;
+  const guidePill = $('#thanksGuidePill');
+  const jpFinale = $('#thanksJpFinale');
+  const layer = $('#thanksFx');
+  const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
+
+  if(guidePill) guidePill.style.opacity = '0';
+
+  // 1文字ずつゆっくり英文を横並びに揃える
+  spans.forEach((sp, idx) => {
+    setTimeout(() => {
+      sp.classList.add('revealed');
+      if(idx % 3 === 0) SFX.kotoTick(idx);
+    }, idx * 110);
+  });
+
+  // 英文表示後に七色の打ち上げ花火＋「参加してくれてありがとう！」を表示
+  const delayAfterEnglish = spans.length * 110 + 550;
+  setTimeout(() => {
+    const overlay = $('#thanksParty');
+    if(!overlay || !overlay.classList.contains('on')) return;
+    if(jpFinale) jpFinale.classList.add('show');
+    SFX.thanksFanfare();
+    if(layer){
+      launchSevenColorFirework(layer, 1.35);
+      spawnArcadeShower(layer, 14);
+    }
+    let burstStep = 0;
+    const finaleTimer = setInterval(() => {
+      if(!overlay.classList.contains('on') || burstStep >= 10){
+        clearInterval(finaleTimer);
+        return;
+      }
+      launchSevenColorFirework(layer, 1.2 + (burstStep % 3) * 0.15);
+      if(burstStep % 2 === 0) SFX.firework();
+      burstStep++;
+    }, 620);
+  }, delayAfterEnglish);
+}
+
+function handleSurpriseStageTouch(clientX, clientY){
+  const overlay = $('#thanksParty');
+  if(!overlay || !overlay.classList.contains('on')) return;
   const layer = $('#thanksFx');
   if(!layer) return;
 
+  unlockAudio(false);
+  SFX.kunai();
+
+  // 隠れタッチギミック：タッチ数に比例して上からゲーセンのようにどさっと降る
+  surpriseTotalTaps++;
   const now = Date.now();
-  if(windowTapCount === 0){
-    windowStartAt = now;
-    windowTapCount = 1;
-    clearTimeout(windowTimer);
-    windowTimer = setTimeout(finalizeThreeSecondWindow, FEVER_WINDOW_MS);
-    startCountdownTicker();
-  } else {
-    if((now - windowStartAt) >= FEVER_WINDOW_MS){
-      finalizeThreeSecondWindow();
-      windowStartAt = now;
-      windowTapCount = 1;
-      clearTimeout(windowTimer);
-      windowTimer = setTimeout(finalizeThreeSecondWindow, FEVER_WINDOW_MS);
-      startCountdownTicker();
-    } else {
-      windowTapCount++;
+  surpriseTapTimestamps.push(now);
+  surpriseTapTimestamps = surpriseTapTimestamps.filter(t => now - t < 1400);
+  const tapRate = surpriseTapTimestamps.length;
+
+  const dropQty = Math.min(20, 3 + Math.floor(surpriseTotalTaps * 0.6) + tapRate * 2);
+  spawnArcadeShower(layer, dropQty);
+
+  // 連打が早い（1.4秒間に4回以上）と七色の打ち上げ花火が上がる
+  if(tapRate >= 4){
+    SFX.firework();
+    launchSevenColorFirework(layer, Math.min(1.45, 0.95 + tapRate * 0.08));
+  }
+
+  // タッチ地点（または近くの風船）へクナイを投げる
+  let targetBalloon = null;
+  let minDist = 115;
+  for(const b of surpriseBalloons){
+    if(b.popped) continue;
+    const d = Math.hypot(b.x - clientX, b.y - clientY);
+    if(d < minDist){
+      minDist = d;
+      targetBalloon = b;
     }
   }
 
-  SFX.tapSimple(windowTapCount);
+  const destX = targetBalloon ? targetBalloon.x : clientX;
+  const destY = targetBalloon ? targetBalloon.y : clientY;
+  const startX = window.innerWidth * 0.5 + (Math.random() * 80 - 40);
+  const startY = window.innerHeight - 24;
+  const angleDeg = Math.atan2(destY - startY, destX - startX) * (180 / Math.PI) + 45;
 
-  if(layer.childElementCount < MAX_FX_NODES){
-    const sparkles = [star('#fde047', 26), verticalKoban(28), heartOrb('#fb7185', 26), sakuraPetal(24)];
-    const mini = putTo(layer, sparkles[windowTapCount % sparkles.length], `left:${15 + Math.random()*70}%;top:${20 + Math.random()*60}%;z-index:5`);
-    mini.animate([
-      {transform:'scale(.4) rotate(0)',opacity:1},
-      {transform:`translate(${(Math.random()-.5)*60}px,-48px) scale(1.2) rotate(180deg)`,opacity:0}
-    ],{duration:520,easing:'ease-out',fill:'forwards'}).onfinish = () => mini.remove();
-  }
-
-  updateFeverUi();
+  const kunaiEl = putTo(layer, kunaiSvg(46), `left:${startX}px;top:${startY}px;margin-left:-23px;margin-top:-23px;z-index:7`);
+  kunaiEl.animate([
+    {transform:`translate(0,0) rotate(${angleDeg}deg) scale(.9)`,opacity:1},
+    {transform:`translate(${destX - startX}px,${destY - startY}px) rotate(${angleDeg + 360}deg) scale(1.2)`,opacity:1}
+  ],{duration:260,easing:'cubic-bezier(.2,.85,.35,1)',fill:'forwards'}).onfinish = () => {
+    kunaiEl.remove();
+    if(targetBalloon && !targetBalloon.popped){
+      popSurpriseBalloon(targetBalloon);
+    }
+  };
 }
 
-function celebrateThanks(noAnim){
-  closeParty();
-  clearTimeout(thanksT);
-  windowTapCount = 0;
-  windowStartAt = 0;
-  clearTimeout(windowTimer);
-  clearInterval(countdownUiTimer);
-  updateFeverUi();
+function celebrate(skip, forcedPatternId = null){
+  const p = $('#party');
+  const ns = $('#ns');
+  const layer = $('#partyFx');
+  const chosenPattern = (forcedPatternId && PARTY_PATTERNS.find(x => x.id === forcedPatternId)) || pickNextPartyPattern();
+  const activeSkip = !!skip || isNoAnimActive();
 
-  const overlay = $('#thanksParty');
+  clearTimeout(partyT);
+  if(layer) layer.innerHTML = '';
+  ns.innerHTML = '';
+
+  const cur = drawn[drawn.length-1];
+  $('#partySub').textContent = cur ? `${D[cur.k][0]}・${cur.n}` : 'おめでとうございます';
+  updatePartyChoiceUi();
+
+  p.classList.add('on');
+  startBgm('celebrate');
+
+  if(!activeSkip){
+    chosenPattern.run(ns, layer);
+    partyT = setTimeout(() => {
+      if(!p.classList.contains('on')) return;
+      launchSevenColorFirework(layer);
+    }, 900);
+  } else {
+    ns.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-end">${D.map((d,i)=>ninja(d[2],64,i)).join('')}</div>`;
+  }
+}
+
+function closeParty(){
+  clearTimeout(partyT);
+  const p = $('#party');
+  if(p) p.classList.remove('on');
+  const layer = $('#partyFx');
+  if(layer) layer.innerHTML = '';
+  if(!$('#thanksParty')?.classList.contains('on')){
+    stopBgm();
+  }
+}
+
+function celebrateThanks(skip){
+  closeParty();
+  const p = $('#thanksParty');
   const layer = $('#thanksFx');
   const ninjasEl = $('#thanksNinjas');
+  const activeSkip = !!skip || isNoAnimActive();
+
+  clearTimeout(thanksT);
   if(layer) layer.innerHTML = '';
-  if(ninjasEl){
-    ninjasEl.innerHTML = [0,1,2,3].map(idx => ninja(D[idx][2], 62, idx)).join('');
-  }
-  overlay.classList.add('on');
-  if(!noAnim){
-    unlockAudio(false);
-    SFX.thanksFanfare();
-    startBgm('thanks');
-    if(layer){
-      launchFireworkBurst(layer, 1.3);
-      spawnKobanAndSparkles(layer);
-    }
-    thanksT = setInterval(() => {
-      if(!overlay.classList.contains('on')){ clearInterval(thanksT); return; }
-      spawnKobanAndSparkles(layer);
-    }, 1050);
+  if(ninjasEl) ninjasEl.innerHTML = D.map((d,i)=>ninja(d[2], 64, i)).join('');
+
+  p.classList.add('on');
+  startBgm('thanks');
+
+  initSurpriseBalloonsAndEnglish();
+
+  if(activeSkip){
+    // 演出なし設定時は即座に全風船割り＆英文・感謝表示
+    surpriseBalloons.forEach(b => {
+      b.popped = true;
+      if(b.el) b.el.remove();
+    });
+    document.querySelectorAll('#thanksEnglishRow .thanks-en-char').forEach(sp => sp.classList.add('revealed'));
+    const gp = $('#thanksGuidePill');
+    if(gp) gp.style.opacity = '0';
+    const jf = $('#thanksJpFinale');
+    if(jf) jf.classList.add('show');
+  } else {
+    // 最初に少しだけ七色花火を上げて華やかに開始
+    setTimeout(() => {
+      if(p.classList.contains('on')) launchSevenColorFirework(layer, 1.05);
+    }, 350);
   }
 }
 
 function closeThanksParty(){
-  clearInterval(thanksT);
-  clearTimeout(windowTimer);
-  clearInterval(countdownUiTimer);
-  windowTapCount = 0;
-  windowStartAt = 0;
-  updateFeverUi();
-  const overlay = $('#thanksParty');
-  if(overlay) overlay.classList.remove('on');
+  clearTimeout(thanksT);
+  if(surpriseAnimFrame){
+    cancelAnimationFrame(surpriseAnimFrame);
+    surpriseAnimFrame = null;
+  }
+  const p = $('#thanksParty');
+  if(p) p.classList.remove('on');
   const layer = $('#thanksFx');
   if(layer) layer.innerHTML = '';
-  stopBgm();
-}
-
-function celebrate(noAnim, forcedPatternId = null){
-  closeThanksParty();
-  clearTimeout(partyT);
-  const partyEl = $('#party');
-  const layer = $('#partyFx');
-  const stageEl = $('#ns');
-  const subEl = $('#partySub');
-  if(layer) layer.innerHTML = '';
-  if(stageEl) stageEl.innerHTML = '';
-  if(subEl) subEl.textContent = 'おめでとうございます';
-
-  pickedPartyKindForCg = '';
-  updatePartyChoiceUi();
-
-  const pat = (forcedPatternId && PARTY_PATTERNS.find(p=>p.id===forcedPatternId)) || pickNextPartyPattern();
-  partyEl.classList.add('on');
-  if(!noAnim){
-    unlockAudio(false);
-    startBgm('celebrate');
-    if(stageEl && layer) pat.run(stageEl, layer);
-    if(layer){
-      spawnKobanAndSparkles(layer);
-      partyT = setInterval(() => {
-        if(!partyEl.classList.contains('on')){ clearInterval(partyT); return; }
-        spawnKobanAndSparkles(layer);
-      }, 950);
-    }
+  const bLayer = $('#thanksBalloonLayer');
+  if(bLayer) bLayer.innerHTML = '';
+  if(!$('#party')?.classList.contains('on')){
+    stopBgm();
   }
-  return pat.id;
-}
-
-function closeParty(){
-  clearInterval(partyT);
-  flushPartyCheerBatch();
-  const partyEl = $('#party');
-  if(partyEl) partyEl.classList.remove('on');
-  const layer = $('#partyFx');
-  if(layer) layer.innerHTML = '';
-  const stageEl = $('#ns');
-  if(stageEl) stageEl.innerHTML = '';
-  stopBgm();
 }
 
 function render(){
+  const board = $('#board'); board.innerHTML = '';
+  const last = drawn[drawn.length-1]?.id;
+  D.forEach((d,k) => {
+    const all = B.filter(b => b.k === k), hit = all.filter(b => drawn.includes(b)).length;
+    const pn = document.createElement('div');
+    pn.className = 'pn' + (hit > 0 ? ' has-hit' : '');
+    pn.style.setProperty('--c', d[2]);
+    pn.style.setProperty('--bg-soft', d[4]);
+    pn.style.setProperty('--neon', d[5]);
+    pn.innerHTML = `<h3><span>${d[0]}</span><b>${hit}/${all.length}</b></h3><div class="chips">${all.map(b => `<i class="${drawn.includes(b)?'d':''}${b.id===last?' l':''}">${I[b.n]}</i>`).join('')}</div>`;
+    board.appendChild(pn);
+  });
   $('#cnt').textContent = drawn.length; $('#tot').textContent = B.length;
-  renderOnlineCount();
-  const set = new Set(drawn.map(b => b.id));
-  const lastId = drawn.length ? drawn[drawn.length - 1].id : null;
-  $('#board').innerHTML = D.map((d, k) => {
-    const items = B.filter(b => b.k === k);
-    const hitCount = items.filter(b => set.has(b.id)).length;
-    return `<div class="pn${hitCount > 0 ? ' has-hit' : ''}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}"><h3><span>${d[0]}</span><span>${hitCount}/${items.length}</span></h3><div class="chips">${items.map(b => `<i class="${set.has(b.id)?'d':''}${b.id===lastId?' l':''}">${flag(b.n,16)}</i>`).join('')}</div></div>`;
-  }).join('');
   renderPrizes();
+  renderOnlineCount();
+  updateColorBadge();
   enforceAuthState();
 }
 
-function initIconsAndStartScreen(){
-  const startNinjasEl = $('#startNinjas');
-  if(startNinjasEl){
-    startNinjasEl.innerHTML = [0,1,2,3].map(idx => ninja(D[idx][2], 54, idx)).join('');
-  }
-  const peekL = $('#bgPeekLeft');
-  if(peekL) peekL.innerHTML = ninja('#fb7185', 62, 2);
-  const peekR = $('#bgPeekRight');
-  if(peekR) peekR.innerHTML = ninja('#34d399', 62, 0);
-  const trainTL = $('#bgTrainTopLeft');
-  if(trainTL) trainTL.innerHTML = ninja('#38bdf8', 50, 1);
-  const trainTR = $('#bgTrainTopRight');
-  if(trainTR) trainTR.innerHTML = ninja('#facc15', 50, 3);
-  const shurikenTrain = $('#bgShurikenTrain');
-  if(shurikenTrain) shurikenTrain.innerHTML = star('#fde047', 40);
+function populateIcons(){
+  const startNinjas = $('#startNinjas');
+  if(startNinjas) startNinjas.innerHTML = D.map((d,i)=>ninja(d[2], 54, i)).join('');
+  if($('#bgTrainTopLeft')) $('#bgTrainTopLeft').innerHTML = ninja('#fb7185', 46, 2);
+  if($('#bgTrainTopRight')) $('#bgTrainTopRight').innerHTML = ninja('#38bdf8', 46, 0);
+  if($('#bgShurikenTrain')) $('#bgShurikenTrain').innerHTML = star('#fde047', 34);
+  if($('#bgPeekLeft')) $('#bgPeekLeft').innerHTML = ninja('#facc15', 56, 3);
+  if($('#bgPeekRight')) $('#bgPeekRight').innerHTML = ninja('#34d399', 56, 1);
 
   const bgLayer = $('#ninjaBgLayer');
   if(bgLayer){
-    const floats = [
-      { left:'14%', dur:'7.4s', delay:'0s', html: verticalKoban(28) },
-      { left:'32%', dur:'8.6s', delay:'1.4s', html: sakuraPetal(22) },
-      { left:'52%', dur:'6.8s', delay:'2.2s', html: star('#fde047', 24) },
-      { left:'70%', dur:'8.2s', delay:'0.9s', html: kunaiSvg(28) },
-      { left:'85%', dur:'7.6s', delay:'2.8s', html: rainbowPrism(24) }
+    const floatItems = [
+      {left:'14%', dur:'8.5s', delay:'0s', svg:star('#fde047',24)},
+      {left:'28%', dur:'10.2s', delay:'-3s', svg:kunaiSvg(26)},
+      {left:'72%', dur:'9.0s', delay:'-1.8s', svg:star('#38bdf8',22)},
+      {left:'84%', dur:'11.0s', delay:'-5s', svg:sakuraPetal(22)}
     ];
-    floats.forEach(f => {
-      const el = document.createElement('div');
-      el.className = 'bg-float-item';
-      el.style.left = f.left;
-      el.style.setProperty('--dur', f.dur);
-      el.style.animationDelay = f.delay;
-      el.innerHTML = f.html;
-      bgLayer.appendChild(el);
+    floatItems.forEach(item=>{
+      const d = document.createElement('div');
+      d.className = 'bg-float-item';
+      d.style.left = item.left;
+      d.style.setProperty('--dur', item.dur);
+      d.style.animationDelay = item.delay;
+      d.innerHTML = item.svg;
+      bgLayer.appendChild(d);
     });
   }
 
-  const r0 = $('#rIcon0'); if(r0) r0.innerHTML = cuteHeartBtnSvg(30);
-  const r1 = $('#rIcon1'); if(r1) r1.innerHTML = cuteSmileBtnSvg(30);
-  const r2 = $('#rIcon2'); if(r2) r2.innerHTML = cuteClapBtnSvg(30);
+  const cgIcon = $('#cgBtnIcon');
+  if(cgIcon) cgIcon.innerHTML = star('#fbbf24', 22);
+  const thanksIcon = $('#thanksBtnIcon');
+  if(thanksIcon) thanksIcon.innerHTML = rainbowPrism(22);
+  const viewerThanksIcon = $('#viewerThanksBtnIcon');
+  if(viewerThanksIcon) viewerThanksIcon.innerHTML = rainbowPrism(22);
 
-  const cgIcon = $('#cgBtnIcon'); if(cgIcon) cgIcon.innerHTML = verticalKoban(24);
-  const thanksIcon = $('#thanksBtnIcon'); if(thanksIcon) thanksIcon.innerHTML = rainbowPrism(24);
-  const vThanksIcon = $('#viewerThanksBtnIcon'); if(vThanksIcon) vThanksIcon.innerHTML = rainbowPrism(24);
+  if($('#rIcon0')) $('#rIcon0').innerHTML = cuteHeartBtnSvg(30);
+  if($('#rIcon1')) $('#rIcon1').innerHTML = cuteSmileBtnSvg(30);
+  if($('#rIcon2')) $('#rIcon2').innerHTML = cuteClapBtnSvg(30);
 }
-initIconsAndStartScreen();
+
+populateIcons();
+
+const localInit = loadLocalState();
+if(localInit && !HOST){
+  restore(localInit);
+} else {
+  render();
+}
+
+const viewerSoundToggle = $('#viewerSoundToggle');
+if(viewerSoundToggle){
+  viewerSoundToggle.checked = soundEnabled;
+  viewerSoundToggle.onchange = e => {
+    soundEnabled = !!e.target.checked;
+    if(!soundEnabled) stopBgm();
+    else unlockAudio(true);
+  };
+}
+const hostSoundToggle = $('#hostSoundToggle');
+if(hostSoundToggle){
+  hostSoundToggle.checked = soundEnabled;
+  hostSoundToggle.onchange = e => {
+    soundEnabled = !!e.target.checked;
+    if(!soundEnabled) stopBgm();
+    else unlockAudio(true);
+  };
+}
 
 document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const tIdx = Number(btn.dataset.r);
-    submitViewerReaction(tIdx);
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.r);
+    if(Number.isInteger(idx)) submitViewerReaction(idx);
   });
 });
 
 document.querySelectorAll('#partyChoiceBar .party-choice-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
+  btn.addEventListener('click', () => {
     const kind = btn.dataset.kind;
-    submitPartyChoice(kind);
+    if(kind) submitPartyChoice(kind);
   });
 });
 
-$('#partyCloseBtn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  closeParty();
+$('#partyCloseBtn').onclick = () => closeParty();
+
+// サプライズ画面のタッチ（クナイ発射＆風船割り＆隠れ連打ギミック）
+$('#thanksParty').addEventListener('pointerdown', (e) => {
+  if(e.target.closest('button')) return;
+  handleSurpriseStageTouch(e.clientX, e.clientY);
 });
 
-$('#thanksMainStage').addEventListener('click', (e) => {
-  if(e.target.closest('#thanksCloseHomeBtn')) return;
-  handleThanksStageTap();
-});
-$('#thanksCloseHomeBtn').addEventListener('click', (e) => {
-  e.stopPropagation();
+$('#thanksCloseHomeBtn').onclick = () => {
   closeThanksParty();
-});
+  if(HOST){
+    enforceAuthState();
+  } else if(window.__dismissStartScreen){
+    window.__dismissStartScreen();
+  }
+};
+
+$('#viewerHomeBtn').onclick = () => {
+  closeParty();
+  closeThanksParty();
+  if($('#viewerOv')) $('#viewerOv').classList.remove('open');
+  if(window.__openStartScreen) window.__openStartScreen();
+};
+
+$('#hostHomeBtn').onclick = async () => {
+  await returnHostToLoginFromStart();
+};
+
+$('#viewerThanksBtn').onclick = async () => {
+  if(busy || !canViewerTriggerThanks()) return;
+  await unlockAudio(false);
+  celebrateThanks(isNoAnimActive());
+};
+
+$('#viewerGear').onclick = async () => {
+  await unlockAudio(false);
+  $('#viewerOv').classList.add('open');
+};
+$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+$('#viewerOv').onclick = e => { if(e.target === e.currentTarget) $('#viewerOv').classList.remove('open'); };
+
+const viewerNoAnimEl = $('#viewerNoAnimToggle');
+if(viewerNoAnimEl){
+  viewerNoAnimEl.onchange = () => {
+    if(drawn.length){
+      fx.innerHTML = '';
+      reveal(drawn[drawn.length - 1], true);
+    }
+  };
+}
 
 $('#go').onclick = draw;
 $('#cg').onclick = async () => {
-  if(!await requireHostAuth()) return;
+  if(busy || !await requireHostAuth()) return;
   await unlockAudio(false);
+  const chosenParty = pickNextPartyPattern();
   cg++;
   pickedPartyKindForCg = '';
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  const patId = celebrate(skipMode);
-  await push({ cg: { n: cg, skip: skipMode, pId: patId }, partyCheer });
+  celebrate(skipMode, chosenParty.id);
+  await push({ cg: { n: cg, skip: skipMode, pId: chosenParty.id }, partyCheer: { coin: 0, medal: 0, trophy: 0 } });
 };
-
 $('#thanksBtn').onclick = async () => {
-  if(!await requireHostAuth()) return;
-  if(!canHostTriggerThanks()) return;
+  if(busy || !canHostTriggerThanks() || !await requireHostAuth()) return;
   await unlockAudio(false);
   thanksSeq++;
   thanksUnlockedByHost = true;
+  enforceAuthState();
   celebrateThanks(skipMode);
   await push({ thanks: { n: thanksSeq, skip: skipMode, unlocked: true } });
 };
 
-$('#viewerThanksBtn').onclick = async () => {
-  if(HOST || !canViewerTriggerThanks()) return;
-  await unlockAudio(false);
-  const nextSeq = thanksSeq + 1;
-  thanksSeq = nextSeq;
-  celebrateThanks(isNoAnimActive());
-  await writeRoomState(buildStateSnapshot({
-    thanks: { n: nextSeq, skip: isNoAnimActive(), unlocked: true }
-  }), true);
-};
-
-$('#reset').onclick = async () => {
-  if(busy || !drawn.length || !await requireHostAuth()) return;
-  $('#resetConfirmOv').classList.add('open');
-};
-
-$('#cancelResetBtn').onclick = () => {
-  $('#resetConfirmOv').classList.remove('open');
-};
-
-$('#confirmResetBtn').onclick = async () => {
-  $('#resetConfirmOv').classList.remove('open');
+$('#gear').onclick = async () => {
   if(busy || !await requireHostAuth()) return;
   await unlockAudio(false);
+  renderPrizes();
+  $('#ov').classList.add('open');
+};
+$('#closeOv').onclick = () => $('#ov').classList.remove('open');
+$('#ov').onclick = e => { if(e.target === e.currentTarget) $('#ov').classList.remove('open'); };
+
+$('#allowEarlyThanksToggle').onchange = e => {
+  allowEarlyThanks = !!e.target.checked;
+  enforceAuthState();
+};
+
+$('#colorModes').onclick = e => {
+  const b = e.target.closest('button[data-c]');
+  if(!b) return;
+  colorMode = b.dataset.c;
+  $('#colorModes .on')?.classList.remove('on');
+  b.classList.add('on');
+  updateColorBadge();
+};
+
+$('#prizeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!await requireHostAuth()) return;
+  const nameInput = $('#prizeNameInput');
+  const qtyInput = $('#prizeQtyInput');
+  const name = nameInput.value.trim();
+  const qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
+  if(!name) return;
+  prizes.push({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, qty });
+  nameInput.value = '';
+  renderPrizes();
+  enforceAuthState();
+  await syncPrizesState();
+});
+
+$('#prizeList').addEventListener('click', async e => {
+  const row = e.target.closest('.prize-row');
+  if(!row || !await requireHostAuth()) return;
+  const idx = Number(row.dataset.idx);
+  if(!Number.isInteger(idx) || !prizes[idx]) return;
+
+  if(e.target.closest('.p-dec')){
+    prizes[idx].qty = Math.max(0, prizes[idx].qty - 1);
+  } else if(e.target.closest('.p-inc')){
+    prizes[idx].qty += 1;
+  } else if(e.target.closest('.p-del')){
+    prizes.splice(idx, 1);
+  } else {
+    return;
+  }
+  renderPrizes();
+  enforceAuthState();
+  await syncPrizesState();
+});
+
+$('#skipAnim').onchange = e => { skipMode = e.target.checked; };
+
+$('#reset').onclick = async () => {
+  if(busy || !await requireHostAuth()) return;
+  await unlockAudio(false);
+  $('#resetConfirmOv').classList.add('open');
+};
+$('#cancelResetBtn').onclick = () => $('#resetConfirmOv').classList.remove('open');
+$('#resetConfirmOv').onclick = e => { if(e.target === e.currentTarget) $('#resetConfirmOv').classList.remove('open'); };
+$('#confirmResetBtn').onclick = async () => {
+  if(busy || !await requireHostAuth()) return;
+  $('#resetConfirmOv').classList.remove('open');
   closeParty();
   closeThanksParty();
   drawn = [];
-  seq = 0;
+  seq++;
+  thanksUnlockedByHost = false;
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-  pickedReactionForSeq = -1;
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
+  pickedReactionForSeq = -1;
   pickedPartyKindForCg = '';
   usedPatternIds = [];
   usedIntroIds = [];
   usedPartyIds = [];
-  thanksUnlockedByHost = false;
+  fx.innerHTML = '';
   card.style.display = 'none';
   idle.style.display = 'flex';
   render();
   await push({
     drawn: [],
-    seq: 0,
+    seq,
     ball: null,
     anim: null,
-    cg: { n: cg, skip: skipMode, pId: null },
+    skip: skipMode,
     thanks: { n: thanksSeq, skip: skipMode, unlocked: false },
     reactions: { s0: 0, s1: 0, s2: 0 },
     partyCheer: { coin: 0, medal: 0, trophy: 0 },
@@ -3584,110 +3765,47 @@ $('#confirmResetBtn').onclick = async () => {
   });
 };
 
-$('#hostHomeBtn').onclick = async () => {
-  await returnHostToLoginFromStart();
-};
-
-$('#viewerHomeBtn').onclick = async () => {
-  await unlockAudio(false);
-  closeParty();
-  closeThanksParty();
-  if($('#viewerOv')) $('#viewerOv').classList.remove('open');
-  window.__openStartScreen();
-};
-
-$('#gear').onclick = async () => {
-  if(!await requireHostAuth()) return;
-  await unlockAudio(false);
-  $('#ov').classList.add('open');
-  renderPrizes();
-};
-$('#closeOv').onclick = () => $('#ov').classList.remove('open');
-$('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
-
-$('#viewerGear').onclick = async () => {
-  await unlockAudio(false);
-  $('#viewerOv').classList.add('open');
-};
-$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
-$('#viewerOv').onclick = e => { if(e.target === $('#viewerOv')) $('#viewerOv').classList.remove('open'); };
-
-$('#colorModes').onclick = e => {
-  const b = e.target.closest('button'); if(!b) return;
-  $('#colorModes').querySelectorAll('button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on');
-  colorMode = b.dataset.c || 'all';
-  updateColorBadge();
-};
-
-$('#allowEarlyThanksToggle').onchange = async e => {
-  if(!await requireHostAuth()){
-    e.target.checked = allowEarlyThanks;
-    return;
+window.__onHostLoginSuccess = async function(loggedInClient, loggedInAccount, appwriteSdk){
+  client = loggedInClient;
+  account = loggedInAccount;
+  isHost = true;
+  window.__HOST_AUTH_STATE = 'authenticated';
+  if(appwriteSdk.TablesDB){
+    store = new appwriteSdk.TablesDB(client);
+    useTables = true;
+  } else {
+    store = new appwriteSdk.Databases(client);
+    useTables = false;
   }
-  allowEarlyThanks = !!e.target.checked;
   enforceAuthState();
+  st('運営');
+  await pullInitial();
+  await sendPresenceHeartbeat(true);
 };
 
-$('#hostSoundToggle').onchange = async e => {
-  soundEnabled = !!e.target.checked;
-  if(!soundEnabled){
-    stopBgm();
-  } else {
-    await unlockAudio(true);
-    if($('#party')?.classList.contains('on')) startBgm('celebrate');
-    else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+async function pullInitial(){
+  if(!store) return;
+  try{
+    const row = await readRoomRow();
+    applyRow(row);
+  }catch(e){
+    const msg = String(e?.message || e?.code || '');
+    if(msg.includes('not found') || msg.includes('404')){
+      hasRow = false;
+      if(HOST && isHostAuthenticated()){
+        const local = loadLocalState();
+        const initial = local || { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:{}, usedPatterns:[], usedIntro:[], usedParty:[] };
+        restore(initial);
+        await writeRoomState(initial);
+      } else {
+        setViewerSyncText('待機中');
+      }
+    } else {
+      window.__showErr('同期読込エラー: ' + msg);
+      if(!HOST) setViewerSyncText('同期待機中');
+    }
   }
-};
-
-$('#viewerSoundToggle').onchange = async e => {
-  soundEnabled = !!e.target.checked;
-  if(!soundEnabled){
-    stopBgm();
-  } else {
-    await unlockAudio(true);
-    if($('#party')?.classList.contains('on')) startBgm('celebrate');
-    else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-  }
-};
-
-$('#skipAnim').onchange = e => { skipMode = e.target.checked; };
-
-$('#prizeForm').onsubmit = async () => {
-  if(!await requireHostAuth()) return;
-  const nameEl = $('#prizeNameInput');
-  const qtyEl = $('#prizeQtyInput');
-  const name = String(nameEl.value || '').trim();
-  const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
-  if(!name) return;
-  prizes.push({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, qty });
-  nameEl.value = '';
-  qtyEl.value = '5';
-  renderPrizes();
-  await syncPrizesState();
-};
-
-$('#prizeList').onclick = async e => {
-  if(!await requireHostAuth()) return;
-  const row = e.target.closest('.prize-row');
-  if(!row) return;
-  const idx = Number(row.dataset.idx);
-  if(!Number.isInteger(idx) || !prizes[idx]) return;
-  if(e.target.closest('.p-inc')){
-    prizes[idx].qty = Math.min(999, (Number(prizes[idx].qty) || 0) + 1);
-  } else if(e.target.closest('.p-dec')){
-    prizes[idx].qty = Math.max(0, (Number(prizes[idx].qty) || 0) - 1);
-  } else if(e.target.closest('.p-del')){
-    prizes.splice(idx, 1);
-  } else {
-    return;
-  }
-  renderPrizes();
-  await syncPrizesState();
-};
-
-updateColorBadge();
-render();
+}
 
 async function initAppwrite(){
   const appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
@@ -3696,7 +3814,7 @@ async function initAppwrite(){
     .setProject(APPWRITE_CFG.projectId);
   account = new appwrite.Account(client);
 
-  if(typeof appwrite.TablesDB === 'function'){
+  if(appwrite.TablesDB){
     store = new appwrite.TablesDB(client);
     useTables = true;
   } else {
@@ -3704,111 +3822,63 @@ async function initAppwrite(){
     useTables = false;
   }
 
-  let initialState = loadLocalState() || normalizeState({});
-  presenceMap = mergePresence(presenceMap, initialState.presence, Date.now());
-  presenceMap[myClientId] = Date.now();
-  renderOnlineCount();
-
-  try{
-    const row = await readRoomRow();
-    hasRow = true;
-    if(row && row.data){
-      lastPayloadRaw = row.data;
-      lastUpdatedAt = String(row.updatedAt || row.$updatedAt || '');
-      initialState = normalizeState(JSON.parse(row.data));
-      presenceMap = mergePresence(presenceMap, initialState.presence, Date.now());
-      presenceMap[myClientId] = Date.now();
-      renderOnlineCount();
-    }
-  }catch(_){}
-
   if(HOST){
+    isHost = false;
     window.__HOST_AUTH_STATE = 'locked';
     if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
-    isHost = false;
     try{ await account.deleteSession('current'); }catch(_){}
-    restore(initialState);
     enforceAuthState();
     st('認証待ち');
   } else {
-    restore(initialState);
+    isHost = false;
     enforceAuthState();
-    setViewerSyncText('リアルタイム同期中');
-    sendPresenceHeartbeat(true);
+    setViewerSyncText('接続中...');
+    await pullInitial();
+    await sendPresenceHeartbeat(true);
   }
 
-  const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
-  const docChannel = `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
+  const channel = useTables
+    ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`
+    : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
+
   try{
-    client.subscribe([channel, docChannel], res => {
-      if(res && res.payload && res.payload.data){
-        applyRow(res.payload);
-      }
+    client.subscribe(channel, res => {
+      if(HOST && !isHostAuthenticated()) return;
+      if(res && res.payload) applyRow(res.payload);
     });
   }catch(_){}
 
   setInterval(async () => {
+    if(document.visibilityState === 'hidden') return;
+    if(HOST && !isHostAuthenticated()) return;
     try{
       const row = await readRoomRow();
-      if(row && row.data){
-        applyRow(row);
-      }
+      applyRow(row);
     }catch(_){}
-  }, 1400);
+  }, 5000);
 
   setInterval(() => {
-    renderOnlineCount(Date.now());
+    renderOnlineCount();
     sendPresenceHeartbeat(false);
-  }, 20000);
+  }, 45000);
 
   document.addEventListener('visibilitychange', () => {
     if(document.visibilityState === 'visible'){
-      renderOnlineCount(Date.now());
-      sendPresenceHeartbeat(true);
+      sendPresenceHeartbeat(false);
     }
   });
 }
 
-window.__onHostLoginSuccess = async function(loggedClient, loggedAccount, appwriteMod){
-  client = loggedClient;
-  account = loggedAccount;
-  if(appwriteMod && typeof appwriteMod.TablesDB === 'function'){
-    store = new appwriteMod.TablesDB(client);
-    useTables = true;
-  } else if(appwriteMod && typeof appwriteMod.Databases === 'function'){
-    store = new appwriteMod.Databases(client);
-    useTables = false;
+initAppwrite().catch(e => {
+  const msg = String(e?.message || e);
+  window.__showErr('初期化エラー: ' + msg);
+  if(HOST){
+    isHost = false;
+    window.__HOST_AUTH_STATE = 'locked';
+    if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+    enforceAuthState();
+    st('未認証');
   }
-
-  await verifyActiveHostSession();
-  if(!isHostAuthenticated()) return;
-
-  st('運営');
-  let latest = loadLocalState() || normalizeState({});
-  try{
-    const row = await readRoomRow();
-    hasRow = true;
-    if(row && row.data){
-      lastPayloadRaw = row.data;
-      lastUpdatedAt = String(row.updatedAt || row.$updatedAt || '');
-      latest = normalizeState(JSON.parse(row.data));
-    }
-  }catch(_){}
-
-  presenceMap = mergePresence(presenceMap, latest.presence, Date.now());
-  presenceMap[myClientId] = Date.now();
-  restore({ ...latest, presence: presenceMap });
-  enforceAuthState();
-  await writeRoomState(buildStateSnapshot({ presence: presenceMap }));
-};
-
-initAppwrite().catch(err => {
-  console.error(err);
-  const fallback = loadLocalState() || normalizeState({});
-  restore(fallback);
-  enforceAuthState();
-  if(HOST) st('認証待ち');
-  else setViewerSyncText('ローカル表示中');
 });
 </script>
 </body>

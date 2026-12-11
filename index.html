@@ -6,6 +6,15 @@
 <title>NINJA BINGO</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%2338bdf8%22 stroke=%22%23ffffff%22 stroke-width=%226%22/><path d=%22M50 14L58 42L86 50L58 58L50 86L42 58L14 50L42 42Z%22 fill=%22%23fde047%22 stroke=%22%231e293b%22 stroke-width=%223%22/></svg>">
+<script>
+(function detectPlatform(){
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const os = isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop');
+  document.documentElement.setAttribute('data-os', os);
+})();
+</script>
 <style>
 :root{
   --panel:#ffffff;
@@ -15,10 +24,29 @@
   --gold:#fbbf24;
   --line:#bae6fd;
   --stext:#ffffff;
+  --stage-h:clamp(174px, 27dvh, 250px);
+  --board-gap:5px;
+  --pn-pad:6px 7px;
+  --chip-h:23px;
+  --chip-fs:.7rem;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html[data-os="ios"]{
+  --stage-h:clamp(168px, 25.5dvh, 232px);
+  --board-gap:4px;
+  --pn-pad:5px 6px;
+  --chip-h:22px;
+  --chip-fs:.68rem;
+}
+html[data-os="android"]{
+  --stage-h:clamp(176px, 27.5dvh, 252px);
+  --board-gap:6px;
+  --pn-pad:6px 7px;
+  --chip-h:24px;
+  --chip-fs:.72rem;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
@@ -49,8 +77,9 @@ body{
   color:var(--ink);
   font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Yu Gothic",Meiryo,sans-serif;
   max-width:780px;
+  width:100%;
   margin:0 auto;
-  padding:5px 7px 6px;
+  padding:5px 7px calc(6px + env(safe-area-inset-bottom, 0px));
   min-height:100dvh;
   display:flex;
   flex-direction:column;
@@ -156,11 +185,10 @@ body.home-mode #startScreen{display:flex}
 .scroll-wrap{display:none}
 body.started .scroll-wrap{display:none!important}
 
-/* 1画面に収まるステージ高さ */
 .stage{
   flex:0 0 auto;
-  min-height:165px;
-  height:clamp(168px,26.5dvh,255px);
+  min-height:164px;
+  height:var(--stage-h);
   position:relative;
   border-radius:20px;
   overflow:hidden;
@@ -201,7 +229,7 @@ body.started .scroll-wrap{display:none!important}
 }
 
 .card{
-  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
   z-index:9;width:min(92%,350px);
   background:var(--panel);color:var(--ink);
   border:2.5px solid #ffffff;
@@ -211,32 +239,32 @@ body.started .scroll-wrap{display:none!important}
     0 8px 18px rgba(15,23,42,.24);
   border-radius:18px;padding:7px 11px;display:none;align-items:center;gap:9px;
 }
-.card .tsum-wrap{width:46px;flex-shrink:0}
-.card .uni{font-weight:900;font-size:.92rem;color:var(--c);text-shadow:0 0 8px var(--c);line-height:1.1}
-.card .en{font-size:.58rem;color:var(--mut);line-height:1.15;font-weight:800}
+.card .tsum-wrap{width:44px;flex-shrink:0}
+.card .uni{font-weight:900;font-size:.9rem;color:var(--c);text-shadow:0 0 8px var(--c);line-height:1.1}
+.card .en{font-size:.56rem;color:var(--mut);line-height:1.15;font-weight:800}
 .card .nat{
-  font-size:clamp(.95rem,3.8vw,1.18rem);font-weight:900;line-height:1.15;margin-top:3px;
+  font-size:clamp(.92rem,3.6vw,1.14rem);font-weight:900;line-height:1.15;margin-top:3px;
   display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;
   padding:2px 8px;border-radius:10px;
   background:var(--bg-soft, rgba(254,240,138,.25));
   box-shadow:0 0 10px var(--c, rgba(251,191,36,.5));
 }
 .card .code-tag{
-  font-size:.78rem;font-weight:900;padding:1px 6px;border-radius:6px;
+  font-size:.76rem;font-weight:900;padding:1px 6px;border-radius:6px;
   background:#0f172a;color:#fef08a;letter-spacing:.04em;
 }
 
 .reaction-dock{
   position:absolute;
   left:50%;
-  bottom:6px;
+  bottom:5px;
   transform:translateX(-50%);
   z-index:12;
   display:none;
   align-items:center;
   justify-content:center;
   gap:10px;
-  padding:4px 10px;
+  padding:3px 10px;
   border-radius:999px;
   background:rgba(255,255,255,.9);
   backdrop-filter:blur(6px);
@@ -249,8 +277,8 @@ body.started .scroll-wrap{display:none!important}
   100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
 }
 .reaction-btn{
-  width:36px;
-  height:36px;
+  width:34px;
+  height:34px;
   padding:0;
   border-radius:50%;
   border:2px solid #ffffff;
@@ -270,8 +298,8 @@ body.started .scroll-wrap{display:none!important}
 .row button{cursor:pointer;font-weight:900;touch-action:manipulation;display:grid;place-items:center;transition:transform .12s}
 
 .prize-monitor{
-  flex:1 1 auto;min-width:0;min-height:38px;
-  border:2px solid #ffffff;border-radius:14px;
+  flex:1 1 auto;min-width:0;min-height:36px;
+  border:2px solid #ffffff;border-radius:13px;
   background:linear-gradient(180deg,#ffffff 0%,#f0f9ff 100%);
   color:var(--ink);
   box-shadow:0 0 0 1.5px rgba(56,189,248,.4), 0 2px 0 rgba(2,132,199,.18);
@@ -285,17 +313,17 @@ body.started .scroll-wrap{display:none!important}
   }
 }
 .prize-mon-list{display:flex;flex-direction:column;gap:1px}
-.prize-mon-item{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.7rem;font-weight:900;line-height:1.15}
+.prize-mon-item{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.69rem;font-weight:900;line-height:1.15}
 .prize-mon-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prize-mon-qty{flex-shrink:0;padding:0 5px;border-radius:999px;background:#fef08a;border:1.5px solid #f59e0b;color:#451a03;font-size:.62rem}
 .prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
 .prize-mon-empty{font-size:.68rem;font-weight:800;color:var(--mut);text-align:center}
 
 #go,#cg,#thanksBtn,#gear,#reset,#viewerGear,#viewerThanksBtn,#viewerHomeBtn,#hostHomeBtn{
-  width:38px;height:38px;flex-shrink:0;
-  border:2px solid #ffffff;border-radius:13px;
+  width:36px;height:36px;flex-shrink:0;
+  border:2px solid #ffffff;border-radius:12px;
   background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);
-  color:var(--ink);font-size:1rem;
+  color:var(--ink);font-size:.96rem;
   box-shadow:0 0 0 1.5px rgba(56,189,248,.35), 0 2px 0 rgba(2,132,199,.18);
   cursor:pointer;font-weight:900;touch-action:manipulation;
   display:grid;place-items:center;
@@ -324,43 +352,47 @@ body.started .scroll-wrap{display:none!important}
   display:flex;align-items:center;justify-content:center;
   text-align:center;font-size:.66rem;font-weight:900;color:#0369a1;
   background:rgba(255,255,255,.92);padding:4px 7px;border:2px solid #ffffff;
-  box-shadow:0 0 0 1.5px rgba(56,189,248,.35);border-radius:13px;line-height:1.1;
+  box-shadow:0 0 0 1.5px rgba(56,189,248,.35);border-radius:12px;line-height:1.1;
 }
 
 .stat-line{
   display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
-  font-size:.72rem;color:var(--ink);font-weight:800;padding:0 3px;
+  font-size:.71rem;color:var(--ink);font-weight:800;padding:0 3px;
 }
 .stat-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stat-line b{color:#0369a1;background:#ffffff;padding:0 6px;border-radius:999px;border:1.5px solid #38bdf8}
 .online-pill{
   display:inline-flex;align-items:center;gap:3px;
-  font-size:.68rem;font-weight:900;color:#0f172a;
+  font-size:.67rem;font-weight:900;color:#0f172a;
   background:rgba(255,255,255,.92);padding:0 7px;border-radius:999px;
   border:1.5px solid #38bdf8;
 }
 .online-pill b{border:none;padding:0;background:transparent;color:#0284c7}
 
-/* 1画面に収まる2列・国コード一覧ボード */
+/* 画面スペースをムダなく使う2列国コード一覧ボード */
 .board{
   margin-top:2px;
   flex:1 1 auto;
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:5px;
-  align-content:start;
+  grid-auto-rows:1fr;
+  gap:var(--board-gap);
+  align-content:stretch;
 }
 .pn{
   background:var(--bg-soft,var(--panel));
   border:2px solid #ffffff;
   box-shadow:0 0 0 1.5px var(--c), 0 0 10px var(--neon, var(--c)), 0 3px 8px rgba(15,23,42,.1);
   border-radius:13px;
-  padding:5px 6px;
+  padding:var(--pn-pad);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
   transition:box-shadow .25s ease;
 }
 .pn.has-hit{box-shadow:0 0 0 2px var(--c), 0 0 16px var(--neon, var(--c))}
 .pn h3{
-  font-size:.74rem;color:#ffffff;background:var(--c);
+  font-size:.73rem;color:#ffffff;background:var(--c);
   border:1.5px solid #ffffff;border-radius:8px;
   padding:2px 7px;display:flex;justify-content:space-between;align-items:center;
   font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.35);
@@ -377,13 +409,13 @@ body.started .scroll-wrap{display:none!important}
   align-items:center;
   justify-content:center;
   min-width:27px;
-  height:22px;
+  height:var(--chip-h);
   padding:0 4px;
   border-radius:6px;
   background:rgba(255,255,255,.92);
   border:1.5px solid var(--c);
   color:var(--ink);
-  font-size:.68rem;
+  font-size:var(--chip-fs);
   font-weight:900;
   letter-spacing:.03em;
   opacity:.72;
@@ -1407,7 +1439,6 @@ function isNoAnimActive(){
   return false;
 }
 
-/* 世界共通の国コード（ISO 3166-1 alpha-2） */
 const I = {
   China:'CN', Cambodia:'KH', 'South Africa':'ZA', Japan:'JP', Nigeria:'NG',
   Pakistan:'PK', Bangladesh:'BD', Indonesia:'ID', Gambia:'GM', Uganda:'UG',
@@ -2280,7 +2311,7 @@ function reveal(b, quiet){
   card.style.setProperty('--c', d[2]);
   card.style.setProperty('--bg-soft', d[4]);
   card.style.setProperty('--neon', d[5]);
-  card.innerHTML = `${ninja(d[2], 46, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 22)} <span>${b.n}</span> <span class="code-tag">${code}</span></div></div>`;
+  card.innerHTML = `${ninja(d[2], 44, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 22)} <span>${b.n}</span> <span class="code-tag">${code}</span></div></div>`;
   card.style.display = 'flex';
   updateReactionDockVisibility();
   if(!quiet){
@@ -3678,85 +3709,128 @@ function startSyncLoops(){
 
   setInterval(async () => {
     if(HOST && !isHostAuthenticated()) return;
-    if(document.visibilityState === 'hidden') return;
+    if(!store) return;
     try{
       const row = await readRoomRow();
       applyRow(row);
     }catch(_){}
-  }, 5000);
+  }, 1500);
 
   setInterval(() => {
-    renderOnlineCount();
+    renderOnlineCount(Date.now());
+  }, 10000);
+
+  setInterval(() => {
     sendPresenceHeartbeat(false);
-  }, 35000);
-
-  document.addEventListener('visibilitychange', () => {
-    if(document.visibilityState === 'visible'){
-      sendPresenceHeartbeat(true);
-    }
-  });
-}
-
-async function hydrateInitialRoomState(){
-  try{
-    const row = await readRoomRow();
-    applyRow(row);
-  }catch(e){
-    const msg = String(e?.message || e?.code || '');
-    if(msg.includes('not found') || msg.includes('404')){
-      hasRow = false;
-      const seed = loadLocalState() || normalizeState({ drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:presenceMap, usedPatterns:[], usedIntro:[], usedParty:[] });
-      if(HOST && isHost) await writeRoomState(seed);
-    } else if(!HOST) {
-      setViewerSyncText('同期待ち');
-    }
-  }
+  }, 40000);
 }
 
 window.__onHostLoginSuccess = async function(authedClient, authedAccount, appwriteMod){
   client = authedClient;
   account = authedAccount;
-  store = appwriteMod.TablesDB ? new appwriteMod.TablesDB(client) : new appwriteMod.Databases(client);
-  useTables = !!appwriteMod.TablesDB;
+  useTables = typeof appwriteMod.TablesDB === 'function';
+  store = useTables ? new appwriteMod.TablesDB(client) : new appwriteMod.Databases(client);
   isHost = true;
   window.__HOST_AUTH_STATE = 'authenticated';
   enforceAuthState();
-  st('運営');
-  await hydrateInitialRoomState();
+  st('同期中');
+
+  try{
+    const row = await readRoomRow();
+    hasRow = true;
+    applyRow(row);
+  }catch(e){
+    const msg = String(e?.message || e?.code || '');
+    if(msg.includes('not found') || msg.includes('404')){
+      hasRow = false;
+      const local = loadLocalState();
+      if(local){
+        restore(local);
+        await writeRoomState(local);
+      } else {
+        await writeRoomState(normalizeState({ drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:presenceMap, usedPatterns:[], usedIntro:[], usedParty:[] }));
+      }
+    }
+  }
+
   await sendPresenceHeartbeat(true);
   startSyncLoops();
 };
 
-(async () => {
+(async function init(){
   try{
     const appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-    client = new appwrite.Client().setEndpoint(APPWRITE_CFG.endpoint).setProject(APPWRITE_CFG.projectId);
+    client = new appwrite.Client()
+      .setEndpoint(APPWRITE_CFG.endpoint)
+      .setProject(APPWRITE_CFG.projectId);
     account = new appwrite.Account(client);
-    store = appwrite.TablesDB ? new appwrite.TablesDB(client) : new appwrite.Databases(client);
-    useTables = !!appwrite.TablesDB;
+    useTables = typeof appwrite.TablesDB === 'function';
+    store = useTables ? new appwrite.TablesDB(client) : new appwrite.Databases(client);
 
     if(HOST){
-      const ok = await verifyActiveHostSession();
-      if(!ok){
-        st('未認証');
-        return;
+      st('認証確認中');
+      let hasSession = false;
+      try{
+        const u = await account.get();
+        hasSession = !!u && u.email === APPWRITE_CFG.hostEmail;
+      }catch(_){
+        hasSession = false;
       }
-      st('運営');
-      await hydrateInitialRoomState();
-      await sendPresenceHeartbeat(true);
-      startSyncLoops();
-    } else {
-      if(!HOST) setViewerSyncText('リアルタイム同期中');
-      await hydrateInitialRoomState();
-      await sendPresenceHeartbeat(true);
-      startSyncLoops();
+
+      if(hasSession){
+        isHost = true;
+        window.__HOST_AUTH_STATE = 'authenticated';
+        enforceAuthState();
+        st('同期中');
+        try{
+          const row = await readRoomRow();
+          hasRow = true;
+          applyRow(row);
+        }catch(e){
+          const msg = String(e?.message || e?.code || '');
+          if(msg.includes('not found') || msg.includes('404')){
+            hasRow = false;
+            const local = loadLocalState();
+            if(local){
+              restore(local);
+              await writeRoomState(local);
+            } else {
+              await writeRoomState(normalizeState({ drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:presenceMap, usedPatterns:[], usedIntro:[], usedParty:[] }));
+            }
+          }
+        }
+        await sendPresenceHeartbeat(true);
+        startSyncLoops();
+      } else {
+        isHost = false;
+        window.__HOST_AUTH_STATE = 'locked';
+        if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+        enforceAuthState();
+        st('未認証');
+      }
+      return;
     }
-    if(window.__showErr) window.__showErr('');
+
+    isHost = false;
+    setViewerSyncText('リアルタイム同期中');
+    try{
+      const row = await readRoomRow();
+      hasRow = true;
+      applyRow(row);
+    }catch(_){
+      setViewerSyncText('待機中');
+    }
+    await sendPresenceHeartbeat(true);
+    startSyncLoops();
   }catch(e){
     if(HOST){
-      window.__onHostLoginFailed();
+      isHost = false;
+      window.__HOST_AUTH_STATE = 'locked';
+      if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+      enforceAuthState();
+      st('接続エラー');
     } else {
-      setViewerSyncText('同期待ち');
+      setViewerSyncText('ローカル表示中');
     }
   }
 })();

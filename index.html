@@ -134,43 +134,43 @@ body.viewer.home-mode #startScreen{display:flex !important}
 #startBtn:active{transform:translateY(3px) scale(.97)}
 
 .scroll-wrap{
-  flex-shrink:0;width:min(96vw,840px);margin:4px auto 2px;
+  flex-shrink:0;width:min(97vw,860px);margin:2px auto 1px;
   display:flex;align-items:center;justify-content:center;gap:6px;
 }
 .scroll-wrap::before,.scroll-wrap::after{
-  content:"";width:12px;height:26px;border-radius:6px;flex-shrink:0;
+  content:"";width:10px;height:22px;border-radius:5px;flex-shrink:0;
   background:linear-gradient(180deg,#b45309,#f59e0b 35%,#fde047 50%,#d97706 70%,#78350f);
-  border:2px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,.22);
+  border:1.5px solid #ffffff;box-shadow:0 2px 5px rgba(15,23,42,.2);
 }
 .title{
-  flex:1;text-align:center;padding:3px 10px;border-radius:999px;
+  flex:1;text-align:center;padding:2px 10px;border-radius:999px;
   background:linear-gradient(90deg,#fffbeb,#ffffff 50%,#fffbeb);
-  border:2px solid #f59e0b;box-shadow:0 3px 10px rgba(245,158,11,.18);
+  border:2px solid #f59e0b;box-shadow:0 2px 8px rgba(245,158,11,.15);
   user-select:none;
 }
 h1{
-  margin:0;font-size:clamp(.95rem,3.4vw,1.35rem);font-weight:900;letter-spacing:.1em;
+  margin:0;font-size:clamp(.9rem,3.2vw,1.25rem);font-weight:900;letter-spacing:.1em;
   background:linear-gradient(90deg,#e11d48,#d97706,#059669,#0284c7);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .manual-banner{
-  display:none;flex-shrink:0;width:min(96vw,840px);margin:0 auto 2px;
-  padding:3px 10px;border-radius:999px;
+  display:none;flex-shrink:0;width:min(97vw,860px);margin:0 auto 1px;
+  padding:2px 10px;border-radius:999px;
   background:linear-gradient(90deg,#be123c,#e11d48,#be123c);
-  color:#ffffff;font-size:.7rem;font-weight:900;letter-spacing:.03em;
+  color:#ffffff;font-size:.66rem;font-weight:900;letter-spacing:.02em;
   align-items:center;justify-content:space-between;gap:8px;
-  box-shadow:0 3px 10px rgba(225,29,72,.35);
+  box-shadow:0 2px 8px rgba(225,29,72,.3);
 }
 body.manual-mode .manual-banner{display:flex}
 .manual-exit-btn{
   background:#ffffff;color:#be123c;border-radius:999px;padding:1px 8px;
-  font-size:.66rem;font-weight:900;flex-shrink:0;
+  font-size:.64rem;font-weight:900;flex-shrink:0;
 }
 
 .stage{
-  flex-shrink:0;position:relative;width:min(96vw,840px);
-  height:clamp(175px,31vh,275px);
-  margin:0 auto;border-radius:22px;overflow:hidden;
+  flex:1;min-height:190px;max-height:56dvh;
+  position:relative;width:min(97vw,860px);
+  margin:1px auto;border-radius:22px;overflow:hidden;
   background:
     radial-gradient(circle at 22% 20%,rgba(251,113,133,.16),transparent 42%),
     radial-gradient(circle at 78% 22%,rgba(56,189,248,.16),transparent 42%),
@@ -182,9 +182,9 @@ body.manual-mode .manual-banner{display:flex}
 #fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 #idle{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  gap:10px;color:#0284c7;font-size:clamp(1.05rem,3.6vw,1.4rem);font-weight:900;letter-spacing:.05em;z-index:1;
+  gap:10px;color:#0284c7;font-size:clamp(1.15rem,4vw,1.55rem);font-weight:900;letter-spacing:.05em;z-index:1;
 }
-#idle svg{width:34px;height:34px;animation:spin 7s linear infinite}
+#idle svg{width:38px;height:38px;animation:spin 7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes tsumBounce{
   0%{transform:translateY(0) scale(1)}
@@ -211,18 +211,18 @@ body.manual-mode .manual-banner{display:flex}
 
 .card{
   position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);
-  width:min(90%,470px);padding:12px 16px;border-radius:20px;z-index:4;
+  width:min(92%,500px);padding:14px 18px;border-radius:22px;z-index:4;
   background:linear-gradient(135deg,#ffffff 0%,var(--bg-soft) 100%);
   border:3.5px solid var(--c);
   box-shadow:0 12px 30px rgba(15,23,42,.18),0 0 22px var(--neon);
-  display:none;align-items:center;gap:12px;
+  display:none;align-items:center;gap:14px;
 }
-.card .uni{font-size:clamp(1.22rem,4.5vw,1.68rem);font-weight:900;line-height:1.1;color:#0f172a}
-.card .en{font-size:.66rem;color:#475569;margin:2px 0 5px;font-weight:700}
-.card .nat{display:flex;align-items:center;gap:7px;font-size:clamp(.95rem,3.4vw,1.18rem);font-weight:900;color:#0f172a}
+.card .uni{font-size:clamp(1.3rem,4.8vw,1.82rem);font-weight:900;line-height:1.1;color:#0f172a}
+.card .en{font-size:.7rem;color:#475569;margin:2px 0 6px;font-weight:700}
+.card .nat{display:flex;align-items:center;gap:8px;font-size:clamp(1rem,3.6vw,1.25rem);font-weight:900;color:#0f172a}
 .card .code-tag{
   display:inline-flex;align-items:center;justify-content:center;
-  padding:1px 7px;border-radius:7px;font-size:.74rem;font-weight:900;
+  padding:1px 8px;border-radius:7px;font-size:.76rem;font-weight:900;
   background:#0f172a;color:#ffffff;letter-spacing:.05em;
 }
 .abs{position:absolute;pointer-events:none}
@@ -236,15 +236,15 @@ body.manual-mode .manual-banner{display:flex}
 }
 .reaction-dock.visible{display:flex}
 .reaction-btn{
-  width:32px;height:32px;border-radius:50%;
+  width:30px;height:30px;border-radius:50%;
   display:grid;place-items:center;
   background:#f8fafc;border:1.5px solid #e2e8f0;
   transition:transform .1s,background .15s;
 }
 .reaction-btn:active{transform:scale(.86);background:#fef08a}
 .reach-btn{
-  height:32px;padding:0 11px;border-radius:999px;
-  font-size:.72rem;font-weight:900;letter-spacing:.03em;
+  height:30px;padding:0 10px;border-radius:999px;
+  font-size:.7rem;font-weight:900;letter-spacing:.03em;
   display:inline-flex;align-items:center;gap:4px;
   background:#fff1f2;color:#be123c;border:1.8px solid #fda4af;
   transition:transform .1s,background .15s,color .15s;
@@ -259,22 +259,22 @@ body.manual-mode .manual-banner{display:flex}
 
 .roulette-box{
   position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);
-  width:min(82%,300px);padding:12px 16px;border-radius:20px;
+  width:min(84%,320px);padding:14px 18px;border-radius:22px;
   background:rgba(255,255,255,.96);border:3.5px solid var(--rc,#0284c7);
   box-shadow:0 10px 26px rgba(15,23,42,.22),0 0 22px var(--rc,#0284c7);
   display:flex;align-items:center;justify-content:center;gap:14px;z-index:5;
 }
 
-.ctrl{flex-shrink:0;width:min(96vw,840px);margin:2px auto 0}
+.ctrl{flex-shrink:0;width:min(97vw,860px);margin:1px auto 0}
 .row{
   display:grid;
-  grid-template-columns:46px 1fr 40px 40px 40px 40px 40px;
-  gap:5px;align-items:center;
+  grid-template-columns:42px 1fr 36px 36px 36px 36px 36px;
+  gap:4px;align-items:center;
 }
 .row button,.viewer-bar button{
-  height:38px;border-radius:11px;font-weight:800;font-size:.9rem;
-  background:#ffffff;border:2px solid #cbd5e1;
-  box-shadow:0 2px 6px rgba(15,23,42,.08);
+  height:32px;border-radius:9px;font-weight:800;font-size:.84rem;
+  background:#ffffff;border:1.8px solid #cbd5e1;
+  box-shadow:0 1px 4px rgba(15,23,42,.07);
   transition:transform .1s,box-shadow .15s;
   display:grid;place-items:center;padding:0;
 }
@@ -282,109 +282,110 @@ body.manual-mode .manual-banner{display:flex}
 #go{
   background:linear-gradient(135deg,#0284c7,#38bdf8);
   color:#ffffff;border:none;
-  box-shadow:0 3px 10px rgba(2,132,199,.32);
+  box-shadow:0 2px 8px rgba(2,132,199,.3);
 }
 #cg{
   background:linear-gradient(135deg,#f59e0b,#facc15);
   color:#451a03;border:none;
-  box-shadow:0 3px 10px rgba(245,158,11,.28);
+  box-shadow:0 2px 8px rgba(245,158,11,.25);
 }
 #thanksBtn,#viewerThanksBtn{
   background:linear-gradient(135deg,#fb7185 0%,#facc15 35%,#34d399 70%,#38bdf8 100%);
-  color:#0f172a;border:2px solid #ffffff;
-  box-shadow:0 3px 10px rgba(251,113,133,.28);
+  color:#0f172a;border:1.8px solid #ffffff;
+  box-shadow:0 2px 8px rgba(251,113,133,.25);
 }
 #gear,#viewerGear{background:#f8fafc}
 #reset{background:#fff1f2;color:#be123c;border-color:#fecdd3}
-#hostHomeBtn,#viewerHomeBtn{background:#fefce8;border-color:#fde047;font-size:1rem}
+#hostHomeBtn,#viewerHomeBtn{background:#fefce8;border-color:#fde047;font-size:.92rem}
 
 .prize-monitor{
-  height:38px;border-radius:11px;padding:3px 7px;
-  background:#ffffff;border:2px solid #cbd5e1;
-  box-shadow:inset 0 1px 3px rgba(15,23,42,.05);
-  display:flex;align-items:center;gap:5px;overflow-x:auto;overflow-y:hidden;
+  height:32px;border-radius:9px;padding:2px 6px;
+  background:#ffffff;border:1.8px solid #cbd5e1;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.05);
+  display:flex;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;
   scrollbar-width:none;
 }
 .prize-monitor::-webkit-scrollbar{display:none}
 .prize-mon-list{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
 .prize-mon-item{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:2px 7px;border-radius:999px;
-  background:#f1f5f9;border:1.5px solid #cbd5e1;
-  font-size:.7rem;font-weight:900;color:#0f172a;white-space:nowrap;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:3px;
+  padding:1px 6px;border-radius:999px;
+  background:#f1f5f9;border:1.2px solid #cbd5e1;
+  font-size:.66rem;font-weight:900;color:#0f172a;white-space:nowrap;flex-shrink:0;
 }
-.prize-mon-name{max-width:74px;overflow:hidden;text-overflow:ellipsis}
+.prize-mon-name{max-width:68px;overflow:hidden;text-overflow:ellipsis}
 .prize-mon-qty{
-  padding:0 5px;border-radius:999px;background:#0284c7;color:#ffffff;font-size:.66rem;
+  padding:0 4px;border-radius:999px;background:#0284c7;color:#ffffff;font-size:.62rem;
 }
 .prize-mon-qty.zero{background:#94a3b8}
-.prize-mon-empty{font-size:.7rem;font-weight:800;color:#64748b;white-space:nowrap}
+.prize-mon-empty{font-size:.66rem;font-weight:800;color:#64748b;white-space:nowrap}
 
 .viewer-bar{
   display:grid;
-  grid-template-columns:auto 1fr 38px 38px 38px;
-  gap:5px;align-items:center;
+  grid-template-columns:auto 1fr 34px 34px 34px;
+  gap:4px;align-items:center;
 }
 .vnote{
-  font-size:.7rem;color:#0284c7;font-weight:900;
-  background:#e0f2fe;padding:5px 8px;border-radius:999px;border:1.5px solid #bae6fd;
+  font-size:.66rem;color:#0284c7;font-weight:900;
+  background:#e0f2fe;padding:4px 7px;border-radius:999px;border:1.2px solid #bae6fd;
   white-space:nowrap;
 }
 .stat-line{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
-  margin-top:2px;font-size:.69rem;color:var(--mut);font-weight:800;padding:0 2px;
+  display:flex;justify-content:space-between;align-items:center;gap:4px;
+  margin-top:1px;font-size:.64rem;color:var(--mut);font-weight:800;padding:0 2px;
 }
-.stat-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.stat-group{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 #colorBadge{
-  font-size:.64rem;font-weight:900;padding:1px 6px;border-radius:999px;
+  font-size:.6rem;font-weight:900;padding:0 5px;border-radius:999px;
   background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;
 }
 .online-pill{
-  font-size:.65rem;font-weight:900;padding:1px 6px;border-radius:999px;
+  font-size:.6rem;font-weight:900;padding:0 5px;border-radius:999px;
   background:#ecfdf5;color:#047857;border:1px solid #6ee7b7;
 }
 .reach-pill{
-  font-size:.65rem;font-weight:900;padding:1px 6px;border-radius:999px;
+  font-size:.6rem;font-weight:900;padding:0 5px;border-radius:999px;
   background:#fff1f2;color:#be123c;border:1px solid #fda4af;
 }
 
 .board{
-  flex:1;min-height:0;width:min(96vw,840px);margin:2px auto 4px;
-  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;
+  flex-shrink:0;width:min(97vw,860px);margin:1px auto 2px;
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;
 }
 .pn{
-  background:var(--card);border-radius:13px;padding:4px 6px;
-  border:2px solid var(--line);display:flex;flex-direction:column;min-height:0;
-  box-shadow:0 2px 8px rgba(15,23,42,.05);
+  background:var(--card);border-radius:10px;padding:3px 5px;
+  border:1.8px solid var(--line);display:flex;flex-direction:column;
+  box-shadow:0 1px 5px rgba(15,23,42,.04);
 }
 .pn.has-hit{border-color:var(--c)}
 .pn h3{
-  margin:0 0 3px;font-size:.73rem;font-weight:900;display:flex;align-items:center;justify-content:space-between;
-  padding:2px 7px;border-radius:7px;background:var(--bg-soft);color:#0f172a;flex-shrink:0;
+  margin:0 0 2px;font-size:.67rem;font-weight:900;display:flex;align-items:center;justify-content:space-between;
+  padding:1px 6px;border-radius:6px;background:var(--bg-soft);color:#0f172a;line-height:1.25;
 }
-.pn h3 span:first-child{display:flex;align-items:center;gap:5px}
-.pn h3 span:first-child::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pn h3 span:first-child{display:flex;align-items:center;gap:4px}
+.pn h3 span:first-child::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
 .code-grid{
-  flex:1;min-height:0;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(31px,1fr));
-  gap:2.5px;align-content:start;overflow:hidden;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));
+  grid-template-rows:repeat(3,17px);
+  grid-auto-rows:0;
+  gap:2px;overflow:hidden;
 }
 .code-chip{
-  height:21px;border-radius:6px;
+  height:17px;border-radius:5px;
   display:flex;align-items:center;justify-content:center;
-  font-size:.69rem;font-weight:900;letter-spacing:.02em;
-  background:#f8fafc;border:1.5px solid #cbd5e1;color:#334155;
-  transition:transform .12s,background .15s,border-color .15s;
-  padding:0;
+  font-size:.62rem;font-weight:900;letter-spacing:.01em;
+  background:#f8fafc;border:1.2px solid #cbd5e1;color:#334155;
+  transition:transform .1s,background .15s,border-color .15s;
+  padding:0;line-height:1;
 }
 .code-chip:active{transform:scale(.88)}
 .code-chip.d{
   background:var(--c);border-color:#0f172a;color:#0f172a;
-  box-shadow:0 2px 5px var(--neon);
+  box-shadow:0 1px 4px var(--neon);
 }
 .code-chip.l{
   animation:chipPulse .85s ease-in-out infinite alternate;
-  box-shadow:0 0 0 2px #ffffff,0 0 11px var(--c);
+  box-shadow:0 0 0 1.5px #ffffff,0 0 9px var(--c);
 }
 body.manual-mode .code-chip{
   border-style:dashed;border-color:#e11d48;
@@ -394,7 +395,7 @@ body.manual-mode .code-chip.d{
 }
 @keyframes chipPulse{
   0%{transform:scale(1)}
-  100%{transform:scale(1.08)}
+  100%{transform:scale(1.06)}
 }
 
 .ov{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -502,7 +503,7 @@ body.host:not(.authed) #resetConfirmOv{
   padding:5px 14px;border-radius:999px;
   background:linear-gradient(135deg,#f43f5e,#f59e0b);
   border:2px solid #ffffff;color:#ffffff;
-  font-size:clamp(.86rem,3vw,1.02rem);font-weight:900;letter-spacing:.04em;
+  font-size:clamp(.88rem,3.2vw,1.06rem);font-weight:900;letter-spacing:.04em;
   box-shadow:0 4px 14px rgba(244,63,94,.45);
 }
 .party-wait-pill{
@@ -778,7 +779,7 @@ window.addEventListener('unhandledrejection', function(e){
 </div>
 
 <div class="manual-banner" id="manualBanner">
-  <span>🥷 裏技マニュアルモード中（下のマスをタップで抽選表示）</span>
+  <span>🥷 マニュアルモード中（マスをタップで手動表示・参加者にも共有）</span>
   <button type="button" class="manual-exit-btn" id="exitManualBtn">解除</button>
 </div>
 
@@ -798,14 +799,14 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ctrl">
   <div class="row host-only">
     <button type="button" id="go" aria-label="抽選" title="抽選" disabled>
-      <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
+      <svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
     </button>
 
     <div class="prize-monitor" id="prizeMonitor" aria-label="商品">
       <div class="prize-mon-list" id="prizeMonitorList"></div>
     </div>
 
-    <button type="button" id="cg" aria-label="おめでとう" title="おめでとう" disabled>
+    <button type="button" id="cg" aria-label="おめでとう" title="おめでとう（商品残数-1・ビンゴカウント）" disabled>
       <span id="cgBtnIcon"></span>
     </button>
     <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joining !! / 参加してくれてありがとう♪" disabled>
@@ -844,10 +845,10 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ov" id="ov">
   <div class="sheet">
     <h2>設定</h2>
-    <p>抽選カラーの指定・商品残数の登録・ビンゴ日時ログ・裏技マニュアルモードを設定できます。</p>
+    <p>抽選カラーの指定・商品残数の登録・ビンゴ日時ログ・マニュアルモードを設定できます。</p>
 
     <div class="toggle-box" style="border-color:#fda4af;background:#fff1f2">
-      <label for="manualModeToggle" class="toggle-label">🥷 裏技マニュアルモード（紙抽選箱用：マス直接タップで表示）</label>
+      <label for="manualModeToggle" class="toggle-label">🥷 マニュアルモード（紙抽選箱用：マス直接タップで表示＆参加者共有）</label>
       <input type="checkbox" id="manualModeToggle">
     </div>
 
@@ -863,8 +864,8 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="sec-label">商品・残数登録</div>
     <div class="prize-editor">
       <form class="prize-form" id="prizeForm">
-        <input type="text" id="prizeNameInput" placeholder="商品名" maxlength="40" autocomplete="off">
-        <input type="number" id="prizeQtyInput" value="5" min="0" max="999" inputmode="numeric">
+        <input type="text" id="prizeNameInput" placeholder="商品名（例：シール）" maxlength="40" autocomplete="off">
+        <input type="number" id="prizeQtyInput" value="10" min="0" max="999" inputmode="numeric">
         <button type="button" class="prize-add-btn" id="prizeAddBtn">追加</button>
       </form>
       <div class="prize-list" id="prizeList"></div>
@@ -923,7 +924,7 @@ window.addEventListener('unhandledrejection', function(e){
       <input type="checkbox" id="viewerNoAnimToggle">
     </div>
     <div class="toggle-box" style="border-color:#fda4af;background:#fff1f2">
-      <label for="viewerManualModeToggle" class="toggle-label">🥷 裏技マニュアルモード（紙抽選箱用）</label>
+      <label for="viewerManualModeToggle" class="toggle-label">🥷 マニュアルモード（紙抽選箱用：通信エラー時の手動切替）</label>
       <input type="checkbox" id="viewerManualModeToggle">
     </div>
     <button type="button" class="x" id="closeViewerOv">とじる</button>
@@ -933,13 +934,13 @@ window.addEventListener('unhandledrejection', function(e){
 <div class="ov" id="login">
   <form class="sheet" id="loginForm" onsubmit="return false;">
     <h2>運営ログイン</h2>
-    <p>パスワードを入力して認証すると運営画面へ進みます。<br><span style="font-size:.75rem;color:#be123c;font-weight:800">※通信トラブル時は下の「裏技マニュアルモードで開く」も使えます。</span></p>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" required>
+    <p>パスワードを入力して認証すると運営画面へ進みます。<br><span style="font-size:.75rem;color:#be123c;font-weight:800">※通信トラブル時は「マニュアルモードで開く」も選べます。</span></p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード">
     <div id="loginMsg"></div>
     <div class="row2">
       <button type="submit" id="loginGo" class="x">認証して進む</button>
+      <button type="button" id="loginManualFallbackBtn" class="x cancel-btn" style="font-size:.8rem">🥷 マニュアルモードで開く</button>
     </div>
-    <button type="button" class="x cancel-btn" id="loginManualFallbackBtn" style="margin-top:8px;font-size:.82rem">🥷 通信トラブル時：裏技マニュアルモードで開く</button>
   </form>
 </div>
 
@@ -1215,6 +1216,7 @@ import RAW_APPWRITE_CFG from './config.js';
 
 const urlParams = new URLSearchParams(window.location.search);
 const customRoomParam = (urlParams.get('room') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+const manualParam = urlParams.get('manual') === '1';
 const APPWRITE_CFG = {
   ...RAW_APPWRITE_CFG,
   roomId: customRoomParam || RAW_APPWRITE_CFG.roomId || 'BUS2026'
@@ -1262,8 +1264,8 @@ const PRESENCE_ACTIVE_MS = 90000;
 
 const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
 let drawn = [], busy = false, drawInProgress = false, colorMode = 'all', skipMode = false, prizes = [];
-let manualMode = false;
-window.__MANUAL_MODE = false;
+let manualMode = manualParam;
+window.__MANUAL_MODE = manualMode;
 let bingoLogs = [];
 let allowEarlyThanks = false;
 let thanksUnlockedByHost = false;
@@ -1545,7 +1547,7 @@ function showFlagPeek(item){
   }, 1800);
 }
 
-function setManualMode(enabled){
+function setManualMode(enabled, syncToRoom = true){
   manualMode = !!enabled;
   window.__MANUAL_MODE = manualMode;
   document.body.classList.toggle('manual-mode', manualMode);
@@ -1561,20 +1563,24 @@ function setManualMode(enabled){
       loginOv.style.display = 'none';
       loginOv.style.pointerEvents = 'none';
     }
-    st('裏技マニュアル');
+    st('マニュアル');
   } else if(HOST){
     st(isHostAuthenticated() ? '運営' : '未認証');
   }
   enforceAuthState();
   render();
+  saveLocalState(buildStateSnapshot());
+  if(syncToRoom && store && ((HOST && isHostAuthenticated()) || (!HOST && manualMode))){
+    writeRoomState(buildStateSnapshot(), true).catch(()=>{});
+  }
 }
 
-async function handleManualChipToggle(item){
+async function handleManualChipToggle(item, forceAddOnly = false){
   if(!item || busy) return;
   await unlockAudio(false);
   showFlagPeek(item);
   const existsIdx = drawn.findIndex(x => x.id === item.id);
-  if(existsIdx >= 0){
+  if(existsIdx >= 0 && !forceAddOnly){
     drawn.splice(existsIdx, 1);
     playTone(380, 'sine', 0.1, 0, 0.12, 260);
     if(drawn.length){
@@ -1584,27 +1590,61 @@ async function handleManualChipToggle(item){
       idle.style.display = 'flex';
     }
     render();
-    saveLocalState(buildStateSnapshot());
+    const snap = buildStateSnapshot({ ball: drawn.length ? drawn[drawn.length - 1].id : null, anim: null });
+    saveLocalState(snap);
+    if(store && ((HOST && isHostAuthenticated()) || manualMode)){
+      await writeRoomState(snap, true);
+    }
     return;
   }
 
   closeParty();
+  const intro = pickNextIntro();
   const pat = pickUniquePatternForColor(item.k);
+  const token = `${intro.id}:${pat.id}`;
   const noAnim = isNoAnimActive();
   busy = true;
+  drawInProgress = true;
+  updateReactionDockVisibility();
+  enforceAuthState();
+
+  const nextSeq = seq + 1;
+  const nextDrawnIds = drawn.some(x => x.id === item.id)
+    ? drawn.map(x => x.id)
+    : [...drawn.map(x => x.id), item.id];
+
+  const snapForSync = normalizeState({
+    ...buildStateSnapshot(),
+    drawn: nextDrawnIds,
+    seq: nextSeq,
+    ball: item.id,
+    anim: token,
+    manualMode: manualMode || true,
+    reactions: { s0: 0, s1: 0, s2: 0 }
+  });
+  seq = nextSeq;
+  reactions = { s0: 0, s1: 0, s2: 0 };
+  lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
+  saveLocalState(snapForSync);
+  if(store && ((HOST && isHostAuthenticated()) || manualMode)){
+    await writeRoomState(snapForSync, true);
+  }
+
   idle.style.display = 'none';
   card.style.display = 'none';
   fx.innerHTML = '';
   if(!noAnim){
     try{
+      await intro.run(item);
       await pat.run(item);
     }catch(_){}
   }
-  drawn.push(item);
-  seq++;
+  if(!drawn.some(x => x.id === item.id)){
+    drawn.push(item);
+  }
+  drawInProgress = false;
   reveal(item, noAnim);
   render();
-  saveLocalState(buildStateSnapshot());
   busy = false;
   enforceAuthState();
 }
@@ -2441,7 +2481,7 @@ function reveal(b, quiet){
   card.style.setProperty('--c', d[2]);
   card.style.setProperty('--bg-soft', d[4]);
   card.style.setProperty('--neon', d[5]);
-  card.innerHTML = `${ninja(d[2], 58, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 26)} <span>${b.n}</span> <span class="code-tag">${code}</span></div></div>`;
+  card.innerHTML = `${ninja(d[2], 62, b.k)}<div><div class="uni">${d[0]}</div><div class="en">${d[1]}</div><div class="nat">${flag(b.n, 28)} <span>${b.n}</span> <span class="code-tag">${code}</span></div></div>`;
   card.style.display = 'flex';
   updateReactionDockVisibility();
   if(!quiet){
@@ -2478,7 +2518,8 @@ function normalizeBingoLogs(list){
       time: String(item?.time || '').trim(),
       prize: String(item?.prize || '').trim(),
       drawnCount: Math.max(0, Number(item?.drawnCount) || 0),
-      winnerOrder: Math.max(1, Number(item?.winnerOrder) || (list.length - idx))
+      winnerOrder: Math.max(1, Number(item?.winnerOrder) || (list.length - idx)),
+      totalPrizes: Math.max(0, Number(item?.totalPrizes) || 0)
     }))
     .filter(x => x.time.length > 0);
 }
@@ -2494,8 +2535,10 @@ function renderBingoLogs(){
   }
   listEl.innerHTML = bingoLogs.map((item, idx) => {
     const order = item.winnerOrder || (bingoLogs.length - idx);
+    const denom = Number(item.totalPrizes) || 0;
+    const labelOrder = denom > 0 ? `${order}/${denom}人目` : `${order}人目`;
     return `<div class="bingo-log-item">
-      <span>${order}人目 ${escapeHtml(item.prize ? item.prize : 'ビンゴ達成')}${item.drawnCount ? ` (${item.drawnCount}マス目)` : ''}</span>
+      <span>${labelOrder} ${escapeHtml(item.prize ? item.prize : 'ビンゴ達成')}${item.drawnCount ? ` (${item.drawnCount}マス目)` : ''}</span>
       <span class="bingo-log-time">${escapeHtml(item.time)}</span>
     </div>`;
   }).join('');
@@ -2641,7 +2684,8 @@ function buildStateSnapshot(extra = {}){
     ball: drawn.length ? drawn[drawn.length - 1].id : null,
     anim: null,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1) },
+    manualMode,
+    cg: { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1), totalPrizes: getTotalPrizeCapacity() },
     thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost },
     prizes,
     bingoLogs,
@@ -2669,8 +2713,9 @@ async function fetchLatestRemoteState(){
 }
 
 async function syncPrizesState(){
+  saveLocalState(buildStateSnapshot());
   if(manualMode){
-    saveLocalState(buildStateSnapshot());
+    if(store) await writeRoomState(buildStateSnapshot(), true);
     return;
   }
   if(!await requireHostAuth()) return;
@@ -2691,7 +2736,7 @@ function updateColorBadge(){
 
 function normalizeState(raw){
   if(!raw || typeof raw !== 'object'){
-    return { drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null, order:1 }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], bingoLogs:[], reactions:{ s0:0, s1:0, s2:0 }, reachMap:{}, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:{}, usedPatterns:[], usedIntro:[], usedParty:[] };
+    return { drawn:[], seq:0, ball:null, anim:null, skip:false, manualMode:false, cg:{ n:0, skip:false, pId:null, order:1, totalPrizes:0 }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], bingoLogs:[], reactions:{ s0:0, s1:0, s2:0 }, reachMap:{}, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:{}, usedPatterns:[], usedIntro:[], usedParty:[] };
   }
   const pres = normalizePresence(raw.presence);
   return {
@@ -2700,11 +2745,13 @@ function normalizeState(raw){
     ball: raw.ball ?? null,
     anim: raw.anim ?? null,
     skip: !!raw.skip,
+    manualMode: !!raw.manualMode,
     cg: {
       n: Number(raw.cg?.n) || 0,
       skip: !!raw.cg?.skip,
       pId: raw.cg?.pId || null,
-      order: Math.max(1, Number(raw.cg?.order) || Number(raw.cg?.n) || 1)
+      order: Math.max(1, Number(raw.cg?.order) || Number(raw.cg?.n) || 1),
+      totalPrizes: Math.max(0, Number(raw.cg?.totalPrizes) || 0)
     },
     thanks: {
       n: Number(raw.thanks?.n) || 0,
@@ -2773,25 +2820,23 @@ async function updateRoomRow(payload){
 }
 
 async function writeRoomState(nextObj, allowViewerSync = false){
-  if(manualMode){
-    saveLocalState(nextObj);
-    return;
-  }
-  if(!allowViewerSync && !await requireHostAuth()) return;
+  const now = Date.now();
+  const normalized = normalizeState(nextObj);
+  normalized.presence = mergePresence(normalized.presence, presenceMap, now);
+  presenceMap = normalized.presence;
+  normalized.reachMap = normalizeReachMap(normalized.reachMap, presenceMap, now);
+  reachMap = normalized.reachMap;
+  renderOnlineCount(now);
+  saveLocalState(normalized);
+
+  if(!allowViewerSync && !manualMode && !await requireHostAuth()) return;
+  if(!store) return;
+
   while(syncWriteLock){
     await wait(35);
   }
   syncWriteLock = true;
   try{
-    const now = Date.now();
-    const normalized = normalizeState(nextObj);
-    normalized.presence = mergePresence(normalized.presence, presenceMap, now);
-    presenceMap = normalized.presence;
-    normalized.reachMap = normalizeReachMap(normalized.reachMap, presenceMap, now);
-    reachMap = normalized.reachMap;
-    renderOnlineCount(now);
-    saveLocalState(normalized);
-    if(!store) return;
     const payload = {
       data: JSON.stringify(normalized),
       updatedAt: new Date(now).toISOString()
@@ -2805,8 +2850,8 @@ async function writeRoomState(nextObj, allowViewerSync = false){
       }
       lastPayloadRaw = payload.data;
       lastUpdatedAt = payload.updatedAt;
-      if(HOST && isHostAuthenticated()) st('運営');
-      if(!HOST) setViewerSyncText('同期中');
+      if(HOST && isHostAuthenticated()) st(manualMode ? 'マニュアル' : '運営');
+      if(!HOST) setViewerSyncText(manualMode ? 'マニュアル同期' : '同期中');
     }catch(e){
       const msg = String(e?.message || e?.code || '');
       if(msg.includes('already exists') || msg.includes('409')){
@@ -2815,7 +2860,7 @@ async function writeRoomState(nextObj, allowViewerSync = false){
           await updateRoomRow(payload);
           lastPayloadRaw = payload.data;
           lastUpdatedAt = payload.updatedAt;
-          if(HOST && isHostAuthenticated()) st('運営');
+          if(HOST && isHostAuthenticated()) st(manualMode ? 'マニュアル' : '運営');
         }catch(_){
           if(HOST && isHostAuthenticated()) st('運営（保存済）');
         }
@@ -2825,7 +2870,7 @@ async function writeRoomState(nextObj, allowViewerSync = false){
           hasRow = true;
           lastPayloadRaw = payload.data;
           lastUpdatedAt = payload.updatedAt;
-          if(HOST && isHostAuthenticated()) st('運営');
+          if(HOST && isHostAuthenticated()) st(manualMode ? 'マニュアル' : '運営');
         }catch(_){
           if(HOST && isHostAuthenticated()) st('運営（保存済）');
         }
@@ -2840,7 +2885,6 @@ async function writeRoomState(nextObj, allowViewerSync = false){
 }
 
 async function sendPresenceHeartbeat(force = false){
-  if(manualMode) return;
   if(document.visibilityState === 'hidden' && !force) return;
   if(heartbeatInFlight || syncWriteLock) return;
 
@@ -2868,7 +2912,7 @@ async function sendPresenceHeartbeat(force = false){
     });
     saveLocalState(snapshot);
 
-    if(HOST && !isHostAuthenticated()) return;
+    if(HOST && !isHostAuthenticated() && !manualMode) return;
     if(!store) return;
     await writeRoomState(snapshot, true);
   }finally{
@@ -2877,16 +2921,14 @@ async function sendPresenceHeartbeat(force = false){
 }
 
 async function push(partial){
-  if(manualMode){
-    saveLocalState(buildStateSnapshot(partial));
-    return;
-  }
-  if(!await requireHostAuth()) return;
+  saveLocalState(buildStateSnapshot(partial));
+  if(!manualMode && !await requireHostAuth()) return;
   const remote = await fetchLatestRemoteState();
   const base = remote ? {
     ...remote,
     drawn: drawn.map(x => x.id),
     seq,
+    manualMode,
     prizes,
     bingoLogs,
     usedPatterns: usedPatternIds,
@@ -2897,10 +2939,22 @@ async function push(partial){
   const merged = normalizeState({
     ...base,
     ...partial,
-    cg: partial.cg ? { n: partial.cg.n, skip: !!partial.cg.skip, pId: partial.cg.pId || null, order: partial.cg.order || partial.cg.n } : { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1) },
+    cg: partial.cg ? {
+      n: partial.cg.n,
+      skip: !!partial.cg.skip,
+      pId: partial.cg.pId || null,
+      order: partial.cg.order || partial.cg.n,
+      totalPrizes: partial.cg.totalPrizes ?? getTotalPrizeCapacity()
+    } : {
+      n: cg,
+      skip: skipMode,
+      pId: null,
+      order: Math.max(1, cg || 1),
+      totalPrizes: getTotalPrizeCapacity()
+    },
     thanks: partial.thanks ? { n: partial.thanks.n, skip: !!partial.thanks.skip, unlocked: !!partial.thanks.unlocked } : { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost }
   });
-  await writeRoomState(merged);
+  await writeRoomState(merged, manualMode);
 }
 
 function isHostAuthenticated(){
@@ -3205,7 +3259,8 @@ async function draw(){
     ball: b.id,
     anim: token,
     skip: skipMode,
-    cg: { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1) },
+    manualMode,
+    cg: { n: cg, skip: skipMode, pId: null, order: Math.max(1, cg || 1), totalPrizes: getTotalPrizeCapacity() },
     thanks: { n: thanksSeq, skip: skipMode, unlocked: thanksUnlockedByHost },
     prizes,
     bingoLogs,
@@ -3218,7 +3273,7 @@ async function draw(){
     usedParty: usedPartyIds
   });
   seq = nextSeq;
-  await writeRoomState(nextObj);
+  await writeRoomState(nextObj, manualMode);
   await play(b, token, skipMode);
 }
 
@@ -3229,6 +3284,13 @@ function restore(d){
   }
   const now = Date.now();
   const norm = normalizeState(d);
+  if(!HOST && !manualParam && norm.manualMode !== manualMode){
+    manualMode = norm.manualMode;
+    window.__MANUAL_MODE = manualMode;
+    document.body.classList.toggle('manual-mode', manualMode);
+    if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+    if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+  }
   presenceMap = mergePresence(presenceMap, norm.presence, now);
   reachMap = normalizeReachMap(norm.reachMap, presenceMap, now);
   isMyReach = !!reachMap[myClientId];
@@ -3267,6 +3329,13 @@ function handle(d){
   }
   const ids = d.drawn || [];
   const now = Date.now();
+  if(!HOST && !manualParam && typeof d.manualMode === 'boolean' && d.manualMode !== manualMode){
+    manualMode = d.manualMode;
+    window.__MANUAL_MODE = manualMode;
+    document.body.classList.toggle('manual-mode', manualMode);
+    if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+    if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+  }
   if(d.presence){
     presenceMap = mergePresence(presenceMap, d.presence, now);
   }
@@ -3300,12 +3369,19 @@ function handle(d){
 }
 
 function onRemote(d){
-  if(manualMode) return;
   if(HOST && !isHostAuthenticated()){
     enforceAuthState();
     return;
   }
   const now = Date.now();
+  if(!HOST && !manualParam && typeof d.manualMode === 'boolean' && d.manualMode !== manualMode){
+    manualMode = d.manualMode;
+    window.__MANUAL_MODE = manualMode;
+    document.body.classList.toggle('manual-mode', manualMode);
+    if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+    if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+    render();
+  }
   if(d.presence){
     presenceMap = mergePresence(presenceMap, d.presence, now);
   }
@@ -3377,7 +3453,8 @@ function onRemote(d){
     partyCheer = normalizePartyCheer(d.partyCheer);
     lastRenderedPartyCheer = { ...partyCheer };
     const orderNum = Math.max(1, Number(d.cg?.order) || c);
-    celebrate(!!d.cg?.skip || isNoAnimActive(), d.cg?.pId || null, orderNum);
+    const totalP = Number(d.cg?.totalPrizes) || getTotalPrizeCapacity();
+    celebrate(!!d.cg?.skip || isNoAnimActive(), d.cg?.pId || null, orderNum, totalP);
   }
   if((d.seq||0) === seq) return;
   closeParty();
@@ -3386,13 +3463,13 @@ function onRemote(d){
 }
 
 function applyRow(row){
-  if(!row || !row.data || manualMode) return;
+  if(!row || !row.data) return;
   const upd = String(row.updatedAt || row.$updatedAt || '');
   if(row.data === lastPayloadRaw && upd === lastUpdatedAt) return;
   lastPayloadRaw = row.data;
   lastUpdatedAt = upd;
   hasRow = true;
-  if(!HOST) setViewerSyncText('同期中');
+  if(!HOST) setViewerSyncText(manualMode ? 'マニュアル同期' : '同期中');
   try{
     onRemote(normalizeState(JSON.parse(row.data)));
   }catch(_){}
@@ -3678,265 +3755,253 @@ function handleSurpriseTouch(e){
     const kEl = putTo(layer, kunaiSvg(40), `left:${startX}px;top:${startY}px;margin-left:-20px;margin-top:-20px`);
     kEl.animate([
       {transform:`translate(0,0) rotate(${angleDeg}deg) scale(.85)`,opacity:1},
-      {transform:`translate(${targetX - startX}px,${targetY - startY}px) rotate(${angleDeg + 360}deg) scale(1.15)`,opacity:1,offset:.82},
-      {transform:`translate(${targetX - startX}px,${targetY - startY}px) rotate(${angleDeg + 360}deg) scale(.5)`,opacity:0}
-    ],{duration:260,easing:'cubic-bezier(.15,.85,.3,1)',fill:'forwards'}).onfinish = () => {
+      {transform:`translate(${targetX - startX}px,${targetY - startY}px) rotate(${angleDeg + 25}deg) scale(1.22)`,opacity:1}
+    ],{duration:190,easing:'cubic-bezier(.2,.85,.3,1)',fill:'forwards'}).onfinish = () => {
       kEl.remove();
-      if(nearest && !nearest.popped){
+      if(nearest && bestDist <= 135){
         popSurpriseBalloon(nearest);
+      } else if(layer){
+        const hitStar = putTo(layer, star('#fde047', 26), `left:${targetX}px;top:${targetY}px;margin-left:-13px;margin-top:-13px`);
+        hitStar.animate([
+          {transform:'scale(.3) rotate(0)',opacity:1},
+          {transform:'scale(1.35) rotate(240deg)',opacity:0}
+        ],{duration:420,fill:'forwards'}).onfinish = () => hitStar.remove();
       }
     };
-  } else if(nearest){
-    popSurpriseBalloon(nearest);
   }
 }
 
-function getTotalPrizeCapacity(){
-  if(!Array.isArray(prizes) || !prizes.length) return 0;
-  const rem = prizes.reduce((sum, p) => sum + (Math.max(0, Number(p.qty) || 0)), 0);
-  return rem + Math.max(0, bingoLogs.length - 1);
-}
-
-function celebrate(instant = false, comboId = null, winnerOrder = 1){
-  const noAnim = instant || isNoAnimActive();
-  clearInterval(partyT);
-  const party = $('#party');
-  const ns = $('#ns');
-  const layer = $('#partyFx');
-  ns.innerHTML = '';
-  layer.innerHTML = '';
-  party.classList.add('on');
-  updatePartyChoiceUi();
-
-  const nthBadge = $('#partyNthBadge');
-  if(nthBadge){
-    const orderNum = Math.max(1, Number(winnerOrder) || 1);
-    const totalCap = getTotalPrizeCapacity();
-    nthBadge.textContent = totalCap >= orderNum ? `🎉 ${orderNum}人目 / ${totalCap}人` : `🎉 ${orderNum}人目`;
-  }
-
-  const holdBadge = $('#partyHoldBadge');
-  if(holdBadge){
-    holdBadge.textContent = HOST ? '次の抽選または🏯で閉じます' : '次の抽選まで表示中';
-  }
-
-  if(!noAnim){
-    startBgm('celebrate');
-  } else {
-    stopBgm();
-  }
-
-  const chosenCombo = PARTY_PATTERNS.find(p => p.id === comboId) || pickNextPartyPattern();
-  if(noAnim){
-    ns.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">${D.map((d,i)=>ninja(d[2],60,i)).join('')}</div>`;
-  } else {
-    chosenCombo.run(ns, layer);
-    spawnArcadeShower(layer, 10);
-    launchSevenColorFirework(layer, 1.0);
-    let tick = 0;
-    partyT = setInterval(()=>{
-      tick++;
-      if(tick % 2 === 0) launchSevenColorFirework(layer, 1.0);
-      if(tick % 2 === 1) spawnArcadeShower(layer, 7);
-    }, 850);
-  }
-}
-
-function closeParty(){
-  clearInterval(partyT);
-  stopBgm();
-  const party = $('#party');
-  if(party) party.classList.remove('on');
-  if($('#partyFx')) $('#partyFx').innerHTML = '';
-}
-
-function celebrateThanks(instant = false){
-  const noAnim = instant || isNoAnimActive();
-  clearInterval(thanksT);
-  if(surpriseAnimFrame){
-    cancelAnimationFrame(surpriseAnimFrame);
-    surpriseAnimFrame = null;
-  }
-
-  const overlay = $('#thanksParty');
+function celebrateThanks(noAnim = false){
+  clearTimeout(thanksT);
+  closeParty();
+  const tp = $('#thanksParty');
   const layer = $('#thanksFx');
-  const ninjas = $('#thanksNinjas');
-  layer.innerHTML = '';
-  ninjas.innerHTML = D.map((d, i) => ninja(d[2], 62, i)).join('');
-  overlay.classList.add('on');
-
-  initSurpriseBalloonsAndEnglish();
+  const ninjasEl = $('#thanksNinjas');
+  if(!tp) return;
+  if(layer) layer.innerHTML = '';
+  if(ninjasEl){
+    ninjasEl.innerHTML = D.map((d, i) => ninja(d[2], 66, i)).join('');
+  }
+  tp.classList.add('on');
+  startBgm('thanks');
 
   if(!noAnim){
     SFX.thanksFanfare();
-    startBgm('thanks');
-    spawnArcadeShower(layer, 12);
-    let tick = 0;
-    thanksT = setInterval(()=>{
-      tick++;
-      if(tick % 3 === 0) spawnArcadeShower(layer, 4);
-      if(tick % 4 === 0 && surpriseFinaleTriggered){
-        launchSevenColorFirework(layer, 1.0);
-      }
-    }, 950);
+    initSurpriseBalloonsAndEnglish();
+    if(layer){
+      launchSevenColorFirework(layer, 1.1);
+      spawnArcadeShower(layer, 8);
+    }
   } else {
-    stopBgm();
+    if(layer) layer.innerHTML = '';
+    const spans = document.querySelectorAll('#thanksEnglishRow .thanks-en-char');
+    spans.forEach(sp => sp.classList.add('revealed'));
+    if($('#thanksJpFinale')) $('#thanksJpFinale').classList.add('show');
   }
 }
 
 function closeThanksParty(){
-  clearInterval(thanksT);
+  clearTimeout(thanksT);
+  stopBgm();
   if(surpriseAnimFrame){
     cancelAnimationFrame(surpriseAnimFrame);
     surpriseAnimFrame = null;
   }
+  const tp = $('#thanksParty');
+  if(tp) tp.classList.remove('on');
+  const layer = $('#thanksFx');
+  if(layer) layer.innerHTML = '';
+  const balloonLayer = $('#thanksBalloonLayer');
+  if(balloonLayer) balloonLayer.innerHTML = '';
+}
+
+function getTotalPrizeCapacity(){
+  return prizes.reduce((sum, p) => sum + (Number(p.qty) || 0), 0);
+}
+
+function celebrate(noAnim = false, forcedPatId = null, orderNum = null, totalPrizesOverride = null){
+  if(HOST && !isHostAuthenticated()){
+    enforceAuthState();
+    return;
+  }
+  clearTimeout(partyT);
+  const p = $('#party'), ns = $('#ns'), layer = $('#partyFx');
+  if(layer) layer.innerHTML = '';
+  if(ns) ns.innerHTML = '';
+
+  const nth = Math.max(1, Number(orderNum) || cg || 1);
+  const totalP = (totalPrizesOverride !== null && Number(totalPrizesOverride) > 0)
+    ? Number(totalPrizesOverride)
+    : Math.max(getTotalPrizeCapacity(), nth);
+
+  const badgeText = getTotalPrizeCapacity() > 0 || (totalPrizesOverride !== null && Number(totalPrizesOverride) > 0)
+    ? `🎉 ${nth}/${totalP}人目`
+    : `🎉 ${nth}人目`;
+
+  const nthBadge = $('#partyNthBadge');
+  if(nthBadge) nthBadge.textContent = badgeText;
+
+  updatePartyChoiceUi();
+  if($('#partySub')) $('#partySub').textContent = `おめでとうございます（${badgeText.replace('🎉 ','')}）`;
+  p.classList.add('on');
+  startBgm('celebrate');
+
+  if(!noAnim){
+    const pat = (forcedPatId && PARTY_PATTERNS.find(x => x.id === forcedPatId)) || pickNextPartyPattern();
+    if(pat && ns && layer){
+      pat.run(ns, layer);
+    }
+  } else if(ns){
+    ns.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-end;justify-content:center">${D.map((d,i)=>ninja(d[2],64,i)).join('')}</div>`;
+  }
+}
+
+function closeParty(){
+  clearTimeout(partyT);
   stopBgm();
-  const overlay = $('#thanksParty');
-  if(overlay) overlay.classList.remove('on');
-  if($('#thanksFx')) $('#thanksFx').innerHTML = '';
-  if($('#thanksBalloonLayer')) $('#thanksBalloonLayer').innerHTML = '';
+  const p = $('#party');
+  if(p) p.classList.remove('on');
+  const layer = $('#partyFx');
+  if(layer) layer.innerHTML = '';
 }
 
-function closeOverlayToHome(){
-  const thanksOpen = $('#thanksParty')?.classList.contains('on');
-  const partyOpen = $('#party')?.classList.contains('on');
-  if(thanksOpen){
-    closeThanksParty();
-    return;
-  }
-  if(partyOpen){
-    closeParty();
-    return;
-  }
-  if(!HOST && window.__openStartScreen){
-    window.__openStartScreen();
-  }
-}
-
-function initStartScreen(){
-  const sn = $('#startNinjas');
-  if(sn){
-    sn.innerHTML = D.map((d, i) => ninja(d[2], 58, i)).join('');
-  }
-  const peekL = $('#bgPeekLeft');
-  const peekR = $('#bgPeekRight');
-  if(peekL) peekL.innerHTML = ninja('#38bdf8', 56, 3);
-  if(peekR) peekR.innerHTML = ninja('#fb7185', 56, 0);
-
-  const trainL = $('#bgTrainTopLeft');
-  const trainR = $('#bgTrainTopRight');
-  const shurikenTrain = $('#bgShurikenTrain');
-  if(trainL) trainL.innerHTML = ninja('#facc15', 46, 1);
-  if(trainR) trainR.innerHTML = ninja('#34d399', 46, 2);
-  if(shurikenTrain) shurikenTrain.innerHTML = star('#fde047', 34);
-
-  const layer = $('#ninjaBgLayer');
-  if(layer){
-    for(let i = 0; i < 8; i++){
-      const el = document.createElement('div');
-      el.className = 'bg-float-item';
-      const leftPct = 10 + (i * 11) % 82;
-      const dur = 6 + (i % 4) * 1.4;
-      const delay = -(i * 1.1);
-      el.style.cssText = `left:${leftPct}%;--dur:${dur}s;animation-delay:${delay}s`;
-      el.innerHTML = i % 2 === 0 ? star(D[i%4][2], 24) : sakuraPetal(20);
-      layer.appendChild(el);
+function decrementOnePrizeOnBingo(){
+  for(let i = 0; i < prizes.length; i++){
+    if((Number(prizes[i].qty) || 0) > 0){
+      prizes[i].qty = Math.max(0, (Number(prizes[i].qty) || 0) - 1);
+      return prizes[i].name;
     }
   }
-}
-
-function initIcons(){
-  const r0 = $('#rIcon0');
-  const r1 = $('#rIcon1');
-  const r2 = $('#rIcon2');
-  if(r0) r0.innerHTML = cuteHeartBtnSvg(22);
-  if(r1) r1.innerHTML = cuteSmileBtnSvg(22);
-  if(r2) r2.innerHTML = cuteClapBtnSvg(22);
-
-  const cgIcon = $('#cgBtnIcon');
-  if(cgIcon) cgIcon.innerHTML = star('#fde047', 18);
-  const tIcon = $('#thanksBtnIcon');
-  if(tIcon) tIcon.innerHTML = rainbowPrism(18);
-  const vtIcon = $('#viewerThanksBtnIcon');
-  if(vtIcon) vtIcon.innerHTML = rainbowPrism(18);
+  return '';
 }
 
 function render(){
-  const s = new Set(drawn.map(x => x.id)), last = drawn[drawn.length - 1]?.id;
-  $('#cnt').textContent = drawn.length; $('#tot').textContent = B.length;
-  updateColorBadge();
-  renderOnlineCount();
+  const board = $('#board');
+  board.innerHTML = '';
+  const lIds = new Set(drawn.slice(-3).map(x => x.id));
+  const canManualTap = (HOST && isHostAuthenticated()) || manualMode;
+
+  D.forEach((d,k) => {
+    const items = B.filter(b => b.k === k);
+    const hits = items.filter(b => drawn.some(x => x.id === b.id));
+    const pn = document.createElement('div');
+    pn.className = 'pn' + (hits.length ? ' has-hit' : '');
+    pn.style.setProperty('--c', d[2]);
+    pn.style.setProperty('--bg-soft', d[4]);
+    pn.style.setProperty('--neon', d[5]);
+    pn.innerHTML = `<h3><span>${d[0]}</span><span>${hits.length}/${items.length}</span></h3><div class="code-grid"></div>`;
+    const grid = pn.querySelector('.code-grid');
+    items.forEach(b => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      const isHit = drawn.some(x => x.id === b.id);
+      el.className = 'code-chip' + (isHit ? ' d' : '') + (lIds.has(b.id) ? ' l' : '');
+      el.textContent = countryCode(b.n);
+      el.title = `${d[0]}: ${b.n} (${countryCode(b.n)})${canManualTap ? ' - タップで手動表示' : ''}`;
+      el.addEventListener('click', async () => {
+        if(canManualTap){
+          await handleManualChipToggle(b, false);
+        } else {
+          showFlagPeek(b);
+        }
+      });
+      grid.appendChild(el);
+    });
+    board.appendChild(pn);
+  });
+  $('#cnt').textContent = drawn.length;
+  $('#tot').textContent = B.length;
   renderPrizes();
   renderBingoLogs();
+  renderOnlineCount();
+  updateColorBadge();
   enforceAuthState();
-  const board = $('#board');
-  board.innerHTML = D.map((d, k) => {
-    const items = B.filter(b => b.k === k);
-    const hitCount = items.filter(b => s.has(b.id)).length;
-    return `<div class="pn${hitCount ? ' has-hit' : ''}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}"><h3><span>${d[0]}</span><span>${hitCount}/${items.length}</span></h3><div class="code-grid">${items.map(b => `<button type="button" class="code-chip${s.has(b.id) ? ' d' : ''}${b.id === last ? ' l' : ''}" data-bid="${b.id}" title="${escapeHtml(b.n)} (${escapeHtml(d[0])})">${countryCode(b.n)}</button>`).join('')}</div></div>`;
-  }).join('');
 }
 
-$('#board').addEventListener('click', (e) => {
-  const chip = e.target.closest('.code-chip');
-  if(!chip) return;
-  const item = byId[chip.dataset.bid];
-  if(!item) return;
-  if(manualMode){
-    handleManualChipToggle(item);
-    return;
+function initStaticIcons(){
+  const sNinjas = $('#startNinjas');
+  if(sNinjas){
+    sNinjas.innerHTML = D.map((d,i)=>ninja(d[2],56,i)).join('');
   }
-  showFlagPeek(item);
-});
+  const peekL = $('#bgPeekLeft');
+  const peekR = $('#bgPeekRight');
+  if(peekL) peekL.innerHTML = ninja('#fb7185', 84, 3);
+  if(peekR) peekR.innerHTML = ninja('#38bdf8', 84, 0);
 
-let secretTapCount = 0;
-let secretTapTimer = null;
-$('#titleSecretTrigger').addEventListener('click', () => {
-  secretTapCount++;
-  clearTimeout(secretTapTimer);
-  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
-  if(secretTapCount >= 5){
-    secretTapCount = 0;
-    setManualMode(!manualMode);
-    playTone(manualMode ? 880 : 440, 'triangle', 0.16, 0, 0.16, manualMode ? 1320 : 330);
+  const trL = $('#bgTrainTopLeft');
+  const trR = $('#bgTrainTopRight');
+  const shTrain = $('#bgShurikenTrain');
+  if(trL) trL.innerHTML = `<div style="display:flex;align-items:center;gap:2px">${ninja('#facc15',44,1)}${ninja('#34d399',44,2)}</div>`;
+  if(trR) trR.innerHTML = `<div style="display:flex;align-items:center;gap:2px">${ninja('#fb7185',44,0)}${ninja('#38bdf8',44,3)}</div>`;
+  if(shTrain) shTrain.innerHTML = star('#fde047', 38);
+
+  const bgLayer = $('#ninjaBgLayer');
+  if(bgLayer){
+    const floatSpecs = [
+      { left:'8%',  dur:'6.8s', delay:'0s',   html:star('#fde047', 26) },
+      { left:'24%', dur:'8.2s', delay:'1.4s', html:kunaiSvg(28) },
+      { left:'42%', dur:'7.4s', delay:'2.6s', html:sakuraPetal(24) },
+      { left:'63%', dur:'8.8s', delay:'0.8s', html:star('#fb7185', 24) },
+      { left:'78%', dur:'7.1s', delay:'2.1s', html:kunaiSvg(26) },
+      { left:'90%', dur:'8.5s', delay:'3.2s', html:sakuraPetal(24) }
+    ];
+    floatSpecs.forEach(sp => {
+      const d = document.createElement('div');
+      d.className = 'bg-float-item';
+      d.style.left = sp.left;
+      d.style.setProperty('--dur', sp.dur);
+      d.style.animationDelay = sp.delay;
+      d.innerHTML = sp.html;
+      bgLayer.appendChild(d);
+    });
   }
-});
 
-$('#exitManualBtn').onclick = () => setManualMode(false);
-$('#manualModeToggle').onchange = (e) => setManualMode(!!e.target.checked);
-$('#viewerManualModeToggle').onchange = (e) => setManualMode(!!e.target.checked);
-$('#loginManualFallbackBtn').onclick = () => {
-  setManualMode(true);
-  playTone(880, 'triangle', 0.16, 0, 0.16, 1320);
-};
+  if($('#cgBtnIcon')) $('#cgBtnIcon').innerHTML = star('#ffffff', 18);
+  if($('#thanksBtnIcon')) $('#thanksBtnIcon').innerHTML = rainbowPrism(20);
+  if($('#viewerThanksBtnIcon')) $('#viewerThanksBtnIcon').innerHTML = rainbowPrism(18);
+  if($('#rIcon0')) $('#rIcon0').innerHTML = cuteHeartBtnSvg(20);
+  if($('#rIcon1')) $('#rIcon1').innerHTML = cuteSmileBtnSvg(20);
+  if($('#rIcon2')) $('#rIcon2').innerHTML = cuteClapBtnSvg(20);
+}
+
+initStaticIcons();
 
 $('#go').onclick = draw;
 $('#cg').onclick = async () => {
   if(busy || !await requireHostAuth()) return;
   await unlockAudio(false);
+  const currentDrawnTotal = drawn.length;
+  const totalP = getTotalPrizeCapacity();
+  const usedPrizeName = decrementOnePrizeOnBingo();
+  renderPrizes();
+
   const nextCg = cg + 1;
-  const winnerOrder = bingoLogs.length + 1;
-  const chosenParty = pickNextPartyPattern();
-  const nowStr = formatBingoTimestamp(new Date());
-  const activePrize = prizes.find(p => p.qty > 0);
-  const nextLogs = normalizeBingoLogs([
-    {
-      id: `b_${Date.now()}_${nextCg}`,
-      time: nowStr,
-      prize: activePrize ? activePrize.name : '',
-      drawnCount: drawn.length,
-      winnerOrder
-    },
-    ...bingoLogs
-  ]);
-  bingoLogs = nextLogs;
-  renderBingoLogs();
   cg = nextCg;
   pickedPartyKindForCg = '';
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  celebrate(skipMode, chosenParty.id, winnerOrder);
-  await push({ cg: { n: nextCg, skip: skipMode, pId: chosenParty.id, order: winnerOrder }, partyCheer: { coin: 0, medal: 0, trophy: 0 }, bingoLogs: nextLogs });
+
+  const denom = Math.max(totalP, nextCg);
+  const newLog = {
+    id: `b_${Date.now()}_${nextCg}`,
+    time: formatBingoTimestamp(new Date()),
+    prize: usedPrizeName || (prizes[0]?.name || ''),
+    drawnCount: currentDrawnTotal,
+    winnerOrder: nextCg,
+    totalPrizes: totalP > 0 ? denom : 0
+  };
+  bingoLogs = [newLog, ...bingoLogs].slice(0, 100);
+  renderBingoLogs();
+
+  const pat = pickNextPartyPattern();
+  const noAnim = isNoAnimActive();
+  const snap = buildStateSnapshot({
+    cg: { n: nextCg, skip: noAnim, pId: pat.id, order: nextCg, totalPrizes: totalP > 0 ? denom : 0 },
+    partyCheer: { coin: 0, medal: 0, trophy: 0 }
+  });
+  saveLocalState(snap);
+  await writeRoomState(snap, manualMode);
+  celebrate(noAnim, pat.id, nextCg, totalP > 0 ? denom : 0);
 };
 
 $('#thanksBtn').onclick = async () => {
@@ -3947,8 +4012,9 @@ $('#thanksBtn').onclick = async () => {
   thanksSeq = nextThanks;
   thanksUnlockedByHost = true;
   enforceAuthState();
-  celebrateThanks(skipMode);
-  await push({ thanks: { n: nextThanks, skip: skipMode, unlocked: true } });
+  const noAnim = isNoAnimActive();
+  await push({ thanks: { n: nextThanks, skip: noAnim, unlocked: true } });
+  celebrateThanks(noAnim);
 };
 
 $('#viewerThanksBtn').onclick = async () => {
@@ -3957,64 +4023,180 @@ $('#viewerThanksBtn').onclick = async () => {
   celebrateThanks(isNoAnimActive());
 };
 
-$('#gear').onclick = async () => {
-  if(busy || !await requireHostAuth()) return;
-  renderPrizes();
-  renderBingoLogs();
-  $('#ov').classList.add('open');
-};
-$('#closeOv').onclick = () => $('#ov').classList.remove('open');
-$('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open'); };
-
-$('#viewerGear').onclick = () => {
-  const vs = $('#viewerSoundToggle');
-  const vn = $('#viewerNoAnimToggle');
-  const vm = $('#viewerManualModeToggle');
-  if(vs) vs.checked = soundEnabled;
-  if(vn) vn.checked = skipMode;
-  if(vm) vm.checked = manualMode;
-  $('#viewerOv').classList.add('open');
-};
-$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
-$('#viewerOv').onclick = e => { if(e.target === $('#viewerOv')) $('#viewerOv').classList.remove('open'); };
-
-$('#viewerSoundToggle').onchange = async (e) => {
-  soundEnabled = !!e.target.checked;
-  const hs = $('#hostSoundToggle');
-  if(hs) hs.checked = soundEnabled;
-  if(soundEnabled){
-    await unlockAudio(true);
-    if($('#party')?.classList.contains('on')) startBgm('celebrate');
-    else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-  } else {
-    stopBgm();
+$('#thanksMainStage').addEventListener('pointerdown', handleSurpriseTouch);
+$('#thanksCloseHomeBtn').onclick = (e) => {
+  e.stopPropagation();
+  closeThanksParty();
+  if(!HOST && window.__openStartScreen){
+    window.__openStartScreen();
   }
 };
 
-$('#viewerNoAnimToggle').onchange = (e) => {
-  skipMode = !!e.target.checked;
-  const sk = $('#skipAnim');
-  if(sk) sk.checked = skipMode;
-  if(skipMode) stopBgm();
+$('#hostHomeBtn').onclick = () => {
+  closeParty();
+  closeThanksParty();
+  if(window.__openStartScreen){
+    window.__openStartScreen();
+  }
+};
+$('#viewerHomeBtn').onclick = () => {
+  closeParty();
+  closeThanksParty();
+  if(window.__openStartScreen){
+    window.__openStartScreen();
+  }
+};
+
+$('#gear').onclick = async () => {
+  if(!await requireHostAuth()) return;
+  renderPrizes();
+  renderBingoLogs();
+  if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+  $('#ov').classList.add('open');
+};
+$('#closeOv').onclick = () => $('#ov').classList.remove('open');
+$('#ov').onclick = e => { if(e.target === $('#ov')) $('#ov').classList.remove('open') };
+
+$('#manualModeToggle').onchange = (e) => {
+  setManualMode(!!e.target.checked, true);
+};
+$('#viewerManualModeToggle').onchange = (e) => {
+  setManualMode(!!e.target.checked, true);
+  $('#viewerOv').classList.remove('open');
+};
+$('#exitManualBtn').onclick = () => {
+  setManualMode(false, true);
+};
+$('#loginManualFallbackBtn').onclick = () => {
+  setManualMode(true, false);
+  const loginOv = $('#login');
+  if(loginOv){
+    loginOv.classList.remove('open');
+    loginOv.style.display = 'none';
+    loginOv.style.pointerEvents = 'none';
+  }
+};
+
+let secretTapCount = 0;
+let secretTapTimer = null;
+$('#titleSecretTrigger').addEventListener('click', () => {
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    setManualMode(!manualMode, true);
+  }
+});
+
+$('#viewerGear').onclick = () => {
+  if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+  $('#viewerOv').classList.add('open');
+};
+$('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
+$('#viewerOv').onclick = e => { if(e.target === $('#viewerOv')) $('#viewerOv').classList.remove('open') };
+
+$('#viewerSoundToggle').onchange = async (e) => {
+  soundEnabled = !!e.target.checked;
+  if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
+  if(!soundEnabled){
+    stopBgm();
+  } else {
+    await unlockAudio(true);
+    if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    else if($('#party')?.classList.contains('on')) startBgm('celebrate');
+  }
 };
 
 $('#hostSoundToggle').onchange = async (e) => {
   soundEnabled = !!e.target.checked;
-  const vs = $('#viewerSoundToggle');
-  if(vs) vs.checked = soundEnabled;
-  if(soundEnabled){
-    await unlockAudio(true);
-    if($('#party')?.classList.contains('on')) startBgm('celebrate');
-    else if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
-  } else {
+  if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
+  if(!soundEnabled){
     stopBgm();
+  } else {
+    await unlockAudio(true);
+    if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    else if($('#party')?.classList.contains('on')) startBgm('celebrate');
   }
 };
 
+$('#viewerNoAnimToggle').onchange = (e) => {
+  if(e.target.checked){
+    fx.innerHTML = '';
+  }
+};
+
+document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
+  btn.onclick = () => {
+    const idx = Number(btn.dataset.r);
+    submitViewerReaction(idx);
+  };
+});
+$('#reachBtn').onclick = toggleViewerReach;
+
+document.querySelectorAll('#partyChoiceBar .party-choice-btn').forEach(btn => {
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    submitPartyChoice(btn.dataset.kind);
+  };
+});
+
+$('#colorModes').onclick = async e => {
+  if(!await requireHostAuth()) return;
+  const b = e.target.closest('button'); if(!b) return;
+  colorMode = b.dataset.c;
+  $('#colorModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  updateColorBadge();
+};
+
 $('#allowEarlyThanksToggle').onchange = async (e) => {
-  if(!await requireHostAuth()){ e.target.checked = allowEarlyThanks; return; }
+  if(!await requireHostAuth()) return;
   allowEarlyThanks = !!e.target.checked;
   enforceAuthState();
+};
+
+$('#prizeAddBtn').onclick = async () => {
+  if(!await requireHostAuth()) return;
+  const nameEl = $('#prizeNameInput');
+  const qtyEl = $('#prizeQtyInput');
+  const name = (nameEl.value || '').trim();
+  const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+  if(!name){ nameEl.focus(); return; }
+  const existing = prizes.find(p => p.name === name);
+  if(existing){
+    existing.qty += qty;
+  } else {
+    prizes.push({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, qty });
+  }
+  nameEl.value = '';
+  qtyEl.value = '10';
+  renderPrizes();
+  await syncPrizesState();
+};
+
+$('#prizeForm').onsubmit = e => {
+  e.preventDefault();
+  $('#prizeAddBtn').click();
+};
+
+$('#prizeList').onclick = async e => {
+  if(!await requireHostAuth()) return;
+  const row = e.target.closest('.prize-row');
+  if(!row) return;
+  const idx = Number(row.dataset.idx);
+  if(Number.isNaN(idx) || !prizes[idx]) return;
+
+  if(e.target.closest('.p-inc')){
+    prizes[idx].qty += 1;
+  } else if(e.target.closest('.p-dec')){
+    prizes[idx].qty = Math.max(0, prizes[idx].qty - 1);
+  } else if(e.target.closest('.p-del')){
+    prizes.splice(idx, 1);
+  } else {
+    return;
+  }
+  renderPrizes();
+  await syncPrizesState();
 };
 
 $('#copyBingoLogBtn').onclick = async () => {
@@ -4022,11 +4204,15 @@ $('#copyBingoLogBtn').onclick = async () => {
   const text = bingoLogs
     .slice()
     .reverse()
-    .map((x, idx) => `${x.winnerOrder || (idx + 1)}人目: ${x.time}${x.prize ? ` / ${x.prize}` : ''}${x.drawnCount ? ` (${x.drawnCount}マス目)` : ''}`)
+    .map((item, idx) => {
+      const denom = Number(item.totalPrizes) || 0;
+      const orderStr = denom > 0 ? `${idx+1}/${denom}人目` : `${idx+1}人目`;
+      return `${orderStr} | ${item.time}${item.prize ? ' | ' + item.prize : ''}${item.drawnCount ? ' | ' + item.drawnCount + 'マス目' : ''}`;
+    })
     .join('\n');
   try{
     await navigator.clipboard.writeText(text);
-    $('#copyBingoLogBtn').textContent = 'コピー済！';
+    $('#copyBingoLogBtn').textContent = 'コピー完了！';
     setTimeout(() => { $('#copyBingoLogBtn').textContent = 'ログをコピー'; }, 1200);
   }catch(_){}
 };
@@ -4035,138 +4221,145 @@ $('#clearBingoLogBtn').onclick = async () => {
   if(!await requireHostAuth()) return;
   bingoLogs = [];
   renderBingoLogs();
-  await syncPrizesState();
-};
-
-$('#prizeAddBtn').onclick = async () => {
-  if(!await requireHostAuth()) return;
-  const nameEl = $('#prizeNameInput');
-  const qtyEl = $('#prizeQtyInput');
-  const name = (nameEl?.value || '').trim();
-  const qty = Math.max(0, parseInt(qtyEl?.value || '0', 10) || 0);
-  if(!name) return;
-  prizes.push({ id: `p_${Date.now()}_${Math.random().toString(36).slice(2,6)}`, name, qty });
-  if(nameEl) nameEl.value = '';
-  if(qtyEl) qtyEl.value = '5';
-  renderPrizes();
-  enforceAuthState();
-  await syncPrizesState();
-};
-
-$('#prizeForm').onsubmit = (e) => {
-  e.preventDefault();
-  $('#prizeAddBtn').click();
-};
-
-$('#prizeList').onclick = async (e) => {
-  if(!await requireHostAuth()) return;
-  const row = e.target.closest('.prize-row');
-  if(!row) return;
-  const idx = Number(row.dataset.idx);
-  if(!Number.isInteger(idx) || !prizes[idx]) return;
-  if(e.target.classList.contains('p-inc')){
-    prizes[idx].qty = Math.min(999, (prizes[idx].qty || 0) + 1);
-  } else if(e.target.classList.contains('p-dec')){
-    prizes[idx].qty = Math.max(0, (prizes[idx].qty || 0) - 1);
-  } else if(e.target.classList.contains('p-del')){
-    prizes.splice(idx, 1);
-  } else {
-    return;
-  }
-  renderPrizes();
-  enforceAuthState();
-  await syncPrizesState();
-};
-
-$('#colorModes').onclick = e => {
-  const b = e.target.closest('button'); if(!b) return;
-  colorMode = b.dataset.c || 'all';
-  $('#colorModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  updateColorBadge();
+  await push({ bingoLogs: [] });
 };
 
 $('#skipAnim').onchange = async e => {
-  if(!await requireHostAuth()){ e.target.checked = skipMode; return; }
-  skipMode = !!e.target.checked;
-  const vn = $('#viewerNoAnimToggle');
-  if(vn) vn.checked = skipMode;
-  if(skipMode) stopBgm();
+  if(!await requireHostAuth()) return;
+  skipMode = e.target.checked;
+  if(skipMode){
+    fx.innerHTML = '';
+  }
   await push({ skip: skipMode });
 };
 
 $('#reset').onclick = async () => {
-  if(busy || !drawn.length || !await requireHostAuth()) return;
+  if(busy || !await requireHostAuth()) return;
   $('#resetConfirmOv').classList.add('open');
 };
 $('#cancelResetBtn').onclick = () => $('#resetConfirmOv').classList.remove('open');
-$('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) $('#resetConfirmOv').classList.remove('open'); };
 $('#confirmResetBtn').onclick = async () => {
   $('#resetConfirmOv').classList.remove('open');
   if(busy || !await requireHostAuth()) return;
-  closeParty(); closeThanksParty(); drawn = []; seq = 0; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false; pending = null;
+  closeParty();
+  closeThanksParty();
+  drawn = []; pending = null; cg = 0; thanksSeq = 0; thanksUnlockedByHost = false;
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
   pickedReactionForSeq = -1;
-  reachMap = {};
   isMyReach = false;
+  reachMap = {};
   updateReachButtonUi();
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
   pickedPartyKindForCg = '';
   usedPatternIds = []; usedIntroIds = []; usedPartyIds = [];
-  card.style.display = 'none'; idle.style.display = 'flex'; fx.innerHTML = ''; render();
-  await writeRoomState(normalizeState({ drawn:[], seq:0, ball:null, anim:null, skip:skipMode, cg:{n:0,skip:skipMode,pId:null,order:1}, thanks:{n:0,skip:skipMode,unlocked:false}, prizes, bingoLogs, reactions:{s0:0,s1:0,s2:0}, reachMap:{}, partyCheer:{coin:0,medal:0,trophy:0}, presence:presenceMap, usedPatterns:[], usedIntro:[], usedParty:[] }));
+  card.style.display = 'none'; idle.style.display = 'flex'; fx.innerHTML = '';
+  render();
+  const nextSeq = seq + 1;
+  seq = nextSeq;
+  await push({
+    drawn: [],
+    seq: nextSeq,
+    ball: null,
+    anim: null,
+    skip: skipMode,
+    manualMode,
+    cg: { n: 0, skip: skipMode, pId: null, order: 1, totalPrizes: getTotalPrizeCapacity() },
+    thanks: { n: 0, skip: skipMode, unlocked: false },
+    reactions: { s0: 0, s1: 0, s2: 0 },
+    reachMap: {},
+    partyCheer: { coin: 0, medal: 0, trophy: 0 },
+    usedPatterns: [],
+    usedIntro: [],
+    usedParty: []
+  });
 };
+$('#resetConfirmOv').onclick = e => { if(e.target === $('#resetConfirmOv')) $('#resetConfirmOv').classList.remove('open') };
 
 $('#partyCloseBtn').onclick = () => closeParty();
-$('#thanksCloseHomeBtn').onclick = () => closeOverlayToHome();
-$('#viewerHomeBtn').onclick = () => closeOverlayToHome();
-$('#hostHomeBtn').onclick = () => closeParty();
-$('#thanksMainStage').addEventListener('click', handleSurpriseTouch);
 
-document.querySelectorAll('#reactionDock .reaction-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const idx = Number(btn.dataset.r);
-    submitViewerReaction(idx);
-  });
-});
-
-const reachBtnEl = $('#reachBtn');
-if(reachBtnEl){
-  reachBtnEl.addEventListener('click', toggleViewerReach);
+function applyLocalFallbackOnStart(){
+  const local = loadLocalState();
+  if(local){
+    presenceMap = mergePresence(presenceMap, { ...(local.presence || {}), [myClientId]: Date.now() }, Date.now());
+    reachMap = normalizeReachMap(local.reachMap, presenceMap);
+    isMyReach = !!reachMap[myClientId];
+    updateReachButtonUi();
+    renderOnlineCount();
+    drawn = (local.drawn || []).map(i => byId[i]).filter(Boolean);
+    seq = local.seq || 0;
+    cg = local.cg?.n || 0;
+    thanksSeq = local.thanks?.n || 0;
+    thanksUnlockedByHost = !!local.thanks?.unlocked;
+    prizes = local.prizes || [];
+    bingoLogs = local.bingoLogs || [];
+    reactions = normalizeReactions(local.reactions);
+    lastRenderedReactions = { ...reactions };
+    partyCheer = normalizePartyCheer(local.partyCheer);
+    lastRenderedPartyCheer = { ...partyCheer };
+    usedPatternIds = local.usedPatterns || [];
+    usedIntroIds = local.usedIntro || [];
+    usedPartyIds = local.usedParty || [];
+    if(!HOST && !manualParam && typeof local.manualMode === 'boolean'){
+      manualMode = local.manualMode;
+      window.__MANUAL_MODE = manualMode;
+      document.body.classList.toggle('manual-mode', manualMode);
+      if($('#manualModeToggle')) $('#manualModeToggle').checked = manualMode;
+      if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = manualMode;
+    }
+    if(drawn.length){
+      idle.style.display = 'none';
+      reveal(drawn[drawn.length - 1], true);
+    }
+  } else {
+    presenceMap = { [myClientId]: Date.now() };
+    renderOnlineCount();
+  }
+  render();
 }
 
-document.querySelectorAll('#partyChoiceBar .party-choice-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    submitPartyChoice(btn.dataset.kind);
-  });
-});
-
-function startRealtime(){
-  const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
-  const docChannel = `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
-  try{
-    const sub = client.subscribe([channel, docChannel], res => {
-      if(res && res.payload) applyRow(res.payload);
-    });
-    if(sub && typeof sub.catch === 'function') sub.catch(()=>{});
-  }catch(_){}
-
+function startPollingBackup(realtimeClient){
   setInterval(async () => {
-    if(manualMode) return;
+    if(!store) return;
+    if(HOST && !isHostAuthenticated() && !manualMode) return;
     try{
       const row = await readRoomRow();
-      if(row && row.data) applyRow(row);
+      applyRow(row);
     }catch(_){}
-    renderOnlineCount(Date.now());
-  }, 2500);
+  }, 1800);
 
   setInterval(() => {
-    sendPresenceHeartbeat(false);
-  }, 40000);
+    sendPresenceHeartbeat(false).catch(()=>{});
+  }, 35000);
+
+  window.addEventListener('focus', () => {
+    sendPresenceHeartbeat(false).catch(()=>{});
+  });
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'visible'){
+      sendPresenceHeartbeat(true).catch(()=>{});
+    } else if(pendingReactionDelta.s0 || pendingReactionDelta.s1 || pendingReactionDelta.s2 || pendingReachUpdate !== null){
+      flushReactionAndReachBatch().catch(()=>{});
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if(pendingReactionDelta.s0 || pendingReactionDelta.s1 || pendingReactionDelta.s2 || pendingReachUpdate !== null){
+      flushReactionAndReachBatch().catch(()=>{});
+    }
+  });
+
+  if(realtimeClient && typeof realtimeClient.subscribe === 'function'){
+    const channel = `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows`;
+    try{
+      realtimeClient.subscribe(channel, (res) => {
+        if(res && res.payload) applyRow(res.payload);
+      });
+    }catch(_){}
+  }
 }
 
-async function initAppwrite(existingClient, existingAccount, existingAppwrite){
+async function initAppwrite(existingClient = null, existingAccount = null, existingAppwrite = null){
   try{
     const appwrite = existingAppwrite || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
     client = existingClient || new appwrite.Client()
@@ -4177,126 +4370,73 @@ async function initAppwrite(existingClient, existingAccount, existingAppwrite){
     if(appwrite.TablesDB){
       store = new appwrite.TablesDB(client);
       useTables = true;
-    } else if(appwrite.Databases){
+    } else {
       store = new appwrite.Databases(client);
       useTables = false;
-    } else {
-      throw new Error('Appwrite DB SDK not found');
     }
 
     if(HOST){
       await verifyActiveHostSession();
-      if(!isHostAuthenticated()){
-        st('ログイン待ち');
+      if(!isHostAuthenticated() && !manualMode){
+        st('未認証');
         return;
       }
-      st(manualMode ? '裏技マニュアル' : '接続中...');
+      st(manualMode ? 'マニュアル' : '運営');
     } else {
       isHost = false;
-      window.__HOST_AUTH_STATE = 'locked';
       enforceAuthState();
       setViewerSyncText('同期中');
     }
 
+    first = true;
     try{
       const row = await readRoomRow();
-      if(row && row.data){
-        applyRow(row);
-      } else if(HOST && isHostAuthenticated()){
-        const local = loadLocalState();
-        if(local && ((local.drawn && local.drawn.length) || (local.prizes && local.prizes.length) || (local.bingoLogs && local.bingoLogs.length))){
-          restore(local);
-          await writeRoomState(local);
-        }
-      }
-    }catch(e){
-      const msg = String(e?.message || e?.code || '');
-      if(msg.includes('not found') || msg.includes('404')){
-        if(HOST && isHostAuthenticated()){
-          const local = loadLocalState();
-          await writeRoomState(local || buildStateSnapshot());
-        }
-      } else {
-        if(!HOST) setViewerSyncText('同期中');
-      }
+      applyRow(row);
+    }catch(_){
+      hasRow = false;
+      if(!HOST) setViewerSyncText('待機中');
     }
+    first = false;
 
     await sendPresenceHeartbeat(true);
-
-    if(HOST && isHostAuthenticated()){
-      st(manualMode ? '裏技マニュアル' : '運営');
-    } else if(!HOST){
-      setViewerSyncText('同期中');
-    }
-    enforceAuthState();
-    startRealtime();
+    startPollingBackup(client);
+    if(window.__showErr) window.__showErr('');
   }catch(e){
     if(HOST){
-      await verifyActiveHostSession();
-      st(manualMode ? '裏技マニュアル' : '未認証');
+      if(!manualMode){
+        isHost = false;
+        window.__HOST_AUTH_STATE = 'locked';
+        if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
+        enforceAuthState();
+        st('未認証');
+      } else {
+        st('マニュアル');
+      }
     } else {
-      setViewerSyncText('オフライン待機');
+      setViewerSyncText('オフライン表示');
     }
   }
 }
 
 window.__onHostLoginSuccess = async function(authedClient, authedAccount, appwriteMod){
-  window.__HOST_AUTH_STATE = 'authenticated';
   isHost = true;
-  document.body.classList.add('authed');
-  const loginOv = document.getElementById('login');
-  if(loginOv){
-    loginOv.classList.remove('open');
-    loginOv.style.display = 'none';
-    loginOv.style.pointerEvents = 'none';
-  }
+  window.__HOST_AUTH_STATE = 'authenticated';
   enforceAuthState();
   await initAppwrite(authedClient, authedAccount, appwriteMod);
 };
 
-initIcons();
-initStartScreen();
-const initialLocal = loadLocalState();
-if(initialLocal){
-  drawn = (initialLocal.drawn || []).map(i => byId[i]).filter(Boolean);
-  seq = initialLocal.seq || 0;
-  cg = initialLocal.cg?.n || 0;
-  thanksSeq = initialLocal.thanks?.n || 0;
-  thanksUnlockedByHost = !!initialLocal.thanks?.unlocked;
-  prizes = initialLocal.prizes || [];
-  bingoLogs = initialLocal.bingoLogs || [];
-  presenceMap = mergePresence(presenceMap, initialLocal.presence, Date.now());
-  reachMap = normalizeReachMap(initialLocal.reachMap, presenceMap, Date.now());
-  isMyReach = !!reachMap[myClientId];
-  updateReachButtonUi();
-  reactions = normalizeReactions(initialLocal.reactions);
-  lastRenderedReactions = { ...reactions };
-  partyCheer = normalizePartyCheer(initialLocal.partyCheer);
-  lastRenderedPartyCheer = { ...partyCheer };
-  usedPatternIds = initialLocal.usedPatterns || [];
-  usedIntroIds = initialLocal.usedIntro || [];
-  usedPartyIds = initialLocal.usedParty || [];
-  if(drawn.length){
-    idle.style.display = 'none';
-    reveal(drawn[drawn.length - 1], true);
-  }
+applyLocalFallbackOnStart();
+if(manualMode){
+  document.body.classList.add('manual-mode');
+  if($('#manualModeToggle')) $('#manualModeToggle').checked = true;
+  if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = true;
 }
-presenceMap = mergePresence(presenceMap, { [myClientId]: Date.now() }, Date.now());
-render();
-updatePartyChoiceUi();
-
-document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible'){
-    sendPresenceHeartbeat(true);
-  }
-});
-
-if(HOST){
-  verifyActiveHostSession().then(ok => {
-    if(ok) initAppwrite();
-  });
-} else {
+if(!HOST){
   initAppwrite();
+} else {
+  verifyActiveHostSession().then(ok => {
+    if(ok || manualMode) initAppwrite();
+  });
 }
 </script>
 </body>

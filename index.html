@@ -1,1249 +1,633 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NINJA BINGO</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%2338bdf8%22 stroke=%22%23ffffff%22 stroke-width=%226%22/><path d=%22M50 14L58 42L86 50L58 58L50 86L42 58L14 50L42 42Z%22 fill=%22%23fde047%22 stroke=%22%231e293b%22 stroke-width=%223%22/></svg>">
-<script>
-(function detectPlatform(){
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isAndroid = /Android/i.test(ua);
-  const os = isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop');
-  document.documentElement.setAttribute('data-os', os);
-})();
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ニンジャビンゴ</title>
+<script src="./config.js"></script>
 <style>
+*{box-sizing:border-box}
 :root{
+  --bg:#eef6ff;
+  --bg-grad:radial-gradient(circle at 20% 10%, #ffffff 0%, #e6f2ff 52%, #d8ecff 100%);
   --panel:#ffffff;
-  --panel-sub:#f0f9ff;
-  --ink:#27272a;
+  --ink:#1e293b;
   --mut:#64748b;
-  --gold:#fbbf24;
-  --line:#bae6fd;
-  --stext:#ffffff;
-  --board-gap:4px;
-  --pn-pad:5px 6px;
-  --chip-h:20px;
-  --chip-fs:.66rem;
-  color-scheme:light;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  --line:#cbd5e1;
+  --accent:#2563eb;
+  --accent2:#0ea5e9;
+  --ok:#16a34a;
+  --warn:#d97706;
+  --bad:#dc2626;
+  --r:18px;
 }
-html[data-os="ios"]{
-  --board-gap:4px;
-  --pn-pad:4px 6px;
-  --chip-h:19px;
-  --chip-fs:.65rem;
-}
-html[data-os="android"]{
-  --board-gap:5px;
-  --pn-pad:5px 6px;
-  --chip-h:21px;
-  --chip-fs:.68rem;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --panel:#1f2d52;
-    --panel-sub:#263763;
-    --ink:#f8fafc;
-    --mut:#cbd5e1;
-    --line:#3b4f82;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --panel:#1f2d52;
-  --panel-sub:#263763;
-  --ink:#f8fafc;
-  --mut:#cbd5e1;
-  --line:#3b4f82;
-  color-scheme:dark;
-}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg-grad);color:var(--ink)}
+body{padding:14px 16px 84px;position:relative;overflow-x:hidden}
 
-body{
-  background:
-    radial-gradient(circle at 14% 10%, rgba(255,255,255,.85) 0 36px, transparent 38px),
-    radial-gradient(circle at 86% 12%, rgba(254,240,138,.65) 0 34px, transparent 36px),
-    linear-gradient(180deg, #bae6fd 0%, #e0f2fe 50%, #fef9c3 100%);
-  color:var(--ink);
-  font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Yu Gothic",Meiryo,sans-serif;
-  max-width:780px;
-  width:100%;
-  margin:0 auto;
-  padding:4px 7px calc(4px + env(safe-area-inset-bottom, 0px));
-  min-height:100dvh;
-  height:100dvh;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:4px;
-  overflow-x:hidden;
+/* 背景の浮遊アイテム＆忍者のぞき */
+.ninja-bg-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg-float-item{position:absolute;top:-40px;opacity:.45;animation:bgFloatDown var(--dur,9s) linear infinite}
+@keyframes bgFloatDown{
+  0%{transform:translateY(-40px) rotate(0deg) scale(.85);opacity:0}
+  15%{opacity:.48}
+  85%{opacity:.48}
+  100%{transform:translateY(105vh) rotate(360deg) scale(1.05);opacity:0}
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) body{
-    background:
-      radial-gradient(circle at 15% 12%, rgba(244,114,182,.22) 0 38px, transparent 40px),
-      radial-gradient(circle at 85% 15%, rgba(250,204,21,.22) 0 34px, transparent 36px),
-      linear-gradient(180deg, #172554 0%, #1e1b4b 100%);
-  }
-}
+.bg-peek{position:fixed;bottom:-8px;z-index:1;pointer-events:none;opacity:.92;filter:drop-shadow(0 8px 16px rgba(15,23,42,.18))}
+.bg-peek.left{left:8px;animation:peekBobLeft 3.4s ease-in-out infinite}
+.bg-peek.right{right:8px;animation:peekBobRight 3.8s ease-in-out infinite}
+@keyframes peekBobLeft{0%,100%{transform:translateY(6px) rotate(-5deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes peekBobRight{0%,100%{transform:translateY(6px) rotate(5deg)}50%{transform:translateY(-4px) rotate(-4deg)}}
 
-#startScreen{
-  position:fixed;
-  inset:0;
-  z-index:500;
-  display:none;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  text-align:center;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 82% 18%, rgba(254,240,138,.45) 0 58px, rgba(254,240,138,.12) 95px, transparent 130px),
-    radial-gradient(circle at 18% 22%, rgba(56,189,248,.25) 0 90px, transparent 140px),
-    linear-gradient(180deg, #0f172a 0%, #1e1b4b 52%, #312e81 100%);
-}
-body.home-mode #startScreen{display:flex}
-#startScreen.hide{display:none!important;pointer-events:none!important}
+.bg-train-top{position:fixed;top:4px;z-index:1;pointer-events:none;display:flex;align-items:center;gap:6px;opacity:.88;filter:drop-shadow(0 4px 10px rgba(15,23,42,.14))}
+.bg-train-top.left{left:12px;animation:trainWiggleL 3.2s ease-in-out infinite}
+.bg-train-top.right{right:12px;animation:trainWiggleR 3.5s ease-in-out infinite}
+@keyframes trainWiggleL{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(3px) rotate(3deg)}}
+@keyframes trainWiggleR{0%,100%{transform:translateY(0) rotate(3deg)}50%{transform:translateY(3px) rotate(-3deg)}}
 
-.ninja-bg-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:500}
-.bg-roof{position:absolute;left:-6%;right:-6%;top:-6px;height:96px;opacity:.92}
-.bg-bamboo-left{position:absolute;left:-10px;bottom:0;height:62vh;max-height:420px;opacity:.85}
-.bg-bamboo-right{position:absolute;right:-10px;bottom:0;height:62vh;max-height:420px;transform:scaleX(-1);opacity:.85}
-.bg-ground{position:absolute;left:-8%;right:-8%;bottom:-18px;height:82px;background:linear-gradient(180deg, #1e293b 0%, #090d16 100%);border-top:3px solid rgba(148,163,184,.35);border-radius:50% 50% 0 0}
+/* スタート画面 */
+.start-screen{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 25%, #ffffff 0%, #e0f2fe 55%, #bae6fd 100%)}
+.start-screen.open{display:flex}
+.start-card{position:relative;z-index:2;width:min(440px,94vw);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:3px solid #ffffff;border-radius:28px;padding:28px 22px 24px;text-align:center;box-shadow:0 22px 50px rgba(30,64,175,.18)}
+.start-badge{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;border-radius:999px;padding:5px 14px;font-size:.78rem;font-weight:900;letter-spacing:.04em}
+.start-title{margin:12px 0 6px;font-size:1.85rem;font-weight:900;color:#0f172a;letter-spacing:.02em}
+.start-sub{margin:0 0 18px;font-size:.9rem;color:#475569;font-weight:700;line-height:1.5}
+.start-ninjas{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:6px 0 22px;min-height:74px}
+.start-ninjas > span{animation:startNinjaHop 1.5s ease-in-out infinite}
+.start-ninjas > span:nth-child(2){animation-delay:.18s}
+.start-ninjas > span:nth-child(3){animation-delay:.36s}
+.start-ninjas > span:nth-child(4){animation-delay:.54s}
+@keyframes startNinjaHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.start-enter-btn{width:100%;border:0;border-radius:999px;padding:15px 24px;font-size:1.12rem;font-weight:900;color:#ffffff;background:linear-gradient(135deg,#2563eb,#0ea5e9);box-shadow:0 10px 24px rgba(37,99,235,.35);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.start-enter-btn:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(37,99,235,.42)}
+.start-enter-btn:active{transform:translateY(1px)}
+.start-host-link{display:inline-block;margin-top:14px;font-size:.78rem;color:#64748b;font-weight:800;text-decoration:none;border-bottom:1px dashed #94a3b8;padding-bottom:2px}
+.start-host-link:hover{color:#1e293b}
 
-.bg-peek-left{position:absolute;left:10px;bottom:28px;animation:hidePeekLeft 4.2s ease-in-out infinite}
-.bg-peek-right{position:absolute;right:10px;bottom:28px;animation:hidePeekRight 4.6s ease-in-out 1.1s infinite}
-@keyframes hidePeekLeft{
-  0%,100%{transform:translateX(-46px) rotate(-12deg);opacity:.35}
-  22%,48%{transform:translateX(8px) rotate(4deg);opacity:1}
-  70%{transform:translateX(-46px) rotate(-12deg);opacity:.25}
-}
-@keyframes hidePeekRight{
-  0%,100%{transform:translateX(46px) rotate(12deg);opacity:.35}
-  26%,52%{transform:translateX(-8px) rotate(-4deg);opacity:1}
-  74%{transform:translateX(46px) rotate(12deg);opacity:1}
-}
+.app{position:relative;z-index:2;max-width:1280px;margin:0 auto}
 
-.bg-train-top-left{position:absolute;left:18%;top:76px;animation:trainHop 1.8s ease-in-out infinite}
-.bg-train-top-right{position:absolute;right:18%;top:76px;animation:trainHop 1.8s ease-in-out .45s infinite}
-@keyframes trainHop{
-  0%,100%{transform:translateY(0) scale(1)}
-  45%{transform:translateY(-16px) scale(1.12) rotate(-6deg)}
-  75%{transform:translateY(4px) scaleX(1.08) scaleY(.92)}
-}
+/* ヒーロー（コンパクト化＋商品モニター＆オンライン人数） */
+.hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(220px,1.05fr) minmax(300px,1.45fr) minmax(175px,.78fr);gap:12px;align-items:stretch;background:linear-gradient(135deg,#ffffff 0%,#f0f9ff 60%,#e0f2fe 100%);border:2px solid #dbeafe;border-radius:24px;padding:12px 14px;box-shadow:0 12px 28px rgba(30,64,175,.08)}
+.hero-left{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;z-index:2}
+.brand-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+h1{margin:0;font-size:1.25rem;font-weight:900;letter-spacing:.01em;color:#0f172a}
+.bus-badge{display:none;align-items:center;gap:4px;background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:900}
+.st{display:inline-flex;align-items:center;gap:6px;background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;border-radius:999px;padding:3px 10px;font-size:.73rem;font-weight:900;width:fit-content}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.viewer-sync-note{font-size:.7rem;color:#64748b;font-weight:800}
 
-.bg-shuriken-train{position:absolute;top:24%;left:-40px;animation:shurikenFly 4.8s linear infinite}
-@keyframes shurikenFly{
-  0%{transform:translate(0, 12px) rotate(0deg);opacity:0}
-  12%{opacity:.92}
-  50%{transform:translate(48vw, -22px) rotate(540deg);opacity:1}
-  88%{opacity:.92}
-  100%{transform:translate(106vw, 18px) rotate(1080deg);opacity:0}
-}
+/* オンライン人数ピル */
+.online-pill{display:inline-flex;align-items:center;gap:6px;background:#f0fdf4;color:#166534;border:1.5px solid #86efac;border-radius:999px;padding:3px 10px;font-size:.73rem;font-weight:900;width:fit-content}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#16a34a;box-shadow:0 0 6px #22c55e}
 
-.bg-float-item{position:absolute;animation:floatDrift var(--dur, 7s) linear infinite;opacity:.78}
-@keyframes floatDrift{
-  0%{transform:translateY(110vh) rotate(0deg)}
-  100%{transform:translateY(-16vh) rotate(540deg)}
-}
+/* 抽選ステージ（高さを抑えて盤面を広く確保） */
+.stage{position:relative;height:142px;border-radius:20px;background:radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 100%);border:2px solid #e2e8f0;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 10px rgba(15,23,42,.05)}
+.idle{display:flex;flex-direction:column;align-items:center;gap:4px;color:#475569;font-weight:800;font-size:.86rem}
+.idle .tsum-wrap{animation:idleNinjaFloat 2.2s ease-in-out infinite}
+@keyframes idleNinjaFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.04)}}
+.abs{position:absolute;pointer-events:none}
 
-.start-box{
-  position:relative;z-index:502;width:100%;max-width:410px;
-  background:var(--panel);border:3.5px solid #ffffff;
-  box-shadow:0 0 0 3px rgba(56,189,248,.55), 0 18px 38px rgba(0,0,0,.45);
-  border-radius:32px;padding:24px 20px 22px;
-}
-.start-ninjas{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:0 auto 10px}
-.start-ninjas .tsum-wrap{animation:tsumBounce .85s ease-in-out infinite alternate}
-.start-ninjas .tsum-wrap:nth-child(2){animation-delay:.14s}
-.start-ninjas .tsum-wrap:nth-child(3){animation-delay:.28s}
-.start-ninjas .tsum-wrap:nth-child(4){animation-delay:.42s}
-.start-title{
-  font-size:clamp(1.8rem,7.8vw,2.5rem);font-weight:900;letter-spacing:.08em;
-  color:#0284c7;text-shadow:0 2px 0 #ffffff, 0 4px 10px rgba(2,132,199,.18);line-height:1.15;
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .start-title{color:#fde047;text-shadow:0 2px 8px rgba(0,0,0,.4)}}
-#startBtn{
-  position:relative;z-index:503;margin-top:20px;width:100%;height:56px;
-  border:3px solid #ffffff;border-radius:999px;
-  background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);
-  color:#451a03;font-size:1.2rem;font-weight:900;letter-spacing:.05em;
-  cursor:pointer;touch-action:manipulation;
-  box-shadow:0 5px 0 #d97706, 0 8px 18px rgba(245,158,11,.35);
-}
-#startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #d97706}
+/* 結果カード */
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:12px;background:linear-gradient(135deg,#ffffff 0%,var(--bg-soft,#f8fafc) 100%);border:3px solid var(--c,#2563eb);border-radius:20px;padding:10px 16px;box-shadow:0 12px 26px rgba(15,23,42,.14),0 0 0 3px rgba(255,255,255,.9);z-index:4;max-width:94%}
+.card .uni{font-size:1.45rem;font-weight:900;line-height:1.15;color:#0f172a}
+.card .en{font-size:.76rem;color:#475569;font-weight:800;margin-top:2px}
+.card .nat{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.82rem;font-weight:900;color:#1e293b;flex-wrap:wrap}
+.code-tag{display:inline-flex;align-items:center;justify-content:center;background:#0f172a;color:#ffffff;border-radius:6px;padding:1px 6px;font-size:.7rem;font-weight:900;letter-spacing:.05em}
 
-.scroll-wrap{display:none}
-body.started .scroll-wrap{display:none!important}
+/* 商品モニター（右上・コンパクト） */
+.prize-monitor{background:rgba(255,255,255,.88);border:2px solid #dbeafe;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;z-index:2}
+.prize-mon-title{font-size:.72rem;font-weight:900;color:#1e3a8a;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.prize-mon-list{display:flex;flex-direction:column;gap:4px;flex:1;justify-content:center}
+.prize-mon-item{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:4px 8px;font-size:.74rem;font-weight:800}
+.prize-mon-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#0f172a}
+.prize-mon-qty{background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:1px 7px;font-size:.68rem;font-weight:900;flex-shrink:0}
+.prize-mon-qty.zero{background:#fee2e2;color:#b91c1c}
+.prize-mon-empty{font-size:.72rem;color:#94a3b8;font-weight:700;text-align:center;padding:8px 4px}
 
-/* 上の抽選ステージを余白分すべて使って大きく広げる */
-.stage{
-  flex:1 1 auto;
-  min-height:210px;
-  position:relative;
-  border-radius:20px;
-  overflow:hidden;
-  background:
-    conic-gradient(from 0deg at 50% 42%, rgba(255,255,255,.28) 0deg 18deg, transparent 18deg 36deg, rgba(255,255,255,.22) 36deg 54deg, transparent 54deg 72deg, rgba(255,255,255,.28) 72deg 90deg, transparent 90deg 108deg, rgba(255,255,255,.22) 108deg 126deg, transparent 126deg 144deg, rgba(255,255,255,.28) 144deg 162deg, transparent 162deg 180deg, rgba(255,255,255,.22) 180deg 198deg, transparent 198deg 216deg, rgba(255,255,255,.28) 216deg 234deg, transparent 234deg 252deg, rgba(255,255,255,.22) 252deg 270deg, transparent 270deg 288deg, rgba(255,255,255,.28) 288deg 306deg, transparent 306deg 324deg, rgba(255,255,255,.22) 324deg 342deg, transparent 342deg 360deg),
-    linear-gradient(180deg, #38bdf8 0%, #7dd3fc 65%, #bae6fd 100%);
-  border:2.5px solid #ffffff;
-  box-shadow:0 0 0 2px rgba(56,189,248,.45), 0 6px 14px rgba(2,132,199,.18);
-}
-.stage:after{
-  content:"";
-  position:absolute;left:-10%;right:-10%;bottom:-24px;height:44px;
-  border-radius:50% 50% 0 0;
-  background:linear-gradient(180deg,#ffffff 0%,#f0f9ff 100%);
-  pointer-events:none;
-}
-#fx,#idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-#idle{
-  flex-direction:column;gap:5px;
-  color:#0369a1;font-weight:900;text-align:center;font-size:.88rem;
-  background:rgba(255,255,255,.86);backdrop-filter:blur(4px);
-  padding:12px 22px;border-radius:18px;margin:auto;width:fit-content;height:fit-content;
-  border:2px solid #ffffff;
-}
-#idle svg{width:42px;height:42px;animation:spin 9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.abs{position:absolute}
+/* 参加者用リアクションドック（抽選完了後・1回のみ押せる） */
+.reaction-dock{display:none;align-items:center;justify-content:center;gap:12px;margin-top:10px;padding:8px 14px;background:rgba(255,255,255,.88);border:2px solid #e0f2fe;border-radius:999px;box-shadow:0 8px 20px rgba(30,64,175,.08);width:fit-content;margin-left:auto;margin-right:auto}
+.reaction-dock.visible{display:flex;animation:dockPopIn .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes dockPopIn{from{transform:translateY(8px) scale(.92);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.reaction-btn{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2.5px solid #ffffff;background:linear-gradient(145deg,#ffffff,#f1f5f9);box-shadow:0 6px 14px rgba(15,23,42,.14);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.reaction-btn:hover{transform:translateY(-3px) scale(1.08);box-shadow:0 10px 18px rgba(37,99,235,.22)}
+.reaction-btn:active{transform:scale(.92)}
 
-.roulette-box{
-  position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
-  z-index:6;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  padding:14px 22px;border-radius:22px;
-  background:rgba(15,23,42,.88);
-  border:3px solid #ffffff;
-  box-shadow:0 0 0 3px var(--rc, #fde047), 0 0 24px var(--rc, rgba(250,204,21,.7));
-  min-width:156px;
-}
+/* 運営コントロール */
+.ctrl{display:none;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:9px 12px;box-shadow:0 6px 18px rgba(15,23,42,.05)}
+body.authed .ctrl{display:flex}
+button,.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:8px 13px;cursor:pointer;background:#e2e8f0;color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:.86rem}
+button:hover:not(:disabled),.btn:hover{filter:brightness(.97)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.go{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:.96rem;padding:10px 18px;box-shadow:0 6px 16px rgba(37,99,235,.25)}
+.cg{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff;box-shadow:0 6px 14px rgba(245,158,11,.24)}
+.thanks-btn{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;box-shadow:0 6px 16px rgba(139,92,246,.28)}
+.bad{background:#fee2e2;color:var(--bad)}
+.pill{background:#f1f5f9;border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:800;color:#334155}
+.color-badge{display:none;background:#fef3c7;color:#92400e;border:1.5px solid #fcd34d;border-radius:999px;padding:3px 9px;font-size:.74rem;font-weight:900}
+.sp{flex:1}
 
-.card{
-  position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
-  z-index:9;width:min(92%,370px);
-  background:var(--panel);color:var(--ink);
-  border:2.5px solid #ffffff;
-  box-shadow:
-    0 0 0 2px var(--c,#fbbf24),
-    0 0 18px var(--c,rgba(251,191,36,.75)),
-    0 8px 18px rgba(15,23,42,.24);
-  border-radius:20px;padding:11px 14px;display:none;align-items:center;gap:11px;
-}
-.card .tsum-wrap{width:54px;flex-shrink:0}
-.card .uni{font-weight:900;font-size:1.02rem;color:var(--c);text-shadow:0 0 8px var(--c);line-height:1.15}
-.card .en{font-size:.62rem;color:var(--mut);line-height:1.2;font-weight:800}
-.card .nat{
-  font-size:clamp(1.02rem,4vw,1.26rem);font-weight:900;line-height:1.2;margin-top:4px;
-  display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;
-  padding:3px 9px;border-radius:11px;
-  background:var(--bg-soft, rgba(254,240,138,.25));
-  box-shadow:0 0 10px var(--c, rgba(251,191,36,.5));
-}
-.card .code-tag{
-  font-size:.82rem;font-weight:900;padding:1px 7px;border-radius:7px;
-  background:#0f172a;color:#fef08a;letter-spacing:.04em;
-}
+/* 進捗＆6パネル（国コード表示＋文字サイズ拡大） */
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 8px;flex-wrap:wrap}
+.meta{margin:0;color:var(--mut);font-size:.84rem;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.viewer-thanks-btn{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;border:2px solid #ffffff;border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:900;box-shadow:0 6px 16px rgba(139,92,246,.25);cursor:pointer}
+.viewer-thanks-btn:disabled{opacity:.38;filter:grayscale(.45);cursor:not-allowed;box-shadow:none}
 
-.reaction-dock{
-  position:absolute;
-  left:50%;
-  bottom:7px;
-  transform:translateX(-50%);
-  z-index:12;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  padding:4px 12px;
-  border-radius:999px;
-  background:rgba(255,255,255,.92);
-  backdrop-filter:blur(6px);
-  border:2px solid #ffffff;
-  box-shadow:0 0 0 2px rgba(56,189,248,.48), 0 6px 14px rgba(15,23,42,.2);
-}
-.reaction-dock.visible{display:flex;animation:dockPop .28s cubic-bezier(.2,.9,.3,1)}
-@keyframes dockPop{
-  0%{transform:translateX(-50%) translateY(10px) scale(.82);opacity:0}
-  100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
-}
-.reaction-btn{
-  width:38px;
-  height:38px;
-  padding:0;
-  border-radius:50%;
-  border:2px solid #ffffff;
-  display:grid;
-  place-items:center;
-  cursor:pointer;
-  touch-action:manipulation;
-  transition:transform .14s cubic-bezier(.2,.9,.3,1);
-}
-.reaction-btn:active{transform:scale(.9) translateY(1px)}
-.reaction-btn[data-r="0"]{background:radial-gradient(circle at 30% 25%, #ffe4e6 0%, #fda4af 55%, #fb7185 100%)}
-.reaction-btn[data-r="1"]{background:radial-gradient(circle at 30% 25%, #fef9c3 0%, #fde047 58%, #facc15 100%)}
-.reaction-btn[data-r="2"]{background:radial-gradient(circle at 30% 25%, #e0f2fe 0%, #7dd3fc 58%, #38bdf8 100%)}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+@media(max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.prize-monitor{min-height:auto}}
+@media(max-width:640px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 
-.ctrl{flex:0 0 auto;display:flex;flex-direction:column;gap:3px}
-.row{display:flex;flex-wrap:nowrap;gap:4px;align-items:stretch;justify-content:space-between;width:100%}
-.row button{cursor:pointer;font-weight:900;touch-action:manipulation;display:grid;place-items:center;transition:transform .12s}
+.pn{background:var(--panel);border:2px solid #e2e8f0;border-top:5px solid var(--c);border-radius:16px;padding:8px 8px 10px;box-shadow:0 4px 12px rgba(15,23,42,.04);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.pn.has-hit{background:linear-gradient(180deg,#ffffff 0%,var(--bg-soft,#f8fafc) 100%);border-color:var(--c);box-shadow:0 8px 20px rgba(15,23,42,.08),0 0 14px var(--neon,rgba(59,130,246,.2))}
+.pn h3{margin:0 0 7px;font-size:.84rem;font-weight:900;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+.code-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.code-chip{display:flex;align-items:center;justify-content:center;padding:5px 4px;border-radius:9px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:.88rem;font-weight:900;letter-spacing:.04em;color:#334155;line-height:1.15;user-select:none;transition:transform .16s ease}
+.code-chip.d{background:var(--c);color:#ffffff;border-color:#ffffff;box-shadow:0 3px 10px rgba(15,23,42,.18),0 0 8px var(--neon,rgba(59,130,246,.35))}
+.code-chip.l{outline:2.5px solid #0f172a;outline-offset:1px;transform:scale(1.05);z-index:1}
 
-.prize-monitor{
-  flex:1 1 auto;min-width:0;min-height:34px;
-  border:2px solid #ffffff;border-radius:12px;
-  background:linear-gradient(180deg,#ffffff 0%,#f0f9ff 100%);
-  color:var(--ink);
-  box-shadow:0 0 0 1.5px rgba(56,189,248,.4), 0 2px 0 rgba(2,132,199,.18);
-  padding:2px 7px;display:flex;flex-direction:column;justify-content:center;gap:1px;
-  user-select:none;pointer-events:none;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .prize-monitor{
-    background:linear-gradient(180deg,#263763 0%,#1b2849 100%);
-    border-color:#60a5fa;
-  }
-}
-.prize-mon-list{display:flex;flex-direction:column;gap:1px}
-.prize-mon-item{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.68rem;font-weight:900;line-height:1.15}
-.prize-mon-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prize-mon-qty{flex-shrink:0;padding:0 5px;border-radius:999px;background:#fef08a;border:1.5px solid #f59e0b;color:#451a03;font-size:.61rem}
-.prize-mon-qty.zero{opacity:.55;background:#e2e8f0;border-color:#94a3b8;color:#475569}
-.prize-mon-empty{font-size:.67rem;font-weight:800;color:var(--mut);text-align:center}
+/* ルーレット演出 */
+.roulette-box{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);border:3px solid var(--rc,#2563eb);border-radius:20px;padding:10px 18px;box-shadow:0 14px 30px rgba(15,23,42,.22),0 0 22px var(--rc,#38bdf8);z-index:6}
 
-#go,#cg,#thanksBtn,#gear,#reset,#viewerGear,#viewerThanksBtn,#viewerHomeBtn,#hostHomeBtn{
-  width:34px;height:34px;flex-shrink:0;
-  border:2px solid #ffffff;border-radius:11px;
-  background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);
-  color:var(--ink);font-size:.94rem;
-  box-shadow:0 0 0 1.5px rgba(56,189,248,.35), 0 2px 0 rgba(2,132,199,.18);
-  cursor:pointer;font-weight:900;touch-action:manipulation;
-  display:grid;place-items:center;
-}
-#thanksBtn,#viewerThanksBtn{
-  background:linear-gradient(90deg, #fb7185 0%, #facc15 35%, #34d399 70%, #38bdf8 100%);
-  color:#1e1b4b;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) #go,
-  :root:not([data-theme="light"]) #cg,
-  :root:not([data-theme="light"]) #gear,
-  :root:not([data-theme="light"]) #reset,
-  :root:not([data-theme="light"]) #viewerGear,
-  :root:not([data-theme="light"]) #viewerHomeBtn,
-  :root:not([data-theme="light"]) #hostHomeBtn{
-    background:linear-gradient(180deg,#263763 0%,#1b2849 100%);
-    border-color:#60a5fa;
-  }
-}
-#go:disabled,#cg:disabled,#thanksBtn:disabled,#gear:disabled,#reset:disabled,#viewerThanksBtn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+/* 祝福＆サプライズ全画面オーバーレイ */
+.party,.thanks-party{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:900;overflow:hidden;touch-action:manipulation}
+.party{background:radial-gradient(circle at 50% 38%, rgba(255,255,255,.96) 0%, rgba(224,242,254,.95) 48%, rgba(186,230,253,.94) 100%)}
+.thanks-party{background:radial-gradient(circle at 50% 35%, rgba(255,255,255,.97) 0%, rgba(254,249,195,.95) 45%, rgba(224,242,254,.96) 100%);z-index:950}
+.party.on,.thanks-party.on{display:flex}
+.party-fx,.thanks-fx{position:absolute;inset:0;pointer-events:none;z-index:2}
 
-.viewer-bar{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;width:100%}
-.vnote{
-  flex-shrink:0;width:auto;white-space:nowrap;
-  display:flex;align-items:center;justify-content:center;
-  text-align:center;font-size:.65rem;font-weight:900;color:#0369a1;
-  background:rgba(255,255,255,.92);padding:3px 7px;border:2px solid #ffffff;
-  box-shadow:0 0 0 1.5px rgba(56,189,248,.35);border-radius:11px;line-height:1.1;
-}
+.overlay-home-btn{position:fixed;top:14px;right:14px;z-index:990;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#0f172a;border:2px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-size:.84rem;font-weight:900;box-shadow:0 8px 20px rgba(15,23,42,.14);cursor:pointer}
+.overlay-home-btn:hover{background:#ffffff;transform:translateY(-1px)}
 
-.stat-line{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
-  font-size:.69rem;color:var(--ink);font-weight:800;padding:0 3px;
-}
-.stat-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.stat-line b{color:#0369a1;background:#ffffff;padding:0 6px;border-radius:999px;border:1.5px solid #38bdf8}
-.online-pill{
-  display:inline-flex;align-items:center;gap:3px;
-  font-size:.65rem;font-weight:900;color:#0f172a;
-  background:rgba(255,255,255,.92);padding:0 7px;border-radius:999px;
-  border:1.5px solid #38bdf8;
-}
-.online-pill b{border:none;padding:0;background:transparent;color:#0284c7}
+.party-stage-wrap{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 20px;border-radius:28px;background:rgba(255,255,255,.78);backdrop-filter:blur(6px);border:2.5px solid #ffffff;box-shadow:0 18px 44px rgba(30,64,175,.16);max-width:92vw}
+.party-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;padding:6px 16px;border-radius:999px;font-size:.82rem;font-weight:900;letter-spacing:.04em;box-shadow:0 6px 16px rgba(239,68,68,.25)}
+.ns{display:flex;gap:10px;align-items:flex-end;justify-content:center;min-height:84px;flex-wrap:wrap}
 
-/* 下の国コード一覧は内容に合わせてコンパクトに詰める（余分な縦引き伸ばしなし） */
-.board{
-  flex:0 0 auto;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:var(--board-gap);
-  align-items:stretch;
-}
-.pn{
-  background:var(--bg-soft,var(--panel));
-  border:2px solid #ffffff;
-  box-shadow:0 0 0 1.5px var(--c), 0 0 8px var(--neon, var(--c)), 0 2px 6px rgba(15,23,42,.08);
-  border-radius:12px;
-  padding:var(--pn-pad);
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-start;
-  transition:box-shadow .25s ease;
-}
-.pn.has-hit{box-shadow:0 0 0 2px var(--c), 0 0 14px var(--neon, var(--c))}
-.pn h3{
-  font-size:.69rem;color:#ffffff;background:var(--c);
-  border:1.5px solid #ffffff;border-radius:7px;
-  padding:1.5px 6px;display:flex;justify-content:space-between;align-items:center;
-  font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.35);
-  box-shadow:0 0 6px var(--neon, var(--c));
-}
-.code-grid{
-  display:grid;
-  grid-template-columns:repeat(5, minmax(0, 1fr));
-  gap:3px;
-  margin-top:4px;
-}
-.code-chip{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:100%;
-  height:var(--chip-h);
-  padding:0 2px;
-  border-radius:5px;
-  background:rgba(255,255,255,.92);
-  border:1.5px solid var(--c);
-  color:var(--ink);
-  font-size:var(--chip-fs);
-  font-weight:900;
-  letter-spacing:.02em;
-  opacity:.74;
-  transition:.2s;
-}
-.code-chip.d{
-  opacity:1;
-  background:var(--c);
-  color:#ffffff;
-  border-color:#ffffff;
-  text-shadow:0 1px 1px rgba(0,0,0,.35);
-  box-shadow:0 0 7px var(--neon, var(--c));
-}
-.code-chip.l{
-  animation:neonPulse 1.1s infinite;
-  outline:2px solid #ffffff;
-  box-shadow:0 0 10px var(--neon, var(--c));
-  opacity:1;
-  z-index:2;
-}
-@keyframes neonPulse{0%,100%{transform:scale(1.03)}50%{transform:scale(1.1)}}
+/* 祝福画面：参加者1回選択の3択ボタン */
+.party-choice-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;flex-wrap:wrap}
+.party-choice-btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:78px;padding:9px 12px;border-radius:18px;border:2.5px solid #ffffff;background:linear-gradient(145deg,#ffffff,#fef9c3);box-shadow:0 8px 18px rgba(15,23,42,.14);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease,opacity .16s ease}
+.party-choice-btn:hover:not(:disabled){transform:translateY(-3px) scale(1.06);box-shadow:0 12px 22px rgba(245,158,11,.28)}
+.party-choice-btn:active:not(:disabled){transform:scale(.94)}
+.party-choice-btn:disabled{opacity:.55;cursor:default}
+.party-choice-btn.picked{opacity:1;border-color:#f59e0b;background:linear-gradient(145deg,#fef08a,#fde047);box-shadow:0 0 0 3px rgba(245,158,11,.35),0 10px 20px rgba(245,158,11,.3)}
+.party-choice-label{font-size:.72rem;font-weight:900;color:#78350f}
+.party-choice-status{font-size:.76rem;font-weight:900;color:#475569;min-height:18px}
 
-body:not(.host) .host-only{display:none!important}
-body.host:not(.authed) .host-only{display:none!important}
-body.host:not(.authed) .ctrl,
-body.host:not(.authed) .board,
-body.host:not(.authed) .stage{pointer-events:none!important;user-select:none!important}
-body.host .viewer-only{display:none!important}
+/* サプライズ画面：風船・英語・日本語・クナイ */
+.thanks-stage{position:relative;z-index:4;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:64px 16px 26px;pointer-events:none}
+.thanks-balloon-layer{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.thanks-balloon{position:fixed;width:48px;height:58px;margin-left:-24px;margin-top:-29px;border-radius:50% 50% 46% 46% / 54% 54% 42% 42%;display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:900;color:#ffffff;text-shadow:0 2px 5px rgba(15,23,42,.45);border:2.5px solid rgba(255,255,255,.9);box-shadow:inset -6px -8px 14px rgba(15,23,42,.18),0 10px 20px rgba(15,23,42,.16);user-select:none}
+.thanks-balloon::after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:9px solid rgba(255,255,255,.88)}
 
-.ov{position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
-.ov.open{display:flex!important;pointer-events:auto!important}
-.ov.confirm-ov{z-index:130}
+.thanks-top-area{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px}
+.thanks-guide-pill{background:rgba(255,255,255,.92);color:#0f172a;border:2px solid #bae6fd;border-radius:999px;padding:6px 16px;font-size:.84rem;font-weight:900;box-shadow:0 8px 20px rgba(15,23,42,.12);transition:opacity .35s ease}
+.thanks-en-row{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.82);backdrop-filter:blur(4px);border:2px solid #ffffff;box-shadow:0 10px 24px rgba(15,23,42,.1);max-width:94vw}
+.thanks-en-char{display:inline-block;font-size:1.25rem;font-weight:900;opacity:.14;transform:scale(.75) translateY(6px);transition:opacity .32s ease,transform .36s cubic-bezier(.2,.9,.3,1);text-shadow:0 2px 6px rgba(255,255,255,.9)}
+.thanks-en-char.revealed{opacity:1;transform:scale(1) translateY(0)}
 
-body.host #startScreen{display:none!important;pointer-events:none!important}
-body.host:not(.authed) #login{
-  display:flex!important;position:fixed!important;inset:0!important;
-  z-index:2147483646!important;background:linear-gradient(180deg,#0f172a 0%,#1e1b4b 100%)!important;
-  pointer-events:auto!important;
-}
-body.host.authed #login{display:none!important;pointer-events:none!important}
+.thanks-jp-finale{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%) scale(.75);z-index:7;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.3,1);text-align:center;padding:18px 26px;border-radius:28px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:3px solid #fde047;box-shadow:0 20px 48px rgba(15,23,42,.22)}
+.thanks-jp-finale.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.thanks-jp-main{font-size:1.75rem;font-weight:900;line-height:1.35;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981,#0ea5e9,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-#login .sheet,#login input,#login button{position:relative!important;z-index:2147483647!important;pointer-events:auto!important;touch-action:manipulation!important}
-.sheet{
-  background:var(--panel);color:var(--ink);border:3px solid #ffffff;
-  box-shadow:0 0 0 3px rgba(56,189,248,.45),0 18px 36px rgba(0,0,0,.25);
-  border-radius:26px;padding:18px;width:100%;max-width:395px;max-height:88dvh;overflow-y:auto;
-}
-.sheet h2{font-size:1.05rem;font-weight:900;margin-bottom:4px}
-.sheet p{font-size:.8rem;color:var(--mut);margin-bottom:10px}
-.sec-label{font-size:.8rem;font-weight:900;color:var(--mut);margin:12px 0 6px}
-.modes{display:flex;flex-direction:column;gap:6px;max-height:24vh;overflow-y:auto}
-.modes button,.color-modes button{text-align:left;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;font-size:.84rem;cursor:pointer}
-.modes button.on,.color-modes button.on{border-color:#38bdf8;background:rgba(56,189,248,.16)}
-.color-modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.color-modes button[data-c="all"]{grid-column:1 / -1}
+.thanks-bottom-area{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px}
+.thanks-ninjas{display:flex;gap:8px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.thanks-ninjas > span{animation:tsumBounce .48s ease-in-out infinite alternate}
+.thanks-ninjas > span:nth-child(2){animation-delay:.1s}
+.thanks-ninjas > span:nth-child(3){animation-delay:.2s}
+.thanks-ninjas > span:nth-child(4){animation-delay:.3s}
+@keyframes tsumBounce{from{transform:translateY(0) scale(1)}to{transform:translateY(-10px) scale(1.05)}}
 
-.prize-editor{border:2px solid var(--line);border-radius:18px;padding:10px;background:var(--panel-sub)}
-.prize-form{display:flex;gap:6px;align-items:center}
-.prize-form input[type="text"]{flex:1;min-width:0;height:38px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font-size:.85rem;font-weight:700;background:var(--panel);color:var(--ink)}
-.prize-form input[type="number"]{width:64px;height:38px;border-radius:12px;border:1.5px solid var(--line);padding:0 8px;font-size:.85rem;font-weight:800;background:var(--panel);color:var(--ink);text-align:center}
-.prize-add-btn{height:38px;padding:0 12px;border-radius:12px;border:2px solid #ffffff;background:#fbbf24;color:#451a03;font-size:.82rem;font-weight:900;cursor:pointer;flex-shrink:0}
-.prize-list{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto}
-.prize-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:12px;background:var(--panel);border:1.5px solid var(--line);font-size:.82rem;font-weight:800}
-.prize-row-name{flex:1;min-width:0;word-break:break-word}
-.prize-row-ctrl{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.prize-row-ctrl button{width:28px;height:28px;border-radius:9px;border:1.5px solid var(--line);background:var(--panel-sub);color:var(--ink);font-weight:900;cursor:pointer}
-.prize-row-cnt{min-width:26px;text-align:center;font-weight:900}
-.prize-row-del{color:#dc2626}
+/* 運営ログイン */
+.login{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:2147483646}
+.login.open{display:flex}
+.login form{background:#fff;border-radius:22px;padding:24px;width:min(360px,92vw);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.login h2{margin:0 0 6px;font-size:1.15rem}
+.login p{margin:0 0 14px;color:var(--mut);font-size:.84rem;font-weight:700}
+.login input{width:100%;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px}
+.login .err{color:var(--bad);font-size:.82rem;min-height:1.2em;margin-bottom:8px;font-weight:800}
+.login button{width:100%;padding:11px;background:var(--accent);color:#fff;font-size:.95rem;justify-content:center}
 
-.toggle-box{
-  margin-top:10px;padding:10px 12px;border-radius:14px;
-  border:2px solid var(--line);background:rgba(56,189,248,.1);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.toggle-label{font-size:.84rem;font-weight:900;line-height:1.3}
-.toggle-box input[type="checkbox"]{width:22px;height:22px;accent-color:#0284c7;cursor:pointer;flex-shrink:0}
+/* モーダル（商品管理・設定・リセット確認） */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:1000}
+.ov.open{display:flex}
+.modal{background:#fff;border-radius:22px;padding:20px;width:min(450px,92vw);max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+.modal h3{margin:0 0 12px;font-size:1.05rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:.88rem;font-weight:700}
+.row:last-child{border-bottom:0}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button.on{background:var(--accent);color:#fff}
 
-.sheet .x{margin-top:12px;width:100%;height:48px;border:2.5px solid #ffffff;border-radius:999px;background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);color:#451a03;font-weight:900;font-size:1rem;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 #d97706}
-.sheet .x:active{transform:translateY(2px);box-shadow:0 1px 0 #d97706}
-.sheet .x.cancel-btn{background:var(--panel-sub);color:var(--ink);border-color:var(--line);box-shadow:none}
-.sheet .x.danger-btn{background:linear-gradient(180deg,#fb7185 0%,#e11d48 100%);color:#ffffff;box-shadow:0 4px 0 #9f1239}
-.ov input[type="password"]{width:100%;height:48px;border-radius:14px;border:2px solid var(--line);padding:0 12px;font-size:1rem;background:var(--panel-sub);color:var(--ink);touch-action:manipulation}
-.ov .row2{display:flex;gap:8px;margin-top:12px}.ov .row2 .x{margin-top:0}
-#loginMsg{color:#dc2626;font-size:.82rem;font-weight:800;min-height:1.4em;margin-top:8px;word-break:break-word;line-height:1.35}
+.prize-box{margin-top:8px;padding-top:10px;border-top:1px solid #e2e8f0}
+.prize-form{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.prize-form input[type="text"]{flex:1;min-width:140px;font:inherit;font-size:.86rem;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.prize-form input[type="number"]{width:72px;font:inherit;font-size:.86rem;padding:8px 8px;border:1.5px solid var(--line);border-radius:10px}
+.prize-list{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.prize-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:7px 10px;font-size:.84rem;font-weight:800}
+.prize-row-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prize-row-ctrl{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.prize-row-ctrl button{padding:4px 9px;font-size:.78rem;border-radius:8px}
+.prize-row-cnt{min-width:24px;text-align:center;font-weight:900}
+.prize-row-del{background:#fee2e2;color:var(--bad)}
 
-/* ビンゴ演出 */
-#party{
-  position:fixed;inset:0;z-index:90;
-  background:
-    radial-gradient(circle at 50% 42%, rgba(254,240,138,.3), transparent 62%),
-    linear-gradient(180deg, #060916 0%, #131130 55%, #271c5c 100%);
-  display:none;flex-direction:column;align-items:center;justify-content:space-between;
-  text-align:center;color:#ffffff;overflow:hidden;padding:14px 12px 18px;
-}
-#party.on{display:flex}
-.party-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-.party-top-bar{
-  position:relative;z-index:6;width:100%;max-width:680px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.party-wait-pill{
-  font-size:.78rem;font-weight:900;color:#fef08a;
-  background:rgba(15,23,42,.65);border:1.5px solid rgba(254,240,138,.65);
-  padding:4px 12px;border-radius:999px;
-}
-.party-close-mini{
-  width:38px;height:38px;border-radius:50%;
-  border:2px solid rgba(255,255,255,.85);background:rgba(15,23,42,.7);
-  color:#ffffff;font-size:1rem;font-weight:900;cursor:pointer;display:grid;place-items:center;
-}
-.party-combo-stage{position:relative;width:100%;max-width:540px;height:185px;display:flex;align-items:center;justify-content:center;margin:6px auto 0;z-index:3}
-.party-content{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:680px;width:100%;margin:auto 0}
-#party .bn{
-  font-size:clamp(2.8rem,13.5vw,5.2rem);font-weight:900;letter-spacing:.06em;
-  color:#fef08a;-webkit-text-stroke:3px #ffffff;paint-order:stroke fill;
-  text-shadow:0 0 28px rgba(254,240,138,.95), 0 6px 20px rgba(0,0,0,.55);
-  animation:tsumBounce .85s ease-in-out infinite alternate;
-}
-#party .sub{
-  font-size:1.05rem;font-weight:900;color:#ffffff;margin-top:6px;letter-spacing:.06em;
-  background:rgba(255,255,255,.18);backdrop-filter:blur(4px);
-  padding:5px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.6);
-}
-
-.party-choice-bar{
-  position:relative;z-index:6;
-  display:flex;align-items:center;justify-content:center;gap:10px;
-  padding:8px 14px;border-radius:999px;
-  background:rgba(15,23,42,.72);backdrop-filter:blur(6px);
-  border:2px solid rgba(255,255,255,.85);
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
-}
-.party-choice-btn{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:8px 14px;border-radius:999px;
-  border:2px solid #ffffff;
-  background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);
-  color:#451a03;font-size:.86rem;font-weight:900;
-  cursor:pointer;touch-action:manipulation;
-  transition:transform .14s ease, opacity .2s ease;
-  box-shadow:0 3px 0 #b45309;
-}
-.party-choice-btn[data-kind="medal"]{
-  background:linear-gradient(180deg,#bae6fd 0%,#38bdf8 100%);
-  color:#0c4a6e;box-shadow:0 3px 0 #0369a1;
-}
-.party-choice-btn[data-kind="trophy"]{
-  background:linear-gradient(180deg,#fbcfe8 0%,#fb7185 100%);
-  color:#4c0519;box-shadow:0 3px 0 #be123c;
-}
-.party-choice-btn:active:not(:disabled){transform:translateY(2px) scale(.95)}
-.party-choice-btn:disabled{opacity:.42;cursor:default;filter:grayscale(.35)}
-.party-choice-btn.picked{outline:3px solid #ffffff;opacity:1;filter:none;transform:scale(1.05)}
-.party-choice-status{
-  position:relative;z-index:6;margin-top:6px;
-  font-size:.78rem;font-weight:900;color:#fef08a;min-height:1.2em;
-}
-
-/* サプライズ演出 */
-#thanksParty{
-  position:fixed;inset:0;z-index:110;
-  display:none;flex-direction:column;align-items:center;justify-content:space-between;
-  text-align:center;color:#ffffff;overflow:hidden;padding:12px 10px 14px;
-  user-select:none;
-  touch-action:manipulation;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(255,255,255,.22), transparent 62%),
-    radial-gradient(circle at 15% 18%, rgba(251,207,232,.2), transparent 45%),
-    radial-gradient(circle at 85% 18%, rgba(186,230,253,.2), transparent 45%),
-    linear-gradient(180deg, #060d21 0%, #111b44 52%, #1d1442 100%);
-}
-#thanksParty.on{display:flex}
-
-.light-rays{
-  position:absolute;inset:-20%;
-  background:conic-gradient(from 165deg at 50% -10%, transparent 0deg 12deg, rgba(255,255,255,.16) 12deg 20deg, transparent 20deg 34deg, rgba(254,240,138,.18) 34deg 44deg, transparent 44deg 58deg, rgba(186,230,253,.15) 58deg 68deg, transparent 68deg 360deg);
-  filter:blur(6px);animation:rayShift 8s ease-in-out infinite alternate;pointer-events:none;z-index:1;
-}
-@keyframes rayShift{0%{transform:rotate(-4deg) scale(1);opacity:.72}100%{transform:rotate(4deg) scale(1.05);opacity:1}}
-
-.thanks-fx-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
-#thanksBalloonLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
-
-.thanks-main-stage{
-  position:relative;z-index:4;width:100%;max-width:580px;
-  flex:1 1 auto;min-height:360px;margin:0 auto;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;
-  cursor:pointer;
-}
-
-.thanks-guide-pill{
-  position:relative;z-index:8;
-  font-size:clamp(0.86rem, 3.6vw, 1.05rem);font-weight:900;
-  color:#fef08a;background:rgba(15,23,42,.74);
-  border:2px solid rgba(254,240,138,.75);
-  padding:6px 16px;border-radius:999px;
-  margin-bottom:10px;
-  box-shadow:0 4px 14px rgba(0,0,0,.4);
-  transition:opacity .5s ease;
-}
-
-.thanks-english-row{
-  position:relative;z-index:8;width:100%;
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
-  gap:4px;padding:6px 8px;margin-bottom:10px;min-height:54px;
-}
-.thanks-en-char{
-  display:inline-block;
-  font-size:clamp(1.25rem, 5.2vw, 2.15rem);
-  font-weight:900;
-  line-height:1.15;
-  text-shadow:0 0 12px rgba(255,255,255,.85), 0 3px 8px rgba(0,0,0,.75);
-  opacity:0;
-  transform:translateY(18px) scale(.7);
-  transition:opacity .65s ease, transform .65s cubic-bezier(.2,.9,.3,1);
-}
-.thanks-en-char.revealed{
-  opacity:1;
-  transform:translateY(0) scale(1);
-}
-
-.thanks-jp-finale{
-  position:relative;z-index:9;
-  font-size:clamp(1.2rem, 5.2vw, 1.95rem);
-  font-weight:900;
-  padding:8px 20px;
-  border-radius:999px;
-  background:rgba(255,255,255,.95);
-  color:#1e1b4b;
-  border:3px solid #ffffff;
-  box-shadow:0 0 24px rgba(254,240,138,.9), 0 8px 22px rgba(0,0,0,.45);
-  margin-bottom:14px;
-  opacity:0;
-  transform:scale(.82);
-  transition:opacity 1.1s ease, transform 1.1s cubic-bezier(.2,.9,.3,1);
-  pointer-events:none;
-}
-.thanks-jp-finale.show{
-  opacity:1;
-  transform:scale(1);
-}
-
-.rainbow-semicircle{
-  position:relative;width:min(86vw, 390px);height:calc(min(86vw, 390px) * 0.5);
-  border-radius:999px 999px 0 0;
-  background:radial-gradient(circle at 50% 100%, transparent 0% 42%, #8b5cf6 42.5% 49.5%, #2563eb 49.5% 56.5%, #06b6d4 56.5% 63.5%, #22c55e 63.5% 70.5%, #facc15 70.5% 77.5%, #f97316 77.5% 84.5%, #ef4444 84.5% 91.5%, transparent 92% 100%);
-  box-shadow:0 0 32px rgba(255,255,255,.4);pointer-events:none;flex-shrink:0;
-}
-
-.arch-cloud{position:absolute;bottom:0;transform:translateY(14%);width:76px;height:44px;pointer-events:none;z-index:6;filter:drop-shadow(0 5px 10px rgba(15,23,42,.35))}
-.arch-cloud.left{left:calc(50% - min(43vw, 195px) - 22px)}
-.arch-cloud.right{left:calc(50% + min(43vw, 195px) - 54px)}
-
-.arch-ninjas{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(68vw, 296px);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:4px;z-index:6}
-.arch-ninjas .tsum-wrap{animation:tsumBounce .68s ease-in-out infinite alternate}
-.arch-ninjas .tsum-wrap:nth-child(2){animation-delay:.12s}
-.arch-ninjas .tsum-wrap:nth-child(3){animation-delay:.24s}
-.arch-ninjas .tsum-wrap:nth-child(4){animation-delay:.36s}
-
-.thanks-balloon{
-  position:absolute;
-  width:52px;
-  height:62px;
-  margin-left:-26px;
-  margin-top:-31px;
-  border-radius:50% 50% 48% 48%;
-  border:2.5px solid #ffffff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:1.35rem;
-  font-weight:900;
-  color:#ffffff;
-  text-shadow:0 2px 4px rgba(0,0,0,.55);
-  box-shadow:inset -6px -8px 14px rgba(0,0,0,.18), 0 6px 16px rgba(0,0,0,.35);
-  pointer-events:none;
-}
-.thanks-balloon:after{
-  content:"";
-  position:absolute;
-  left:50%;
-  bottom:-18px;
-  width:2px;
-  height:18px;
-  background:rgba(255,255,255,.7);
-  transform:translateX(-50%);
-}
-
-.thanks-bottom-bar{position:relative;z-index:8;width:100%;max-width:580px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 6px;flex-shrink:0}
-#thanksCloseHomeBtn{
-  width:46px;height:46px;border-radius:16px;border:2.5px solid #ffffff;
-  background:linear-gradient(180deg,#ffffff 0%,#e0f2fe 100%);color:#0f172a;
-  font-size:1.25rem;font-weight:900;cursor:pointer;display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(0,0,0,.35);touch-action:manipulation;
-}
-#thanksCloseHomeBtn:active{transform:translateY(2px)}
-
-.thanks-credit-box{
-  margin-left:auto;text-align:right;color:#ffffff;font-weight:900;line-height:1.4;
-  background:rgba(15,23,42,.58);backdrop-filter:blur(4px);padding:7px 13px;
-  border-radius:15px;border:1.5px solid rgba(255,255,255,.6);text-shadow:0 2px 6px rgba(0,0,0,.65);
-}
-.thanks-credit-date{white-space:nowrap;font-size:clamp(0.86rem, 3.2vw, 1.05rem)}
-.thanks-credit-staff{white-space:nowrap;font-size:clamp(0.88rem, 3.3vw, 1.08rem)}
-
-@keyframes tsumBounce{from{transform:translateY(0) scaleX(1.03) scaleY(.97)}to{transform:translateY(-12px) scaleX(.97) scaleY(1.04)}}
-
-#debugBar{
-  position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;
-  background:#111827;color:#fde047;font-size:12px;font-weight:700;
-  padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
-}
-
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.code-chip.l,.bg-peek-left,.bg-peek-right,.bg-float-item,.bg-train-top-left,.bg-train-top-right,.bg-shuriken-train,.light-rays,.arch-ninjas .tsum-wrap{animation:none}}
+.errbar{position:fixed;left:0;right:0;bottom:0;background:#991b1b;color:#fff;font-size:.8rem;font-weight:700;padding:8px 14px;display:none;z-index:2000}
 </style>
 </head>
-<body class="started">
+<body>
 
-<div id="debugBar"></div>
+<div class="ninja-bg-layer" id="ninjaBgLayer" aria-hidden="true"></div>
+<div class="bg-train-top left" aria-hidden="true"><span id="bgTrainTopLeft"></span><span id="bgShurikenTrain"></span></div>
+<div class="bg-train-top right" aria-hidden="true"><span id="bgTrainTopRight"></span></div>
+<div class="bg-peek left" id="bgPeekLeft" aria-hidden="true"></div>
+<div class="bg-peek right" id="bgPeekRight" aria-hidden="true"></div>
+
+<!-- スタート画面（参加者向け） -->
+<div class="start-screen" id="startScreen">
+  <div class="start-card">
+    <div class="start-badge">NINJA BINGO PARTY</div>
+    <h2 class="start-title">ニンジャビンゴ</h2>
+    <p class="start-sub">画面のルーレットと国旗をチェックして<br>みんなで盛り上がろう！</p>
+    <div class="start-ninjas" id="startNinjas"></div>
+    <button type="button" class="start-enter-btn" id="startEnterBtn">ビンゴに参加する</button>
+    <a class="start-host-link" href="#host" id="startHostLink">運営ログインはこちら</a>
+  </div>
+</div>
+
+<div class="app">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="brand-row">
+        <h1>ニンジャビンゴ</h1>
+        <span class="bus-badge" id="busBadge"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <span class="st" id="st">参加者</span>
+        <span class="online-pill" id="onlinePill">参加中 <span id="onlineCnt">1</span>人</span>
+      </div>
+      <span class="viewer-sync-note" id="viewerSyncNote">同期待機中</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="idle" id="idle"><span id="idleNinja"></span><span>抽選を待っています…</span></div>
+      <div class="card" id="card"></div>
+      <div id="fx"></div>
+    </div>
+
+    <aside class="prize-monitor" aria-label="商品一覧">
+      <div class="prize-mon-title"><span>🎁 商品</span></div>
+      <div class="prize-mon-list" id="prizeMonitorList">
+        <div class="prize-mon-empty">商品なし</div>
+      </div>
+    </aside>
+  </header>
+
+  <!-- 参加者用リアクションドック（抽選完了後・1回のみ押せる） -->
+  <div class="reaction-dock" id="reactionDock" aria-label="リアクション">
+    <button type="button" class="reaction-btn" data-r="0" aria-label="ハート"><span id="rIcon0"></span></button>
+    <button type="button" class="reaction-btn" data-r="1" aria-label="スマイル"><span id="rIcon1"></span></button>
+    <button type="button" class="reaction-btn" data-r="2" aria-label="拍手"><span id="rIcon2"></span></button>
+  </div>
+
+  <!-- 運営コントロール -->
+  <div class="ctrl" id="ctrl">
+    <button class="go" id="go" disabled>抽選する</button>
+    <button class="cg" id="cg" disabled><span id="cgBtnIcon"></span> 祝福</button>
+    <button class="thanks-btn" id="thanksBtn" disabled><span id="thanksBtnIcon"></span> サプライズ</button>
+    <span class="pill">残り <b id="rem">99</b></span>
+    <span class="sp"></span>
+    <button id="gear" disabled>⚙️ 商品・設定</button>
+    <button class="bad" id="reset" disabled>リセット</button>
+    <button type="button" id="hostHomeBtn">🏯 スタート</button>
+  </div>
+
+  <div class="meta-row">
+    <p class="meta">
+      <span>出た数：<b id="cnt">0</b> / <b id="tot">0</b></span>
+      <span class="color-badge" id="colorBadge"></span>
+    </p>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="viewer-thanks-btn" id="viewerThanksBtn" disabled><span id="viewerThanksBtnIcon"></span> サプライズ</button>
+      <button type="button" class="btn" id="viewerGear" style="padding:5px 11px;font-size:.78rem;background:#ffffff;border:1.5px solid #cbd5e1">⚙️ 音量・表示</button>
+      <button type="button" class="btn" id="viewerHomeBtn" style="padding:5px 11px;font-size:.78rem;background:#ffffff;border:1.5px solid #cbd5e1">🏯 スタート</button>
+    </div>
+  </div>
+  <main class="board" id="board"></main>
+</div>
+
+<!-- 祝福オーバーレイ -->
+<div class="party" id="party">
+  <button type="button" class="overlay-home-btn" id="partyCloseBtn">🏯 戻る</button>
+  <div class="party-fx" id="partyFx"></div>
+  <div class="party-stage-wrap">
+    <div class="party-badge" id="partyHoldBadge">祝福タイム</div>
+    <div class="ns" id="ns"></div>
+    <div class="party-choice-bar" id="partyChoiceBar" aria-label="お祝い選択">
+      <button type="button" class="party-choice-btn" id="partyCoinBtn" data-kind="coin">
+        <span id="partyCoinIcon"></span>
+        <span class="party-choice-label">コイン</span>
+      </button>
+      <button type="button" class="party-choice-btn" id="partyMedalBtn" data-kind="medal">
+        <span id="partyMedalIcon"></span>
+        <span class="party-choice-label">メダル</span>
+      </button>
+      <button type="button" class="party-choice-btn" id="partyTrophyBtn" data-kind="trophy">
+        <span id="partyTrophyIcon"></span>
+        <span class="party-choice-label">トロフィー</span>
+      </button>
+    </div>
+    <div class="party-choice-status" id="partyChoiceStatus">1つ選んでお祝いしよう！</div>
+  </div>
+</div>
+
+<!-- サプライズ演出オーバーレイ -->
+<div class="thanks-party" id="thanksParty">
+  <button type="button" class="overlay-home-btn" id="thanksCloseHomeBtn">🏯 スタートに戻る</button>
+  <div class="thanks-balloon-layer" id="thanksBalloonLayer"></div>
+  <div class="thanks-fx" id="thanksFx"></div>
+  <div class="thanks-jp-finale" id="thanksJpFinale">
+    <div class="thanks-jp-main">今日は本当に<br>ありがとうございました</div>
+  </div>
+  <div class="thanks-stage" id="thanksMainStage">
+    <div class="thanks-top-area">
+      <div class="thanks-guide-pill" id="thanksGuidePill">画面をタッチしてクナイで風船を割ろう！</div>
+      <div class="thanks-en-row" id="thanksEnglishRow" aria-label="Thank you very much for today"></div>
+    </div>
+    <div class="thanks-bottom-area">
+      <div class="thanks-ninjas" id="thanksNinjas"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 運営ログイン -->
+<div class="login" id="login">
+  <form id="loginForm">
+    <h2>運営ログイン</h2>
+    <p>運営アカウントのパスワードを入力してください。</p>
+    <input id="pw" type="password" placeholder="パスワード" autocomplete="current-password" required>
+    <div class="err" id="lerr"></div>
+    <button type="submit">ログイン</button>
+  </form>
+</div>
+
+<!-- 運営用：商品＆設定モーダル -->
+<div class="ov" id="ov">
+  <div class="modal">
+    <h3>商品・抽選設定</h3>
+    <div class="row">
+      <span>音（効果音・BGM）</span>
+      <input type="checkbox" id="hostSoundToggle" checked>
+    </div>
+    <div class="row">
+      <span>演出スキップ</span>
+      <input type="checkbox" id="skipAnim">
+    </div>
+    <div class="row">
+      <span>途中でもサプライズを許可</span>
+      <input type="checkbox" id="allowEarlyThanksToggle">
+    </div>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <span>抽選カラー絞り込み</span>
+      <div class="modes" id="colorModes" style="margin-top:6px">
+        <button type="button" data-c="all" class="on">すべて</button>
+        <button type="button" data-c="0">赤</button>
+        <button type="button" data-c="1">青</button>
+        <button type="button" data-c="2">黄</button>
+        <button type="button" data-c="3">緑</button>
+      </div>
+    </div>
+
+    <div class="prize-box">
+      <div style="font-size:.88rem;font-weight:900;margin-bottom:8px">🎁 商品登録・残数管理（祝福1回につき先頭残数を1減らします）</div>
+      <form class="prize-form" id="prizeForm">
+        <input type="text" id="prizeNameInput" placeholder="商品名（例：お菓子セット）" maxlength="40">
+        <input type="number" id="prizeQtyInput" min="0" max="999" value="5">
+        <button type="submit" id="prizeAddBtn" style="background:var(--accent);color:#fff">追加</button>
+      </form>
+      <div class="prize-list" id="prizeList"></div>
+    </div>
+
+    <div style="text-align:right;margin-top:14px"><button type="button" id="closeOv">閉じる</button></div>
+  </div>
+</div>
+
+<!-- 参加者用：音量・表示モーダル -->
+<div class="ov" id="viewerOv">
+  <div class="modal">
+    <h3>音量・表示設定</h3>
+    <div class="row">
+      <span>音（効果音・BGM）</span>
+      <input type="checkbox" id="viewerSoundToggle" checked>
+    </div>
+    <div class="row">
+      <span>演出をシンプルにする</span>
+      <input type="checkbox" id="viewerNoAnimToggle">
+    </div>
+    <div class="prize-box">
+      <div style="font-size:.84rem;font-weight:900;margin-bottom:6px">🎁 商品一覧</div>
+      <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
+    </div>
+    <div style="text-align:right;margin-top:14px"><button type="button" id="closeViewerOv">閉じる</button></div>
+  </div>
+</div>
+
+<!-- 運営用：リセット確認モーダル -->
+<div class="ov" id="resetConfirmOv">
+  <div class="modal">
+    <h3>抽選データをリセットしますか？</h3>
+    <p style="margin:0 0 14px;font-size:.86rem;color:var(--mut);font-weight:700;line-height:1.5">
+      出た番号・抽選履歴・リアクションが初期化されます。<br>※登録済みの商品リストは保持されます。
+    </p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" id="cancelResetBtn">キャンセル</button>
+      <button type="button" class="bad" id="confirmResetBtn">リセット実行</button>
+    </div>
+  </div>
+</div>
+
+<div class="errbar" id="err"></div>
+
 <script>
-const IS_HOST_HASH = window.location.hash.includes('host');
-if (IS_HOST_HASH) {
-  document.body.classList.add('host');
-} else {
-  document.body.classList.add('viewer', 'started');
-}
+const APPWRITE_CFG = window.APPWRITE_CONFIG || {
+  endpoint: 'https://nyc.cloud.appwrite.io/v1',
+  projectId: '',
+  databaseId: '',
+  tableId: '',
+  roomId: 'main-room',
+  hostEmail: ''
+};
+
+const BUS_INFO = (() => {
+  try{
+    const params = new URLSearchParams(window.location.search || '');
+    const rawBus = String(params.get('bus') || '').trim();
+    const cleanBus = rawBus.replace(/[^0-9A-Za-z_-]/g, '').slice(0, 12);
+    if(cleanBus){
+      return { bus: cleanBus, roomId: `${APPWRITE_CFG.roomId || 'main-room'}-bus-${cleanBus}` };
+    }
+  }catch(_){}
+  return { bus: '', roomId: APPWRITE_CFG.roomId || 'main-room' };
+})();
+const ACTIVE_ROOM_ID = BUS_INFO.roomId;
+
 window.__showErr = function(msg){
-  const el = document.getElementById('debugBar');
+  const el = document.getElementById('err');
   if(!el) return;
   if(!msg){ el.style.display = 'none'; el.textContent = ''; return; }
   el.style.display = 'block';
   el.textContent = msg;
 };
-window.addEventListener('error', function(e){
-  window.__showErr('JS Error: ' + (e.message || '') + ' @' + (e.lineno || ''));
-});
-window.addEventListener('unhandledrejection', function(e){
-  const r = e.reason;
-  window.__showErr('Promise Error: ' + (r?.message || String(r)));
-});
-</script>
 
-<div id="startScreen" class="hide">
-  <div class="ninja-bg-layer" id="ninjaBgLayer" aria-hidden="true">
-    <svg class="bg-roof" viewBox="0 0 800 110" preserveAspectRatio="none">
-      <path d="M0 0 H800 V46 Q680 78 560 52 Q400 20 240 52 Q120 78 0 46 Z" fill="#090d16" stroke="#334155" stroke-width="3"/>
-      <path d="M40 54 H760 M90 66 H710 M160 78 H640" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
-    </svg>
-    <svg class="bg-bamboo-left" viewBox="0 0 120 420" preserveAspectRatio="none">
-      <rect x="20" y="0" width="14" height="420" rx="5" fill="#064e3b"/>
-      <rect x="46" y="30" width="10" height="390" rx="4" fill="#065f46"/>
-      <line x1="18" y1="90" x2="36" y2="90" stroke="#10b981" stroke-width="3"/>
-      <line x1="18" y1="190" x2="36" y2="190" stroke="#10b981" stroke-width="3"/>
-      <line x1="18" y1="290" x2="36" y2="290" stroke="#10b981" stroke-width="3"/>
-      <path d="M34 85 Q75 68 95 96 Q62 96 34 85 Z" fill="#059669"/>
-      <path d="M34 185 Q78 166 98 196 Q64 196 34 185 Z" fill="#059669"/>
-      <path d="M56 140 Q94 126 110 150 Q80 150 56 140 Z" fill="#10b981"/>
-    </svg>
-    <svg class="bg-bamboo-right" viewBox="0 0 120 420" preserveAspectRatio="none">
-      <rect x="20" y="0" width="14" height="420" rx="5" fill="#064e3b"/>
-      <rect x="46" y="30" width="10" height="390" rx="4" fill="#065f46"/>
-      <line x1="18" y1="90" x2="36" y2="90" stroke="#10b981" stroke-width="3"/>
-      <line x1="18" y1="190" x2="36" y2="190" stroke="#10b981" stroke-width="3"/>
-      <line x1="18" y1="290" x2="36" y2="290" stroke="#10b981" stroke-width="3"/>
-      <path d="M34 85 Q75 68 95 96 Q62 96 34 85 Z" fill="#059669"/>
-      <path d="M34 185 Q78 166 98 196 Q64 196 34 185 Z" fill="#059669"/>
-    </svg>
-    <div class="bg-train-top-left" id="bgTrainTopLeft"></div>
-    <div class="bg-train-top-right" id="bgTrainTopRight"></div>
-    <div class="bg-shuriken-train" id="bgShurikenTrain"></div>
-    <div class="bg-peek-left" id="bgPeekLeft"></div>
-    <div class="bg-peek-right" id="bgPeekRight"></div>
-    <div class="bg-ground"></div>
-  </div>
+const HOST_AUTH_STORAGE_KEY = `NINJA_BINGO_HOST_AUTH_${ACTIVE_ROOM_ID}`;
+window.__HOST_AUTH_STATE = 'locked';
+window.__clearHostAuthFlag = function(){
+  try{ sessionStorage.removeItem(HOST_AUTH_STORAGE_KEY); }catch(_){}
+};
+window.__setHostAuthFlag = function(){
+  try{ sessionStorage.setItem(HOST_AUTH_STORAGE_KEY, '1'); }catch(_){}
+};
 
-  <div class="start-box">
-    <div class="start-ninjas" id="startNinjas"></div>
-    <div class="start-title">NINJA BINGO</div>
-    <button type="button" id="startBtn" onclick="window.__dismissStartScreen && window.__dismissStartScreen()">Let's Bingo!</button>
-  </div>
-</div>
+(async () => {
+  const isHostHash = location.hash === '#host';
+  const loginEl = document.getElementById('login');
+  const formEl = document.getElementById('loginForm');
+  const pwEl = document.getElementById('pw');
+  const errEl = document.getElementById('lerr');
 
-<div class="scroll-wrap">
-  <div class="title"><h1>NINJA BINGO</h1></div>
-</div>
-
-<div class="stage" id="stage">
-  <div id="idle"><svg viewBox="0 0 64 64"><use href="#star"/></svg>NINJA BINGO</div>
-  <div id="fx"></div>
-  <div class="card" id="card"></div>
-  <div class="reaction-dock viewer-only" id="reactionDock" aria-label="リアクション">
-    <button type="button" class="reaction-btn" data-r="0" aria-label="ハート"><span id="rIcon0"></span></button>
-    <button type="button" class="reaction-btn" data-r="1" aria-label="スマイル"><span id="rIcon1"></span></button>
-    <button type="button" class="reaction-btn" data-r="2" aria-label="拍手"><span id="rIcon2"></span></button>
-  </div>
-</div>
-
-<div class="ctrl">
-  <div class="row host-only">
-    <button type="button" id="go" aria-label="抽選" title="抽選" disabled>
-      <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg>
-    </button>
-
-    <div class="prize-monitor" id="prizeMonitor" aria-label="商品">
-      <div class="prize-mon-list" id="prizeMonitorList"></div>
-    </div>
-
-    <button type="button" id="cg" aria-label="おめでとう" title="おめでとう" disabled>
-      <span id="cgBtnIcon"></span>
-    </button>
-    <button type="button" id="thanksBtn" aria-label="ありがとう演出" title="Thank you for joining !! / 参加してくれてありがとう♪" disabled>
-      <span id="thanksBtnIcon"></span>
-    </button>
-    <button type="button" id="gear" aria-label="設定" title="設定" disabled>🔑</button>
-    <button type="button" id="reset" aria-label="リセット" title="リセット" disabled>↺</button>
-    <button type="button" id="hostHomeBtn" aria-label="閉じる（🏯）" title="閉じる（🏯）">🏯</button>
-  </div>
-
-  <div class="viewer-bar viewer-only">
-    <div class="vnote" id="viewerSyncNote">リアルタイム同期中</div>
-    <div class="prize-monitor" id="viewerPrizeMonitor" aria-label="商品残数">
-      <div class="prize-mon-list" id="viewerPrizeMonitorList"></div>
-    </div>
-    <button type="button" id="viewerThanksBtn" aria-label="ありがとう演出" title="運営が押すと開放されます" disabled>
-      <span id="viewerThanksBtnIcon"></span>
-    </button>
-    <button type="button" id="viewerGear" aria-label="設定" title="設定">🔑</button>
-    <button type="button" id="viewerHomeBtn" aria-label="閉じる（🏯）" title="閉じる（🏯）">🏯</button>
-  </div>
-
-  <div class="stat-line">
-    <div class="stat-group">
-      <span>出た人数 <b id="cnt">0</b> / <span id="tot"></span></span>
-      <span class="online-pill" id="onlineCountPill" title="直近の接続人数（最大100人）">接続 <b id="onlineCnt">0</b> / 100</span>
-      <span id="colorBadge" class="host-only" style="display:none"></span>
-    </div>
-    <span class="host-only" id="st">認証確認中</span>
-  </div>
-</div>
-
-<div class="board" id="board"></div>
-
-<div class="ov" id="ov">
-  <div class="sheet">
-    <h2>設定</h2>
-    <p>抽選カラーの指定・商品残数の登録・サプライズ演出・音を設定できます。</p>
-
-    <div class="sec-label">抽選カラー指定（偏り調整用）</div>
-    <div class="color-modes" id="colorModes">
-      <button type="button" data-c="all" class="on">おまかせ（全色ランダム）</button>
-      <button type="button" data-c="0">赤：南山</button>
-      <button type="button" data-c="1">水色：名工大</button>
-      <button type="button" data-c="2">黄：名大</button>
-      <button type="button" data-c="3">緑：岐阜＆豊橋</button>
-    </div>
-
-    <div class="sec-label">商品・残数登録</div>
-    <div class="prize-editor">
-      <form class="prize-form" id="prizeForm" onsubmit="return false;">
-        <input type="text" id="prizeNameInput" placeholder="商品名" maxlength="40">
-        <input type="number" id="prizeQtyInput" value="5" min="0" max="999">
-        <button type="submit" class="prize-add-btn" id="prizeAddBtn">追加</button>
-      </form>
-      <div class="prize-list" id="prizeList"></div>
-    </div>
-
-    <div class="toggle-box">
-      <label for="allowEarlyThanksToggle" class="toggle-label">全マス埋まり・商品終了前でも運営がサプライズを発動できるようにする</label>
-      <input type="checkbox" id="allowEarlyThanksToggle">
-    </div>
-
-    <div class="sec-label">演出パターン</div>
-    <div class="modes" id="modes">
-      <button type="button" data-m="auto43" class="on">全43種（重複なし自動進行）</button>
-    </div>
-
-    <div class="toggle-box">
-      <label for="hostSoundToggle" class="toggle-label">音・BGM ON / OFF</label>
-      <input type="checkbox" id="hostSoundToggle" checked>
-    </div>
-
-    <div class="toggle-box">
-      <label for="skipAnim" class="toggle-label">演出なし</label>
-      <input type="checkbox" id="skipAnim">
-    </div>
-    <button type="button" class="x" id="closeOv">とじる</button>
-  </div>
-</div>
-
-<div class="ov confirm-ov" id="resetConfirmOv">
-  <div class="sheet">
-    <h2>抽選結果のリセット</h2>
-    <p>これまでの抽選履歴をすべてリセットしますか？この操作は元に戻せません。</p>
-    <div class="row2">
-      <button type="button" class="x cancel-btn" id="cancelResetBtn">キャンセル</button>
-      <button type="button" class="x danger-btn" id="confirmResetBtn">リセットする</button>
-    </div>
-  </div>
-</div>
-
-<div class="ov" id="viewerOv">
-  <div class="sheet">
-    <h2>🔑</h2>
-    <div class="toggle-box">
-      <label for="viewerSoundToggle" class="toggle-label">音・BGM ON / OFF</label>
-      <input type="checkbox" id="viewerSoundToggle" checked>
-    </div>
-    <div class="toggle-box">
-      <label for="viewerNoAnimToggle" class="toggle-label">演出なし</label>
-      <input type="checkbox" id="viewerNoAnimToggle">
-    </div>
-    <button type="button" class="x" id="closeViewerOv">とじる</button>
-  </div>
-</div>
-
-<div class="ov" id="login">
-  <form class="sheet" id="loginForm" onsubmit="return false;">
-    <h2>運営ログイン</h2>
-    <p>パスワードを入力して認証すると運営画面へ進みます。</p>
-    <input type="password" id="pw" autocomplete="current-password" placeholder="パスワード" required>
-    <div id="loginMsg"></div>
-    <div class="row2">
-      <button type="submit" id="loginGo" class="x">認証して進む</button>
-    </div>
-  </form>
-</div>
-
-<script>
-(function(){
-  const AUTH_SESSION_KEY = 'NINJA_BINGO_HOST_AUTHED';
-  const savedAuth = (function(){
-    try{ return sessionStorage.getItem(AUTH_SESSION_KEY) === '1'; }catch(_){ return false; }
-  })();
-
-  window.__HOST_AUTH_STATE = savedAuth ? 'authenticated' : 'locked';
-  if(window.location.hash.includes('host') && savedAuth){
-    document.body.classList.add('authed');
+  function showLogin(){
+    window.__HOST_AUTH_STATE = 'locked';
+    document.body.classList.remove('authed');
+    if(loginEl){
+      loginEl.style.display = 'flex';
+      loginEl.style.zIndex = '2147483646';
+      loginEl.style.pointerEvents = 'auto';
+      loginEl.classList.add('open');
+    }
+    if(pwEl) setTimeout(() => pwEl.focus(), 60);
   }
 
-  function setAuthFlag(authed){
-    try{
-      if(authed) sessionStorage.setItem(AUTH_SESSION_KEY, '1');
-      else sessionStorage.removeItem(AUTH_SESSION_KEY);
-    }catch(_){}
-  }
-
-  function setStatusText(msg){
-    var m = document.getElementById('loginMsg');
-    if(m){ m.style.display = 'block'; m.style.color = '#dc2626'; m.textContent = msg; }
-  }
-
-  function applyLockedGate(){
-    if(!window.location.hash.includes('host')) return;
-    if(window.__HOST_AUTH_STATE !== 'authenticated'){
-      document.body.classList.remove('authed');
-      var loginEl = document.getElementById('login');
-      if(loginEl){
-        loginEl.style.display = 'flex';
-        loginEl.style.zIndex = '2147483646';
-        loginEl.style.pointerEvents = 'auto';
-        loginEl.classList.add('open');
-      }
-      ['go','cg','thanksBtn','gear','reset'].forEach(function(id){
-        var b = document.getElementById(id);
-        if(b) b.disabled = true;
-      });
-    } else {
-      document.body.classList.add('authed');
-      var loginOv = document.getElementById('login');
-      if(loginOv){
-        loginOv.classList.remove('open');
-        loginOv.style.display = 'none';
-        loginOv.style.pointerEvents = 'none';
-      }
+  function hideLogin(){
+    if(loginEl){
+      loginEl.classList.remove('open');
+      loginEl.style.display = 'none';
+      loginEl.style.pointerEvents = 'none';
     }
   }
-  applyLockedGate();
 
-  var running = false;
-  window.__doHostLogin = async function(e){
-    if(e && e.preventDefault) e.preventDefault();
-    if(running) return;
-    running = true;
+  if(!isHostHash){
+    hideLogin();
+    return;
+  }
 
-    if(window.unlockAudio) await window.unlockAudio();
+  showLogin();
 
-    var pwEl = document.getElementById('pw');
-    var btnEl = document.getElementById('loginGo');
-    var pw = pwEl ? pwEl.value : '';
-    setStatusText('パスワードを確認中...');
+  let mod = null;
+  let client = null;
+  let account = null;
+  try{
+    mod = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+    client = new mod.Client()
+      .setEndpoint(APPWRITE_CFG.endpoint)
+      .setProject(APPWRITE_CFG.projectId);
+    account = new mod.Account(client);
+  }catch(e){
+    if(errEl) errEl.textContent = '通信モジュールの読み込みに失敗しました';
+    return;
+  }
 
-    if(!pw){
-      setStatusText('パスワードを入力してください');
-      running = false;
-      return;
+  try{
+    const hasFlag = sessionStorage.getItem(HOST_AUTH_STORAGE_KEY) === '1';
+    if(hasFlag){
+      const currentUser = await account.get();
+      if(currentUser && currentUser.email === APPWRITE_CFG.hostEmail){
+        window.__HOST_AUTH_STATE = 'authenticated';
+        document.body.classList.add('authed');
+        hideLogin();
+        if(window.__onHostLoginSuccess) await window.__onHostLoginSuccess(client, account, mod);
+        return;
+      }
     }
+  }catch(_){
+    window.__clearHostAuthFlag();
+  }
 
-    var cfg = window.__APPWRITE_CFG;
-    if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
+  showLogin();
+
+  if(formEl){
+    formEl.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if(errEl) errEl.textContent = '';
+      const password = pwEl ? pwEl.value : '';
+      if(!password){
+        if(errEl) errEl.textContent = 'パスワードを入力してください';
+        return;
+      }
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      if(submitBtn) submitBtn.disabled = true;
+
       try{
-        var cfgMod = await import('./config.js?t=' + Date.now());
-        cfg = cfgMod && cfgMod.default ? cfgMod.default : cfg;
-        if(cfg) window.__APPWRITE_CFG = cfg;
-      }catch(_){}
-    }
-    if(!cfg || !cfg.endpoint || !cfg.projectId || !cfg.hostEmail){
-      setStatusText('設定（config.js）が読み込まれていません');
-      running = false;
-      return;
-    }
-
-    try{
-      if(btnEl){ btnEl.disabled = true; btnEl.textContent = '認証中...'; }
-      var appwrite = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-      var client = new appwrite.Client()
-        .setEndpoint(cfg.endpoint)
-        .setProject(cfg.projectId);
-      var account = new appwrite.Account(client);
-
-      try{ await account.deleteSession('current'); }catch(_){}
-      await account.createEmailPasswordSession(cfg.hostEmail, pw);
-
-      var user = await account.get();
-      if(!user || user.email !== cfg.hostEmail){
         try{ await account.deleteSession('current'); }catch(_){}
-        setAuthFlag(false);
-        window.__HOST_AUTH_STATE = 'locked';
-        applyLockedGate();
-        throw new Error('運営アカウントの認証に失敗しました');
+        await account.createEmailPasswordSession(APPWRITE_CFG.hostEmail, password);
+        const user = await account.get();
+        if(!user || user.email !== APPWRITE_CFG.hostEmail){
+          try{ await account.deleteSession('current'); }catch(_){}
+          window.__clearHostAuthFlag();
+          if(errEl) errEl.textContent = '運営アカウントではありません';
+          if(window.__onHostLoginFailed) window.__onHostLoginFailed();
+          showLogin();
+          return;
+        }
+        window.__setHostAuthFlag();
+        window.__HOST_AUTH_STATE = 'authenticated';
+        document.body.classList.add('authed');
+        hideLogin();
+        if(pwEl) pwEl.value = '';
+        if(window.__onHostLoginSuccess) await window.__onHostLoginSuccess(client, account, mod);
+      }catch(err){
+        window.__clearHostAuthFlag();
+        if(errEl) errEl.textContent = 'パスワードが正しくありません';
+        if(window.__onHostLoginFailed) window.__onHostLoginFailed();
+        showLogin();
+      }finally{
+        if(submitBtn) submitBtn.disabled = false;
       }
-
-      if(pwEl) pwEl.value = '';
-      setAuthFlag(true);
-      window.__HOST_AUTH_STATE = 'authenticated';
-      document.body.classList.add('authed');
-      var loginOv = document.getElementById('login');
-      if(loginOv){
-        loginOv.classList.remove('open');
-        loginOv.style.display = 'none';
-        loginOv.style.pointerEvents = 'none';
-      }
-
-      if(window.__onHostLoginSuccess){
-        await window.__onHostLoginSuccess(client, account, appwrite);
-      }
-      setStatusText('');
-      if(window.__showErr) window.__showErr('');
-    }catch(err){
-      setAuthFlag(false);
-      window.__HOST_AUTH_STATE = 'locked';
-      if(window.__onHostLoginFailed) window.__onHostLoginFailed();
-      applyLockedGate();
-      setStatusText('認証失敗: ' + (err && (err.message || err.code) ? (err.message || err.code) : String(err)));
-    }finally{
-      running = false;
-      if(btnEl){ btnEl.disabled = false; btnEl.textContent = '認証して進む'; }
-    }
-  };
-
-  window.__clearHostAuthFlag = function(){ setAuthFlag(false); };
-
-  var form = document.getElementById('loginForm');
-  if(form) form.addEventListener('submit', window.__doHostLogin);
-  var loginBtn = document.getElementById('loginGo');
-  if(loginBtn) loginBtn.addEventListener('click', window.__doHostLogin);
+    });
+  }
 })();
 </script>
-
-<div id="party">
-  <div class="party-fx-layer" id="partyFx" aria-hidden="true"></div>
-  <div class="party-top-bar">
-    <span class="party-wait-pill" id="partyHoldBadge">次の抽選まで表示中</span>
-    <button type="button" class="party-close-mini" id="partyCloseBtn" aria-label="閉じる（🏯）" title="閉じる（🏯）">🏯</button>
-  </div>
-  <div class="party-content">
-    <div class="bn">BINGO!!</div>
-    <div class="sub" id="partySub">おめでとうございます</div>
-    <div class="party-combo-stage" id="ns"></div>
-  </div>
-  <div class="party-choice-bar" id="partyChoiceBar" aria-label="お祝いボタン">
-    <button type="button" class="party-choice-btn" data-kind="coin" id="partyCoinBtn"><span>🪙</span><span>コイン</span></button>
-    <button type="button" class="party-choice-btn" data-kind="medal" id="partyMedalBtn"><span>🏅</span><span>メダル</span></button>
-    <button type="button" class="party-choice-btn" data-kind="trophy" id="partyTrophyBtn"><span>🏆</span><span>トロフィー</span></button>
-  </div>
-  <div class="party-choice-status" id="partyChoiceStatus">1つ選んでお祝いしよう！</div>
-</div>
-
-<div id="thanksParty" aria-label="Thank you for joining !! / 参加してくれてありがとう♪">
-  <div class="light-rays" aria-hidden="true"></div>
-  <div class="thanks-fx-layer" id="thanksFx" aria-hidden="true"></div>
-  <div id="thanksBalloonLayer" aria-hidden="true"></div>
-
-  <div class="thanks-main-stage" id="thanksMainStage">
-    <div class="thanks-guide-pill" id="thanksGuidePill">画面をタッチしてクナイで風船を割ろう！</div>
-
-    <div class="thanks-english-row" id="thanksEnglishRow" aria-label="Thank you for joining !!"></div>
-
-    <div class="thanks-jp-finale" id="thanksJpFinale">参加してくれてありがとう！</div>
-
-    <div class="rainbow-semicircle" aria-hidden="true"></div>
-
-    <svg class="arch-cloud left" viewBox="0 0 92 54" aria-hidden="true">
-      <circle cx="26" cy="32" r="15" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <circle cx="46" cy="24" r="19" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <circle cx="67" cy="33" r="14" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <rect x="22" y="28" width="48" height="19" rx="9" fill="#ffffff"/>
-      <circle cx="38" cy="34" r="2.2" fill="#334155"/>
-      <circle cx="56" cy="34" r="2.2" fill="#334155"/>
-      <ellipse cx="32" cy="38" rx="3.4" ry="1.8" fill="#fda4af" opacity=".8"/>
-      <ellipse cx="62" cy="38" rx="3.4" ry="1.8" fill="#fda4af" opacity=".8"/>
-    </svg>
-
-    <svg class="arch-cloud right" viewBox="0 0 92 54" aria-hidden="true">
-      <circle cx="26" cy="33" r="14" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <circle cx="46" cy="24" r="19" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <circle cx="66" cy="32" r="15" fill="#ffffff" stroke="#bae6fd" stroke-width="2.5"/>
-      <rect x="22" y="28" width="48" height="19" rx="9" fill="#ffffff"/>
-      <circle cx="36" cy="34" r="2.2" fill="#334155"/>
-      <circle cx="54" cy="34" r="2.2" fill="#334155"/>
-      <ellipse cx="30" cy="38" rx="3.4" ry="1.8" fill="#fda4af" opacity=".8"/>
-      <ellipse cx="60" cy="38" rx="3.4" ry="1.8" fill="#fda4af" opacity=".8"/>
-    </svg>
-
-    <div class="arch-ninjas" id="thanksNinjas"></div>
-  </div>
-
-  <div class="thanks-bottom-bar">
-    <button type="button" id="thanksCloseHomeBtn" aria-label="閉じる（🏯）" title="閉じる（🏯）">🏯</button>
-    <div class="thanks-credit-box">
-      <div class="thanks-credit-date">2026年12月12日</div>
-      <div class="thanks-credit-staff">スタッフ一同より</div>
-    </div>
-  </div>
-</div>
-
-<svg width="0" height="0" style="position:absolute">
-  <defs>
-    <g id="star">
-      <path d="M32 3L39 25L61 32L39 39L32 61L25 39L3 32L25 25Z" fill="#fde047" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round"/>
-      <circle cx="32" cy="32" r="6.5" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
-    </g>
-  </defs>
-</svg>
 
 <script>
-window.__dismissStartScreen = function() {
-  if (window.location.hash.includes('host')) return;
-  document.body.classList.remove('home-mode');
-  document.body.classList.add('started');
-  const s = document.getElementById('startScreen');
-  if (s) {
-    s.classList.add('hide');
-    s.style.display = 'none';
-    s.style.pointerEvents = 'none';
-  }
-  if (window.unlockAudio) window.unlockAudio(true);
-};
-window.__openStartScreen = function() {
-  if (window.location.hash.includes('host')) return;
-  document.body.classList.remove('started');
-  document.body.classList.add('home-mode');
-  const s = document.getElementById('startScreen');
-  if (s) {
-    s.classList.remove('hide');
-    s.style.display = 'flex';
-    s.style.pointerEvents = 'auto';
-  }
-};
-(function bindImmediateStart(){
-  const btn = document.getElementById('startBtn');
-  if (btn) btn.addEventListener('click', function(){
-    window.__dismissStartScreen();
-  });
-})();
-</script>
-
-<script type="module">
-import APPWRITE_CFG from './config.js';
-window.__APPWRITE_CFG = APPWRITE_CFG;
-
-const HOST = window.location.hash.includes('host');
-document.body.classList.remove('host', 'viewer');
-document.body.classList.add(HOST ? 'host' : 'viewer');
-if(!HOST){
-  document.body.classList.add('started');
-  document.body.classList.remove('home-mode');
-  const startEl = document.getElementById('startScreen');
-  if(startEl){
-    startEl.classList.add('hide');
-    startEl.style.display = 'none';
-    startEl.style.pointerEvents = 'none';
-  }
-}
-
 const D = [
-  ['南山','Nanzan University','#fb7185','Malaysia,Japan,USA,Peru','rgba(251,113,133,.16)','rgba(251,113,133,.85)'],
-  ['名工大','Nagoya Institute of Technology','#38bdf8','China,Cambodia,South Africa,Japan,Nigeria,China,Pakistan,Pakistan,Japan,Japan,Bangladesh,Bangladesh,China,Indonesia,Gambia,Uganda,Morocco,China,Malaysia,Malaysia,China,France,Brazil,Japan,Japan','rgba(56,189,248,.16)','rgba(56,189,248,.88)'],
-  ['名大','Nagoya University','#facc15','China,Bangladesh,Poland,China,Philippines,South Korea,USA,Germany,Indonesia,South Korea,Pakistan,Uzbekistan,Mongolia,Indonesia,Vietnam,USA,Holland,Kazakhstan,Mongolia,Italy,China','rgba(250,204,21,.20)','rgba(250,204,21,.92)'],
-  ['岐阜＆豊橋','Gifu Univ. & Toyohashi Univ. of Technology','#34d399','Ghana,Philippines,India,Tanzania,Indonesia,Indonesia,Indonesia,China,Timor Leste,Bangladesh,China,Bangladesh,Ethiopia,Malaysia','rgba(52,211,153,.16)','rgba(52,211,153,.88)']
+  ['赤','Red','#fb7185','16.7%','#fff1f2','rgba(251,113,133,.35)'],
+  ['青','Blue','#38bdf8','16.7%','#f0f9ff','rgba(56,189,248,.35)'],
+  ['黄','Yellow','#facc15','16.7%','#fefce8','rgba(250,204,21,.35)'],
+  ['緑','Green','#34d399','16.7%','#ecfdf5','rgba(52,211,153,.35)'],
+  ['灰','Grey','#94a3b8','16.7%','#f8fafc','rgba(148,163,184,.32)'],
+  ['白','White','#e2e8f0','16.5%','#ffffff','rgba(203,213,225,.35)']
+];
+const B = [
+  {id:1,k:0,n:'China'},{id:2,k:0,n:'Cambodia'},{id:3,k:0,n:'South Africa'},{id:4,k:0,n:'Japan'},{id:5,k:0,n:'Nigeria'},{id:6,k:0,n:'Pakistan'},{id:7,k:0,n:'Bangladesh'},{id:8,k:0,n:'Indonesia'},{id:9,k:0,n:'Gambia'},{id:10,k:0,n:'Uganda'},{id:11,k:0,n:'Morocco'},{id:12,k:0,n:'Malaysia'},{id:13,k:0,n:'France'},
+  {id:14,k:1,n:'Brazil'},{id:15,k:1,n:'USA'},{id:16,k:1,n:'Peru'},{id:17,k:1,n:'Ghana'},{id:18,k:1,n:'Philippines'},{id:19,k:1,n:'India'},{id:20,k:1,n:'Tanzania'},{id:21,k:1,n:'Timor Leste'},{id:22,k:1,n:'Ethiopia'},{id:23,k:1,n:'Poland'},{id:24,k:1,n:'South Korea'},
+  {id:25,k:2,n:'Germany'},{id:26,k:2,n:'Uzbekistan'},{id:27,k:2,n:'Mongolia'},{id:28,k:2,n:'Vietnam'},{id:29,k:2,n:'Holland'},{id:30,k:2,n:'Kazakhstan'},{id:31,k:2,n:'Italy'}
 ];
 
-const SEVEN_RAINBOW = ['#ff2a55', '#ff8c00', '#ffd700', '#00e676', '#00b0ff', '#2979ff', '#d500f9'];
-const FOUR_BALLOON_COLORS = ['#fb7185', '#38bdf8', '#facc15', '#34d399'];
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), idle = $('#idle'), card = $('#card'), fx = $('#fx');
+$('#idleNinja').innerHTML = ninja('#38bdf8', 46, 0);
 
-const SURPRISE_JP_TEXT = '参加してくれてありがとう♪';
-const SURPRISE_EN_TEXT = 'Thank you for joining !!';
+const HOST = location.hash === '#host';
+let isHost = false;
+let client = null, account = null, store = null, useTables = false;
+let hasRow = false;
+let lastPayloadRaw = '';
+let lastUpdatedAt = '';
 
-const COLOR_LABELS = {
-  all: '色: おまかせ',
-  '0': '色: 赤',
-  '1': '色: 水色',
-  '2': '色: 黄',
-  '3': '色: 緑'
-};
-
-const MAX_FX_NODES = 120;
-const ONLINE_MAX = 100;
-const PRESENCE_ACTIVE_MS = 90000;
-
-const B = D.flatMap((d,k) => [...new Set(d[3].split(','))].map((n,i) => ({k,n,id:k+'-'+i})));
-let drawn = [], busy = false, drawInProgress = false, colorMode = 'all', skipMode = false, prizes = [];
+let drawn = [], busy = false, skipMode = false, colorMode = 'all';
+let prizes = [];
 let allowEarlyThanks = false;
 let thanksUnlockedByHost = false;
-let soundEnabled = true;
-let usedPatternIds = [];
-let usedIntroIds = [];
-let usedPartyIds = [];
 
 let reactions = { s0: 0, s1: 0, s2: 0 };
 let lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
 let pickedReactionForSeq = -1;
+let drawInProgress = false;
 
 let partyCheer = { coin: 0, medal: 0, trophy: 0 };
 let lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
@@ -1251,147 +635,195 @@ let pickedPartyKindForCg = '';
 let pendingPartyCheerBatch = null;
 let partyCheerFlushTimer = null;
 
-const CLIENT_ID_KEY = `NINJA_BINGO_CID_${APPWRITE_CFG.roomId || 'BUS2026'}`;
-function getClientId(){
+const ONLINE_MAX = 60;
+const PRESENCE_ACTIVE_MS = 120000;
+const CLIENT_ID_STORAGE_KEY = `NINJA_BINGO_CLIENT_ID_${ACTIVE_ROOM_ID}`;
+function getOrCreateClientId(){
   try{
-    let id = localStorage.getItem(CLIENT_ID_KEY);
-    if(!id){
-      id = (HOST ? 'h_' : 'v_') + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
-      localStorage.setItem(CLIENT_ID_KEY, id);
+    let cid = sessionStorage.getItem(CLIENT_ID_STORAGE_KEY);
+    if(!cid){
+      cid = 'c_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36).slice(-4);
+      sessionStorage.setItem(CLIENT_ID_STORAGE_KEY, cid);
     }
-    return id;
+    return cid;
   }catch(_){
-    return (HOST ? 'h_' : 'v_') + Math.random().toString(36).slice(2, 10);
+    return 'c_' + Math.random().toString(36).slice(2, 10);
   }
 }
-const myClientId = getClientId();
-let presenceMap = {};
+const myClientId = getOrCreateClientId();
+let presenceMap = { [myClientId]: Date.now() };
 let lastHeartbeatSentAt = 0;
 let heartbeatInFlight = false;
 
-const $ = s => document.querySelector(s), stage = $('#stage'), fx = $('#fx'), card = $('#card'), idle = $('#idle');
+let usedPatternIds = [];
+let usedIntroIds = [];
+let usedPartyIds = [];
 
-let client = null, account = null, store = null, useTables = false, hasRow = false, lastPayloadRaw = '', lastUpdatedAt = '';
-let isHost = false;
+const MAX_FX_NODES = 65;
+
+const SEVEN_RAINBOW = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#a855f7'];
+const FOUR_BALLOON_COLORS = ['#fb7185','#38bdf8','#facc15','#34d399'];
+const SURPRISE_EN_TEXT = 'Thank you very much for today';
+const SURPRISE_JP_TEXT = '今日は本当にありがとうございました';
+
+const COLOR_LABELS = { '0': '赤のみ', '1': '青のみ', '2': '黄のみ', '3': '緑のみ' };
+
+const START_SEEN_KEY = `NINJA_BINGO_START_SEEN_${ACTIVE_ROOM_ID}`;
+(function initStartScreenVisibility(){
+  const startEl = $('#startScreen');
+  if(!startEl) return;
+  if(HOST){
+    startEl.classList.remove('open');
+    startEl.style.display = 'none';
+    return;
+  }
+  let seen = false;
+  try{ seen = sessionStorage.getItem(START_SEEN_KEY) === '1'; }catch(_){}
+  if(!seen){
+    startEl.classList.add('open');
+  } else {
+    startEl.classList.remove('open');
+  }
+})();
+
+window.__openStartScreen = function(){
+  if(HOST) return;
+  const startEl = $('#startScreen');
+  if(startEl) startEl.classList.add('open');
+};
+
+$('#startEnterBtn').onclick = () => {
+  try{ sessionStorage.setItem(START_SEEN_KEY, '1'); }catch(_){}
+  const startEl = $('#startScreen');
+  if(startEl) startEl.classList.remove('open');
+  unlockAudio(false);
+  sendPresenceHeartbeat(true);
+};
+
+$('#startHostLink').onclick = (e) => {
+  e.preventDefault();
+  try{ sessionStorage.setItem(START_SEEN_KEY, '1'); }catch(_){}
+  const startEl = $('#startScreen');
+  if(startEl) startEl.classList.remove('open');
+  location.hash = '#host';
+  location.reload();
+};
 
 let audioCtx = null;
+let soundEnabled = true;
 let bgmTimer = null;
+let bgmMode = null;
 let bgmStep = 0;
 
-async function unlockAudio(playConfirm = false){
-  if(!soundEnabled) return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if(!Ctx) return null;
+function ensureAudioCtx(){
   if(!audioCtx){
-    audioCtx = new Ctx();
-  }
-  if(audioCtx.state === 'suspended'){
-    try{ await audioCtx.resume(); }catch(_){}
-  }
-  try{
-    const buf = audioCtx.createBuffer(1, 1, audioCtx.sampleRate);
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    src.connect(audioCtx.destination);
-    src.start(0);
-  }catch(_){}
-  if(playConfirm && audioCtx.state === 'running'){
-    playTone(783.99, 'triangle', 0.14, 0, 0.14, 1046.5);
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(Ctx) audioCtx = new Ctx();
   }
   return audioCtx;
 }
-window.unlockAudio = unlockAudio;
 
-document.addEventListener('pointerdown', function(){
-  if(soundEnabled) unlockAudio(false);
-}, { passive: true, capture: true });
-
-function playTone(freq, type = 'sine', dur = 0.14, delay = 0, gainVal = 0.14, endFreq = null){
+async function unlockAudio(playTestChime = false){
   if(!soundEnabled) return;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if(!Ctx) return;
-  if(!audioCtx) audioCtx = new Ctx();
-  if(audioCtx.state === 'suspended'){
-    audioCtx.resume().catch(()=>{});
-  }
-  const ctx = audioCtx;
-  const startAt = Math.max(ctx.currentTime + 0.01, ctx.currentTime + delay);
+  const ctx = ensureAudioCtx();
+  if(!ctx) return;
+  try{
+    if(ctx.state === 'suspended'){
+      await ctx.resume();
+    }
+    if(playTestChime){
+      playTone(659.25, 'triangle', 0.14, 0, 0.14);
+      playTone(880.0, 'triangle', 0.18, 0.08, 0.14);
+    }
+  }catch(_){}
+}
+
+function playTone(freq, type = 'triangle', dur = 0.18, delay = 0, gainPeak = 0.16, slideTo = null){
+  if(!soundEnabled || isNoAnimActive()) return;
+  const ctx = ensureAudioCtx();
+  if(!ctx || ctx.state !== 'running') return;
+  const now = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, startAt);
-  if(endFreq !== null){
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startAt + dur);
+  osc.frequency.setValueAtTime(freq, now);
+  if(slideTo){
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
   }
-  gain.gain.setValueAtTime(0.0001, startAt);
-  gain.gain.linearRampToValueAtTime(gainVal, startAt + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
   osc.connect(gain);
   gain.connect(ctx.destination);
-  osc.start(startAt);
-  osc.stop(startAt + dur + 0.025);
-}
-
-const BGM_SCALES = {
-  celebrate: [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880.0, 1046.5],
-  thanks:    [523.25, 587.33, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33]
-};
-
-function startBgm(style = 'celebrate'){
-  if(!soundEnabled){ stopBgm(); return; }
-  unlockAudio(false);
-  stopBgm();
-  bgmStep = 0;
-  const notes = BGM_SCALES[style] || BGM_SCALES.celebrate;
-
-  const tickBgm = () => {
-    if(!soundEnabled) return;
-    const freq = notes[bgmStep % notes.length];
-    playTone(freq, style === 'thanks' ? 'sine' : 'triangle', 0.25, 0, 0.065, freq * 1.01);
-    if(bgmStep % 2 === 0){
-      playTone(freq * 0.5, 'sine', 0.36, 0, 0.045);
-    }
-    bgmStep++;
-  };
-
-  tickBgm();
-  bgmTimer = setInterval(tickBgm, style === 'thanks' ? 420 : 300);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
 }
 
 function stopBgm(){
-  if(bgmTimer){
-    clearInterval(bgmTimer);
-    bgmTimer = null;
-  }
+  clearInterval(bgmTimer);
+  bgmTimer = null;
+  bgmMode = null;
+  bgmStep = 0;
+}
+
+function startBgm(mode){
+  if(!soundEnabled || isNoAnimActive()) return;
+  if(bgmMode === mode && bgmTimer) return;
+  stopBgm();
+  bgmMode = mode;
+  bgmStep = 0;
+  const mel = mode === 'thanks'
+    ? [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 880.0, 1046.5]
+    : [523.25, 659.25, 783.99, 1046.5, 783.99, 880.0, 1046.5, 1318.5];
+  const tickOnce = () => {
+    if(!soundEnabled || isNoAnimActive()) return;
+    const note = mel[bgmStep % mel.length];
+    playTone(note, 'triangle', 0.22, 0, 0.085);
+    if(bgmStep % 2 === 0){
+      playTone(note * 0.5, 'sine', 0.26, 0, 0.06);
+    }
+    bgmStep++;
+  };
+  tickOnce();
+  bgmTimer = setInterval(tickOnce, mode === 'thanks' ? 320 : 260);
 }
 
 const SFX = {
-  tick(pitch = 680){ playTone(pitch, 'triangle', 0.06, 0, 0.12, pitch * 1.18); },
-  kotoTick(idx = 0){
-    const koto = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-    const f = koto[idx % koto.length];
-    playTone(f, 'triangle', 0.15, 0, 0.13, f * 0.99);
+  tick(f = 760){ playTone(f, 'triangle', 0.06, 0, 0.12); },
+  kotoTick(i = 0){
+    const scale = [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+    playTone(scale[i % scale.length], 'triangle', 0.14, 0, 0.13);
   },
-  lock(){
-    playTone(150, 'sawtooth', 0.22, 0, 0.2, 55);
-    playTone(587.33, 'triangle', 0.15, 0.04, 0.16, 880);
-    playTone(880, 'triangle', 0.22, 0.12, 0.16, 1318.5);
-  },
-  blast(baseFreq = 220){
-    playTone(baseFreq, 'sawtooth', 0.28, 0, 0.18, 60);
-    playTone(baseFreq * 2.2, 'triangle', 0.24, 0.06, 0.15, baseFreq * 0.8);
-  },
-  shuriken(){ playTone(980, 'triangle', 0.14, 0, 0.15, 320); playTone(1420, 'sawtooth', 0.1, 0.05, 0.11, 540); },
-  kunai(){ playTone(1480, 'sawtooth', 0.09, 0, 0.13, 440); playTone(1760, 'triangle', 0.08, 0.06, 0.12, 680); },
-  balloonPop(){ playTone(560, 'sine', 0.11, 0, 0.18, 1280); playTone(980, 'triangle', 0.13, 0.04, 0.14, 1520); },
-  smokeBomb(){ playTone(180, 'sine', 0.28, 0, 0.18, 65); },
-  scrollUnroll(){ playTone(320, 'triangle', 0.26, 0, 0.15, 920); },
-  targetHit(){ playTone(880, 'square', 0.12, 0, 0.14, 1320); playTone(1320, 'triangle', 0.18, 0.06, 0.16, 1760); },
-  fusumaSlide(){ playTone(190, 'triangle', 0.22, 0, 0.14, 110); },
-  fire(){ SFX.blast(210); playTone(440, 'sawtooth', 0.22, 0.08, 0.13, 140); },
-  water(){ playTone(480, 'sine', 0.26, 0, 0.17, 960); playTone(820, 'triangle', 0.22, 0.09, 0.14, 380); },
-  thunder(){ playTone(115, 'sawtooth', 0.14, 0, 0.22, 45); playTone(1260, 'square', 0.16, 0.03, 0.13, 240); },
-  wind(){ playTone(360, 'sine', 0.32, 0, 0.16, 820); playTone(680, 'triangle', 0.26, 0.08, 0.13, 290); },
+  lock(){ playTone(523.25, 'triangle', 0.12, 0, 0.16); playTone(783.99, 'triangle', 0.22, 0.07, 0.18); },
+  scrollUnroll(){ playTone(320, 'sine', 0.22, 0, 0.12, 640); },
+  smokeBomb(){ playTone(260, 'sine', 0.24, 0, 0.18, 70); },
+  fusumaSlide(){ playTone(190, 'triangle', 0.2, 0, 0.13, 140); },
+  targetHit(){ playTone(880, 'triangle', 0.1, 0, 0.16); playTone(1318.5, 'sine', 0.18, 0.06, 0.16); },
+  balloonPop(){ playTone(520, 'sine', 0.09, 0, 0.18, 1180); playTone(980, 'triangle', 0.08, 0.03, 0.12); },
+  blast(f = 150){ playTone(f, 'sine', 0.28, 0, 0.22, 48); playTone(f*1.5, 'triangle', 0.18, 0.02, 0.14, 65); },
+  fire(){ SFX.blast(165); playTone(520, 'triangle', 0.22, 0.04, 0.14, 210); },
+  water(){ playTone(340, 'sine', 0.28, 0, 0.16, 760); playTone(520, 'triangle', 0.22, 0.08, 0.12, 280); },
+  thunder(){ SFX.blast(120); playTone(960, 'triangle', 0.14, 0, 0.18, 240); },
+  wind(){ playTone(280, 'sine', 0.34, 0, 0.14, 620); playTone(440, 'triangle', 0.26, 0.06, 0.11, 780); },
+  shuriken(){ playTone(1180, 'sine', 0.11, 0, 0.14, 540); },
+  kunai(){ playTone(1320, 'triangle', 0.1, 0, 0.14, 680); },
+  gourd(){ playTone(392, 'sine', 0.24, 0, 0.15, 587.33); },
+  bamboo(){ playTone(310, 'triangle', 0.15, 0, 0.16, 175); playTone(465, 'sine', 0.14, 0.09, 0.14, 260); },
+  fan(){ playTone(420, 'sine', 0.25, 0, 0.14, 240); },
+  bell(){ playTone(1046.5, 'sine', 0.32, 0, 0.16); playTone(1567.98, 'sine', 0.26, 0.04, 0.12); },
+  whistle(){ playTone(1480, 'sine', 0.16, 0, 0.14, 1760); },
+  yawn(){ playTone(440, 'sine', 0.32, 0, 0.14, 220); },
+  snore(){ playTone(130, 'sine', 0.24, 0, 0.16, 175); playTone(175, 'sine', 0.24, 0.26, 0.16, 125); },
+  splash(){ playTone(620, 'sine', 0.18, 0, 0.15, 260); },
+  magic(){ playTone(784, 'sine', 0.18, 0, 0.15, 1318.5); playTone(1046.5, 'triangle', 0.2, 0.08, 0.14, 1567.98); },
+  spring(){ playTone(220, 'sine', 0.28, 0, 0.16, 880); },
+  whoosh(){ playTone(520, 'sine', 0.2, 0, 0.14, 190); },
+  boing(){ playTone(180, 'sine', 0.32, 0, 0.16, 660); },
+  slide(){ playTone(880, 'sine', 0.26, 0, 0.14, 240); },
+  sneeze(){ playTone(740, 'triangle', 0.12, 0, 0.16, 1180); playTone(320, 'sine', 0.18, 0.11, 0.15, 150); },
+  hiccup(){ playTone(560, 'sine', 0.09, 0, 0.16, 820); },
+  shiver(){ playTone(680, 'triangle', 0.08, 0, 0.13); playTone(740, 'triangle', 0.08, 0.09, 0.13); playTone(660, 'triangle', 0.08, 0.18, 0.13); },
+  dizzy(){ playTone(520, 'sine', 0.32, 0, 0.14, 290); playTone(680, 'triangle', 0.26, 0.08, 0.13, 290); },
   pop(){ playTone(460, 'sine', 0.12, 0, 0.16, 780); },
   cheer(){ playTone(587.33, 'triangle', 0.14, 0, 0.16); playTone(880, 'triangle', 0.22, 0.09, 0.17); },
   trip(){ playTone(540, 'triangle', 0.12, 0, 0.15, 190); playTone(240, 'sine', 0.16, 0.12, 0.16, 420); },
@@ -2322,7 +1754,7 @@ function reveal(b, quiet){
 }
 
 const byId = Object.fromEntries(B.map(b => [b.id,b]));
-const STORAGE_KEY = `NINJA_BINGO_STATE_${APPWRITE_CFG.roomId || 'BUS2026'}`;
+const STORAGE_KEY = `NINJA_BINGO_STATE_${ACTIVE_ROOM_ID}`;
 let seq = 0, cg = 0, thanksSeq = 0, first = true, pending = null, partyT, thanksT;
 const st = t => { if ($('#st')) $('#st').textContent = t };
 
@@ -2452,8 +1884,10 @@ function buildStateSnapshot(extra = {}){
 }
 
 async function syncPrizesState(){
+  const snap = buildStateSnapshot();
+  saveLocalState(snap);
   if(!await requireHostAuth()) return;
-  await writeRoomState(buildStateSnapshot());
+  await writeRoomState(snap);
 }
 
 function updateColorBadge(){
@@ -2517,34 +1951,34 @@ async function readRoomRow(){
   if(!store) throw new Error('Store not initialized');
   if(useTables){
     try{
-      return await store.getRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: APPWRITE_CFG.roomId });
+      return await store.getRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: ACTIVE_ROOM_ID });
     }catch(_){
-      return await store.getRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId);
+      return await store.getRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID);
     }
   }
-  return await store.getDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId);
+  return await store.getDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID);
 }
 
 async function createRoomRow(payload){
   if(useTables){
     try{
-      return await store.createRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: APPWRITE_CFG.roomId, data: payload });
+      return await store.createRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: ACTIVE_ROOM_ID, data: payload });
     }catch(_){
-      return await store.createRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId, payload);
+      return await store.createRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID, payload);
     }
   }
-  return await store.createDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId, payload);
+  return await store.createDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID, payload);
 }
 
 async function updateRoomRow(payload){
   if(useTables){
     try{
-      return await store.updateRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: APPWRITE_CFG.roomId, data: payload });
+      return await store.updateRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.tableId, rowId: ACTIVE_ROOM_ID, data: payload });
     }catch(_){
-      return await store.updateRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId, payload);
+      return await store.updateRow(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID, payload);
     }
   }
-  return await store.updateDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, APPWRITE_CFG.roomId, payload);
+  return await store.updateDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.tableId, ACTIVE_ROOM_ID, payload);
 }
 
 async function writeRoomState(nextObj, allowViewerSync = false){
@@ -3477,11 +2911,26 @@ function initIcons(){
   if(tIcon) tIcon.innerHTML = rainbowPrism(20);
   const vtIcon = $('#viewerThanksBtnIcon');
   if(vtIcon) vtIcon.innerHTML = rainbowPrism(20);
+
+  const pcCoin = $('#partyCoinIcon');
+  const pcMedal = $('#partyMedalIcon');
+  const pcTrophy = $('#partyTrophyIcon');
+  if(pcCoin) pcCoin.innerHTML = verticalKoban(32);
+  if(pcMedal) pcMedal.innerHTML = arcadeMedal(32);
+  if(pcTrophy) pcTrophy.innerHTML = trophyBadge(34);
+
+  const busBadge = $('#busBadge');
+  if(busBadge && BUS_INFO.bus){
+    busBadge.style.display = 'inline-flex';
+    busBadge.textContent = `🚌 ${BUS_INFO.bus}号車`;
+  }
 }
 
 function render(){
   const s = new Set(drawn.map(x => x.id)), last = drawn[drawn.length - 1]?.id;
   $('#cnt').textContent = drawn.length; $('#tot').textContent = B.length;
+  const remEl = $('#rem');
+  if(remEl) remEl.textContent = String(Math.max(0, B.length - drawn.length));
   updateColorBadge();
   renderPrizes();
   renderOnlineCount();
@@ -3604,6 +3053,7 @@ $('#closeOv').onclick = () => $('#ov').classList.remove('open');
 $('#ov').onclick = e => e.target === $('#ov') && $('#ov').classList.remove('open');
 
 $('#viewerGear').onclick = () => {
+  renderPrizes();
   $('#viewerOv').classList.add('open');
 };
 $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
@@ -3611,6 +3061,7 @@ $('#viewerOv').onclick = e => e.target === $('#viewerOv') && $('#viewerOv').clas
 
 $('#hostSoundToggle').onchange = async (e) => {
   soundEnabled = !!e.target.checked;
+  if($('#viewerSoundToggle')) $('#viewerSoundToggle').checked = soundEnabled;
   if(soundEnabled){
     await unlockAudio(true);
   } else {
@@ -3620,6 +3071,7 @@ $('#hostSoundToggle').onchange = async (e) => {
 
 $('#viewerSoundToggle').onchange = async (e) => {
   soundEnabled = !!e.target.checked;
+  if($('#hostSoundToggle')) $('#hostSoundToggle').checked = soundEnabled;
   if(soundEnabled){
     await unlockAudio(true);
   } else {
@@ -3636,20 +3088,46 @@ $('#allowEarlyThanksToggle').onchange = (e) => {
   enforceAuthState();
 };
 
-$('#prizeForm').onsubmit = async (e) => {
-  e.preventDefault();
-  if(!await requireHostAuth()) return;
+async function addPrizeItem(){
   const nameInput = $('#prizeNameInput');
   const qtyInput = $('#prizeQtyInput');
+  if(!nameInput || !qtyInput) return;
+
   const name = nameInput.value.trim();
   const qty = Math.max(0, parseInt(qtyInput.value, 10) || 0);
-  if(!name) return;
-  prizes.push({ id: 'p_' + Date.now() + '_' + Math.floor(Math.random()*1000), name, qty });
+  if(!name){
+    nameInput.focus();
+    return;
+  }
+
+  if(HOST && !isHostAuthenticated()){
+    const ok = await requireHostAuth();
+    if(!ok){
+      alert('商品を追加するには運営ログインが必要です。');
+      return;
+    }
+  }
+
+  prizes.push({
+    id: 'p_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    name,
+    qty
+  });
   nameInput.value = '';
   qtyInput.value = '5';
   renderPrizes();
   enforceAuthState();
   await syncPrizesState();
+}
+
+$('#prizeForm').onsubmit = async (e) => {
+  e.preventDefault();
+  await addPrizeItem();
+};
+
+$('#prizeAddBtn').onclick = async (e) => {
+  e.preventDefault();
+  await addPrizeItem();
 };
 
 $('#prizeList').onclick = async (e) => {
@@ -3674,155 +3152,132 @@ $('#prizeList').onclick = async (e) => {
 
 $('#colorModes').onclick = e => {
   const b = e.target.closest('button'); if(!b) return;
-  $('#colorModes .on')?.classList.remove('on'); b.classList.add('on');
-  colorMode = b.dataset.c || 'all';
+  colorMode = b.dataset.c;
+  $('#colorModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   updateColorBadge();
 };
-$('#skipAnim').onchange = e => {
-  skipMode = !!e.target.checked;
-  if(skipMode) stopBgm();
-};
+$('#skipAnim').onchange = e => { skipMode = e.target.checked; };
 
-initIcons();
 initStartScreen();
+initIcons();
+const initialLocal = loadLocalState();
+if(!HOST && initialLocal){
+  drawn = (initialLocal.drawn || []).map(i => byId[i]).filter(Boolean);
+  seq = initialLocal.seq || 0;
+  cg = initialLocal.cg?.n || 0;
+  thanksSeq = initialLocal.thanks?.n || 0;
+  thanksUnlockedByHost = !!initialLocal.thanks?.unlocked;
+  prizes = initialLocal.prizes || [];
+  reactions = normalizeReactions(initialLocal.reactions);
+  lastRenderedReactions = { ...reactions };
+  partyCheer = normalizePartyCheer(initialLocal.partyCheer);
+  lastRenderedPartyCheer = { ...partyCheer };
+  presenceMap = mergePresence(presenceMap, initialLocal.presence, Date.now());
+  usedPatternIds = initialLocal.usedPatterns || [];
+  usedIntroIds = initialLocal.usedIntro || [];
+  usedPartyIds = initialLocal.usedParty || [];
+}
 render();
 
-const initialLocal = loadLocalState();
-if(initialLocal && !(HOST && !isHostAuthenticated())){
-  restore(initialLocal);
-}
-presenceMap = mergePresence(presenceMap, { [myClientId]: Date.now() }, Date.now());
-renderOnlineCount();
-
-function startSyncLoops(){
-  const roomChannel = `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${APPWRITE_CFG.roomId}`;
-  const tableChannel = `tablesdb.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${APPWRITE_CFG.roomId}`;
-  try{
-    client.subscribe([roomChannel, tableChannel], res => {
-      if(HOST && !isHostAuthenticated()) return;
-      if(res && res.payload) applyRow(res.payload);
-    });
-  }catch(_){}
-
-  setInterval(async () => {
-    if(HOST && !isHostAuthenticated()) return;
-    if(!store) return;
-    try{
-      const row = await readRoomRow();
-      applyRow(row);
-    }catch(_){}
-  }, 1500);
-
-  setInterval(() => {
-    renderOnlineCount(Date.now());
-  }, 10000);
-
-  setInterval(() => {
-    sendPresenceHeartbeat(false);
-  }, 40000);
-
-  document.addEventListener('visibilitychange', () => {
-    if(document.visibilityState === 'visible'){
-      sendPresenceHeartbeat(true);
-    }
-  });
-}
-
-window.__onHostLoginSuccess = async function(authedClient, authedAccount, appwriteMod){
-  client = authedClient;
-  account = authedAccount;
-  if(appwriteMod && appwriteMod.TablesDB){
-    store = new appwriteMod.TablesDB(client);
+async function ensureAppwrite(existingClient = null, existingAccount = null, existingMod = null){
+  const mod = existingMod || await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+  client = existingClient || new mod.Client()
+    .setEndpoint(APPWRITE_CFG.endpoint)
+    .setProject(APPWRITE_CFG.projectId);
+  account = existingAccount || new mod.Account(client);
+  if(mod.TablesDB){
+    store = new mod.TablesDB(client);
     useTables = true;
-  } else if(appwriteMod && appwriteMod.Databases){
-    store = new appwriteMod.Databases(client);
+  } else {
+    store = new mod.Databases(client);
     useTables = false;
   }
-  const ok = await verifyActiveHostSession();
-  if(!ok){
-    st('未認証');
-    return;
+  return mod;
+}
+
+let realtimeSubscribed = false;
+function subscribeRealtime(){
+  if(realtimeSubscribed || !client) return;
+  realtimeSubscribed = true;
+  const ch = useTables
+    ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.tableId}.rows.${ACTIVE_ROOM_ID}`
+    : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.tableId}.documents.${ACTIVE_ROOM_ID}`;
+  try{
+    client.subscribe(ch, res => {
+      if(res?.payload) applyRow(res.payload);
+    });
+  }catch(e){
+    console.warn('Realtime subscribe warning:', e);
   }
-  st('運営');
+}
+
+async function pollRoom(){
+  if(!store) return;
+  if(HOST && !isHostAuthenticated()) return;
   try{
     const row = await readRoomRow();
     applyRow(row);
-  }catch(_){
-    const local = loadLocalState();
-    if(local){
-      restore(local);
-      await writeRoomState(local);
-    } else {
-      await writeRoomState(normalizeState({}));
-    }
-  }
-  await sendPresenceHeartbeat(true);
-};
-
-async function initAppwrite(){
-  if(!APPWRITE_CFG.endpoint || !APPWRITE_CFG.projectId){
-    st('設定エラー');
-    return;
-  }
-
-  let appwriteMod;
-  try{
-    appwriteMod = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+    if(!HOST) setViewerSyncText('リアルタイム同期中');
   }catch(e){
-    st('SDKエラー');
-    window.__showErr('Appwrite SDK読込失敗: ' + (e?.message || e));
-    return;
-  }
-
-  const { Client, Account, Databases, TablesDB } = appwriteMod;
-  client = new Client()
-    .setEndpoint(APPWRITE_CFG.endpoint)
-    .setProject(APPWRITE_CFG.projectId);
-  account = new Account(client);
-
-  if(typeof TablesDB === 'function'){
-    store = new TablesDB(client);
-    useTables = true;
-  } else {
-    store = new Databases(client);
-    useTables = false;
-  }
-
-  if(HOST){
-    const alreadyAuthed = await verifyActiveHostSession();
-    if(alreadyAuthed){
-      st('運営');
-      try{
-        const row = await readRoomRow();
-        applyRow(row);
-      }catch(_){
-        const local = loadLocalState();
-        if(local){
-          restore(local);
-          await writeRoomState(local);
-        } else {
-          await writeRoomState(normalizeState({}));
-        }
-      }
-      await sendPresenceHeartbeat(true);
-    } else {
-      st('未認証');
+    if(String(e?.code) === '404' && HOST && isHostAuthenticated()){
+      const seed = loadLocalState() || normalizeState({ drawn:[], seq:0, ball:null, anim:null, skip:false, cg:{ n:0, skip:false, pId:null }, thanks:{ n:0, skip:false, unlocked:false }, prizes:[], reactions:{ s0:0, s1:0, s2:0 }, partyCheer:{ coin:0, medal:0, trophy:0 }, presence:presenceMap, usedPatterns:[], usedIntro:[], usedParty:[] });
+      await writeRoomState(seed);
+    } else if(!HOST){
+      setViewerSyncText('同期接続中');
     }
-  } else {
-    isHost = false;
-    enforceAuthState();
-    setViewerSyncText('リアルタイム同期中');
-    try{
-      const row = await readRoomRow();
-      applyRow(row);
-    }catch(_){}
-    await sendPresenceHeartbeat(true);
   }
-
-  startSyncLoops();
 }
 
-initAppwrite();
+window.__onHostLoginSuccess = async function(loggedClient, loggedAccount, mod){
+  await ensureAppwrite(loggedClient, loggedAccount, mod);
+  const ok = await verifyActiveHostSession();
+  if(!ok) return;
+  first = true;
+  st('運営');
+  await pollRoom();
+  await sendPresenceHeartbeat(true);
+  subscribeRealtime();
+};
+
+(async () => {
+  try{
+    await ensureAppwrite();
+    if(HOST){
+      const ok = await verifyActiveHostSession();
+      if(ok){
+        st('運営');
+        await pollRoom();
+        await sendPresenceHeartbeat(true);
+        subscribeRealtime();
+      } else {
+        st('運営ログイン待ち');
+      }
+    } else {
+      await pollRoom();
+      await sendPresenceHeartbeat(true);
+      subscribeRealtime();
+    }
+    setInterval(pollRoom, 2500);
+    setInterval(() => sendPresenceHeartbeat(false), 38000);
+    setInterval(() => renderOnlineCount(), 15000);
+    document.addEventListener('visibilitychange', () => {
+      if(document.visibilityState === 'visible'){
+        pollRoom();
+        sendPresenceHeartbeat(false);
+      }
+    });
+  }catch(e){
+    console.error(e);
+    if(HOST){
+      isHost = false;
+      enforceAuthState();
+      st('未認証');
+    } else {
+      setViewerSyncText('同期待機中');
+    }
+    if(window.__showErr) window.__showErr('初期化警告: ' + (e?.message || e));
+  }
+})();
 </script>
 </body>
 </html>

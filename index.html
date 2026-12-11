@@ -818,13 +818,13 @@ body.host:not(.authed) #resetConfirmOv{
   filter:drop-shadow(0 6px 16px rgba(255,255,255,.9));
 }
 .arch-cloud{
-  position:absolute;bottom:52px;width:76px;height:44px;z-index:4;
+  position:absolute;bottom:24px;width:76px;height:44px;z-index:4;
   filter:drop-shadow(0 4px 8px rgba(15,23,42,.15));
 }
 .arch-cloud.left{left:max(4px,calc(50% - 246px))}
 .arch-cloud.right{right:max(4px,calc(50% - 246px))}
 
-/* 虹と雲の間のスペース（5体集合＆忍術発動ボタン＆四方＋中央ピンク雪だるまエリア） */
+/* 虹と雲の間のスペース（5体集合＆忍術発動ボタン＆等間隔雪だるまエリア） */
 .arch-ninjas{
   position:relative;z-index:7;
   width:min(94vw,500px);
@@ -883,12 +883,12 @@ body.host:not(.authed) #resetConfirmOv{
   100%{transform:scale(1.06)}
 }
 
-/* 四方（赤・青・黄・緑）＋中央（ピンク）の雪だるまダイヤモンド配置 */
+/* 5体の雪だるま等間隔配置（黄色が下の☁️の手前基準・名前ラベルなし・重なり防止） */
 .snowman-diamond-arena{
   position:relative;
-  width:min(88vw,330px);
-  height:218px;
-  margin:-42px auto 0;
+  width:min(92vw,360px);
+  height:252px;
+  margin:-48px auto 0;
   z-index:11;
   perspective:750px;
 }
@@ -900,21 +900,10 @@ body.host:not(.authed) #resetConfirmOv{
   justify-content:center;
   cursor:pointer;
   pointer-events:auto;
-  transition:transform .42s cubic-bezier(.22,1.25,.36,1), filter .3s ease;
-  filter:drop-shadow(0 6px 12px rgba(15,23,42,.24));
+  transition:transform .42s cubic-bezier(.22,1.25,.36,1), filter .35s ease;
+  filter:drop-shadow(0 6px 10px rgba(15,23,42,.22));
 }
-.snow-pos .snow-tag{
-  margin-top:-4px;
-  padding:1px 7px;
-  border-radius:999px;
-  font-size:.62rem;
-  font-weight:900;
-  background:rgba(255,255,255,.92);
-  color:#0f172a;
-  border:1.5px solid #cbd5e1;
-  white-space:nowrap;
-}
-/* 上：赤 */
+/* 上：赤（間隔を十分に確保） */
 .snow-pos-top{
   top:0;
   left:50%;
@@ -924,11 +913,11 @@ body.host:not(.authed) #resetConfirmOv{
 /* 右：青 */
 .snow-pos-right{
   top:50%;
-  right:2px;
+  right:4px;
   transform:translate(0, -50%) scale(1);
   z-index:12;
 }
-/* 下：黄 */
+/* 下：黄（左右の☁️のすぐ手前のラインを基準） */
 .snow-pos-bottom{
   bottom:0;
   left:50%;
@@ -938,43 +927,87 @@ body.host:not(.authed) #resetConfirmOv{
 /* 左：緑 */
 .snow-pos-left{
   top:50%;
-  left:2px;
+  left:4px;
   transform:translate(0, -50%) scale(1);
   z-index:12;
 }
-/* 真ん中：ピンク（怪獣雪だるま） */
+/* 真ん中：ピンク（周り4体と重ならない余裕サイズ） */
 .snow-pos-center{
   top:50%;
   left:50%;
-  transform:translate(-50%, -50%) scale(1.08);
+  transform:translate(-50%, -50%) scale(1);
   z-index:15;
 }
 
-/* 押した後：手前（画面中央前面）に近づいて大きく見える演出 */
-.snow-pos-top.zoom-front{
-  transform:translate(-50%, 34px) scale(1.52);
-  z-index:30;
-  filter:drop-shadow(0 16px 26px rgba(15,23,42,.42));
+/* タッチ後：前に近づきながら個別発光したまま維持 */
+.snow-pos-top.zoom-front,
+.snow-pos-top.is-lit{
+  transform:translate(-50%, 14px) scale(1.24);
+  z-index:24;
 }
-.snow-pos-right.zoom-front{
-  transform:translate(-44px, -50%) scale(1.52);
-  z-index:30;
-  filter:drop-shadow(0 16px 26px rgba(15,23,42,.42));
+.snow-pos-right.zoom-front,
+.snow-pos-right.is-lit{
+  transform:translate(-16px, -50%) scale(1.24);
+  z-index:24;
 }
-.snow-pos-bottom.zoom-front{
-  transform:translate(-50%, -34px) scale(1.52);
-  z-index:30;
-  filter:drop-shadow(0 16px 26px rgba(15,23,42,.42));
+.snow-pos-bottom.zoom-front,
+.snow-pos-bottom.is-lit{
+  transform:translate(-50%, -14px) scale(1.24);
+  z-index:24;
 }
-.snow-pos-left.zoom-front{
-  transform:translate(44px, -50%) scale(1.52);
-  z-index:30;
-  filter:drop-shadow(0 16px 26px rgba(15,23,42,.42));
+.snow-pos-left.zoom-front,
+.snow-pos-left.is-lit{
+  transform:translate(16px, -50%) scale(1.24);
+  z-index:24;
 }
 .snow-pos-center.zoom-front{
-  transform:translate(-50%, -50%) scale(1.58);
-  z-index:35;
-  filter:drop-shadow(0 18px 30px rgba(219,39,119,.48));
+  transform:translate(-50%, -50%) scale(1.26);
+  z-index:26;
+}
+
+/* 各雪だるまをタッチしたときの発光状態（点灯したまま維持） */
+.snow-pos[data-kind="red"].is-lit{
+  filter:drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #fb7185) drop-shadow(0 0 30px #e11d48);
+}
+.snow-pos[data-kind="blue"].is-lit{
+  filter:drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #38bdf8) drop-shadow(0 0 30px #0284c7);
+}
+.snow-pos[data-kind="yellow"].is-lit{
+  filter:drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #fde047) drop-shadow(0 0 30px #f59e0b);
+}
+.snow-pos[data-kind="green"].is-lit{
+  filter:drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #34d399) drop-shadow(0 0 30px #059669);
+}
+.snow-pos[data-kind="dragon"].zoom-front{
+  filter:drop-shadow(0 0 10px #ffffff) drop-shadow(0 0 18px #f472b6) drop-shadow(0 0 28px #db2777);
+}
+
+/* 4体すべてを押したときの全体イルミネーション演出 */
+.snowman-diamond-arena.is-illumination .snow-pos{
+  animation:snowmanIllumination 2.4s infinite alternate ease-in-out;
+}
+.snowman-diamond-arena.is-illumination .snow-pos-top{ animation-delay:0s; }
+.snowman-diamond-arena.is-illumination .snow-pos-right{ animation-delay:.45s; }
+.snowman-diamond-arena.is-illumination .snow-pos-bottom{ animation-delay:.9s; }
+.snowman-diamond-arena.is-illumination .snow-pos-left{ animation-delay:1.35s; }
+.snowman-diamond-arena.is-illumination .snow-pos-center{ animation-delay:.25s; }
+
+@keyframes snowmanIllumination{
+  0%{
+    filter:drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 22px #ff2a9d) drop-shadow(0 0 38px #fb7185);
+  }
+  25%{
+    filter:drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 22px #38bdf8) drop-shadow(0 0 38px #00b0ff);
+  }
+  50%{
+    filter:drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 22px #fde047) drop-shadow(0 0 38px #facc15);
+  }
+  75%{
+    filter:drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 22px #34d399) drop-shadow(0 0 38px #00e676);
+  }
+  100%{
+    filter:drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 22px #c084fc) drop-shadow(0 0 38px #d500f9);
+  }
 }
 
 .henshin-scroll-overlay{
@@ -1026,7 +1059,7 @@ body.host:not(.authed) #resetConfirmOv{
   padding:6px 10px;border-radius:8px;display:none;word-break:break-all;
 }
 
-@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.code-chip.l,.bg-float-item,.light-rays,.squad-member-body,.screenshot-dragon-stage.run,.dragon-walker,.black-flame-plume,.flame-ember,.ninjutsu-trigger-btn{animation:none}}
+@media (prefers-reduced-motion:reduce){#idle svg,.start-ninjas .tsum-wrap,#party .bn,.code-chip.l,.bg-float-item,.light-rays,.squad-member-body,.screenshot-dragon-stage.run,.dragon-walker,.black-flame-plume,.flame-ember,.ninjutsu-trigger-btn,.snowman-diamond-arena.is-illumination .snow-pos{animation:none}}
 .roam-ninja,.roam-dragon{position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
 .dragon-breath-particle{position:absolute;pointer-events:none;z-index:3;border-radius:50%}
 </style>
@@ -2131,7 +2164,6 @@ function showFlagPeek(item){
 
 /**
  * 5体が集合したあと、参加者が押せる「忍術 発動💣」ボタンを5体の手前に表示
- * （押すまでは勝手に変わり身の術へ進まない）
  */
 function prepareNinjutsuTriggerStage(){
   const ninjasEl = $('#thanksNinjas');
@@ -2668,38 +2700,33 @@ function buildFiveSquadSlotsHtml(size = 46){
 }
 
 /**
- * 変わり身の術で変身した5体の雪だるま（四方に赤・青・黄・緑、真ん中にピンク）
- * 押した後に前へ近づいて大きく見える演出付き
+ * 変わり身の術で変身した5体の雪だるま（名前ラベルなし・黄色が下の☁️手前基準で等間隔配置）
+ * 外周4体をそれぞれタッチすると発光したまま維持し、4体すべて押すとイルミネーション演出発動
  */
 function renderSnowmanDiamondArena(autoZoomCenter = true){
   const ninjasEl = $('#thanksNinjas');
   if(!ninjasEl) return;
 
   const isMobile = (window.innerWidth || 400) < 420;
-  const sideSize = isMobile ? 64 : 74;
-  const centerSize = isMobile ? 76 : 86;
+  const sideSize = isMobile ? 54 : 62;
+  const centerSize = isMobile ? 60 : 68;
 
   ninjasEl.innerHTML = `
     <div class="snowman-diamond-arena" id="snowmanDiamondArena">
-      <div class="snow-pos snow-pos-top" data-kind="red" title="赤（タップで近づく）">
+      <div class="snow-pos snow-pos-top" data-kind="red" title="タッチして発光">
         ${ninjaSnowman('red', sideSize)}
-        <span class="snow-tag" style="border-color:#fb7185;color:#be123c">赤</span>
       </div>
-      <div class="snow-pos snow-pos-right" data-kind="blue" title="青（タップで近づく）">
+      <div class="snow-pos snow-pos-right" data-kind="blue" title="タッチして発光">
         ${ninjaSnowman('blue', sideSize)}
-        <span class="snow-tag" style="border-color:#38bdf8;color:#0369a1">青</span>
       </div>
-      <div class="snow-pos snow-pos-bottom" data-kind="yellow" title="黄（タップで近づく）">
+      <div class="snow-pos snow-pos-bottom" data-kind="yellow" title="タッチして発光">
         ${ninjaSnowman('yellow', sideSize)}
-        <span class="snow-tag" style="border-color:#facc15;color:#a16207">黄</span>
       </div>
-      <div class="snow-pos snow-pos-left" data-kind="green" title="緑（タップで近づく）">
+      <div class="snow-pos snow-pos-left" data-kind="green" title="タッチして発光">
         ${ninjaSnowman('green', sideSize)}
-        <span class="snow-tag" style="border-color:#34d399;color:#047857">緑</span>
       </div>
-      <div class="snow-pos snow-pos-center" data-kind="dragon" title="ピンク（タップで近づく）">
+      <div class="snow-pos snow-pos-center" data-kind="dragon" title="タッチして近づく">
         ${ninjaSnowman('dragon', centerSize)}
-        <span class="snow-tag" style="border-color:#f472b6;color:#be185d">ピンク</span>
       </div>
     </div>
   `;
@@ -2707,31 +2734,57 @@ function renderSnowmanDiamondArena(autoZoomCenter = true){
   const arena = $('#snowmanDiamondArena');
   if(!arena) return;
 
-  const zoomSnowman = (el) => {
+  const outerKinds = ['red', 'blue', 'yellow', 'green'];
+
+  const handleSnowmanTap = (el) => {
     if(!el) return;
-    arena.querySelectorAll('.snow-pos').forEach(p => p.classList.remove('zoom-front'));
-    void el.offsetWidth;
-    el.classList.add('zoom-front');
-    playTone(880, 'triangle', 0.14, 0, 0.14, 1174.66);
+    const kind = el.dataset.kind;
+
+    if(outerKinds.includes(kind)){
+      const wasLit = el.classList.contains('is-lit');
+      el.classList.add('is-lit');
+      playTone(wasLit ? 987.77 : 880, 'triangle', 0.16, 0, 0.15, 1318.5);
+
+      const litCount = arena.querySelectorAll('.snow-pos.is-lit').length;
+      const guide = $('#thanksGuidePill');
+      if(litCount >= 4){
+        if(!arena.classList.contains('is-illumination')){
+          arena.classList.add('is-illumination');
+          SFX.whirlwind();
+          SFX.cheer();
+        }
+        if(guide){
+          guide.classList.add('firework-mode');
+          guide.textContent = '✨ 4体すべて点灯！イルミネーション完成！ ✨';
+          guide.style.opacity = '1';
+        }
+      } else if(guide){
+        guide.textContent = `⛄ 雪だるまをタッチして光らせよう！（${litCount} / 4体）`;
+        guide.style.opacity = '1';
+      }
+    } else {
+      el.classList.toggle('zoom-front');
+      playTone(1046.5, 'triangle', 0.14, 0, 0.14, 1318.5);
+    }
   };
 
   arena.querySelectorAll('.snow-pos').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      zoomSnowman(el);
+      handleSnowmanTap(el);
     });
   });
 
   if(autoZoomCenter){
     setTimeout(() => {
       const centerEl = arena.querySelector('.snow-pos-center');
-      if(centerEl) zoomSnowman(centerEl);
-    }, 280);
+      if(centerEl) centerEl.classList.add('zoom-front');
+    }, 320);
   }
 }
 
 /**
- * 「忍術 発動💣」を押した後に実行される変わり身の術シーケンス
+ * 「忍術 発動💣」を押した後に実行される変わり身の術シーケンス（変化の過程がしっかり見えるようゆっくり進行）
  */
 function startSnowmanHenshinSequence(){
   const ninjasEl = $('#thanksNinjas');
@@ -2741,6 +2794,12 @@ function startSnowmanHenshinSequence(){
 
   const triggerWrap = $('#ninjutsuTriggerWrap');
   if(triggerWrap) triggerWrap.remove();
+
+  const guide = $('#thanksGuidePill');
+  if(guide){
+    guide.textContent = '🥷 印を結んで… 変わり身の術 発動中！';
+    guide.style.opacity = '1';
+  }
 
   const isMobile = (window.innerWidth || 400) < 420;
   const charSize = isMobile ? 42 : 48;
@@ -2759,13 +2818,13 @@ function startSnowmanHenshinSequence(){
 
     const anim = body.animate([
       { transform: 'translate(0px, 0px) scale(1)' },
-      { transform: `translate(${(targetShiftX * 0.35).toFixed(1)}px, -15px) scale(1.06)`, offset: 0.22 },
-      { transform: `translate(${(targetShiftX * 0.5).toFixed(1)}px, 0px) scale(0.98)`, offset: 0.42 },
-      { transform: `translate(${(targetShiftX * 0.8).toFixed(1)}px, -17px) scale(1.08)`, offset: 0.68 },
+      { transform: `translate(${(targetShiftX * 0.35).toFixed(1)}px, -15px) scale(1.06)`, offset: 0.25 },
+      { transform: `translate(${(targetShiftX * 0.55).toFixed(1)}px, 0px) scale(0.98)`, offset: 0.5 },
+      { transform: `translate(${(targetShiftX * 0.85).toFixed(1)}px, -17px) scale(1.08)`, offset: 0.78 },
       { transform: `translate(${targetShiftX.toFixed(1)}px, 0px) scale(1)`, offset: 1 }
     ], {
-      duration: 950,
-      delay: Math.abs(offsetFromCenter) * 80,
+      duration: 1850,
+      delay: Math.abs(offsetFromCenter) * 140,
       easing: 'cubic-bezier(.22,.85,.36,1)',
       fill: 'forwards'
     });
@@ -2787,32 +2846,32 @@ function startSnowmanHenshinSequence(){
     ninjasEl.appendChild(scrollEl);
     scrollEl.animate([
       { transform: 'translate(-50%,-50%) scaleX(0.05) scaleY(0.7)', opacity: 0.2 },
-      { transform: 'translate(-50%,-50%) scaleX(1.04) scaleY(1.05)', opacity: 1, offset: 0.45 },
-      { transform: 'translate(-50%,-50%) scaleX(1) scaleY(1)', opacity: 1, offset: 0.78 },
+      { transform: 'translate(-50%,-50%) scaleX(1.04) scaleY(1.05)', opacity: 1, offset: 0.38 },
+      { transform: 'translate(-50%,-50%) scaleX(1) scaleY(1)', opacity: 1, offset: 0.8 },
       { transform: 'translate(-50%,-50%) scaleX(1.1) scaleY(0.2)', opacity: 0 }
-    ], { duration: 1000, easing: 'ease-out', fill: 'forwards' }).onfinish = () => scrollEl.remove();
+    ], { duration: 1850, easing: 'ease-out', fill: 'forwards' }).onfinish = () => scrollEl.remove();
 
     slots.forEach((slot, idx) => {
-      for(let p = 0; p < 5; p++){
+      for(let p = 0; p < 6; p++){
         const puff = document.createElement('div');
         puff.className = 'henshin-smoke-puff';
-        const sz = 22 + (p % 3) * 8;
-        const leftOffset = (p - 2) * 9;
+        const sz = 24 + (p % 3) * 9;
+        const leftOffset = (p - 2.5) * 9;
         puff.style.cssText = `left:calc(50% + ${leftOffset}px);bottom:6px;width:${sz}px;height:${sz}px;margin-left:${-sz/2}px`;
         slot.appendChild(puff);
         puff.animate([
-          { transform: 'translate(0, 0) scale(0.35)', opacity: 0.95 },
-          { transform: `translate(${(p-2)*11}px, -28px) scale(1.25)`, opacity: 0.9, offset: 0.55 },
-          { transform: `translate(${(p-2)*18}px, -54px) scale(1.5)`, opacity: 0 }
+          { transform: 'translate(0, 0) scale(0.35)', opacity: 0.96 },
+          { transform: `translate(${(p-2.5)*11}px, -28px) scale(1.28)`, opacity: 0.92, offset: 0.55 },
+          { transform: `translate(${(p-2.5)*18}px, -56px) scale(1.55)`, opacity: 0 }
         ], {
-          duration: 800,
-          delay: idx * 50 + p * 35,
+          duration: 1650,
+          delay: idx * 90 + p * 55,
           easing: 'ease-out',
           fill: 'forwards'
         }).onfinish = () => puff.remove();
       }
     });
-  }, 950);
+  }, 1900);
   henshinAnimTimers.push(tSmoke);
 
   const tTransform = setTimeout(() => {
@@ -2822,12 +2881,12 @@ function startSnowmanHenshinSequence(){
 
     renderSnowmanDiamondArena(true);
 
-    const guide = $('#thanksGuidePill');
-    if(guide){
-      guide.textContent = '⛄ 雪だるまをタップすると前に近づくよ！';
-      guide.style.opacity = '1';
+    const g = $('#thanksGuidePill');
+    if(g){
+      g.textContent = '⛄ 4体の雪だるまをタッチして光らせよう！（0 / 4体）';
+      g.style.opacity = '1';
     }
-  }, 1520);
+  }, 3400);
   henshinAnimTimers.push(tTransform);
 }
 
@@ -3490,61 +3549,81 @@ const PATTERNS = [
     await wait(640);
   }},
   { id:'P43', onlyColor:null, async run(b){
-    SFX.pop(); stageFlash('#fde047', 0.42); shockwave('50%','40%','#fde047',3.4);
-    await wait(540);
+    SFX.reveal(); stageFlash('#ffffff', 0.55); shockwave('50%','45%','#fde047',4.2);
+    const g = put('','left:50%;top:26%;transform:translateX(-50%);z-index:6');
+    g.innerHTML = partySquadHtml(52, false);
+    await wait(780); g.remove();
   }}
 ];
 
-const PATTERN_BY_ID = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
+function isPatternCompatible(p, colorIdx){
+  return p.onlyColor === null || p.onlyColor === colorIdx;
+}
 
-function pickUniquePatternForColor(k){
-  let pool = PATTERNS.filter(p => p.onlyColor === k);
-  if(!pool.length) pool = PATTERNS.filter(p => p.onlyColor === null);
-  let unused = pool.filter(p => !usedPatternIds.includes(p.id));
-  if(!unused.length){
-    usedPatternIds = usedPatternIds.filter(id => !pool.some(p => p.id === id));
-    unused = pool;
+function pickUniquePatternForColor(colorIdx){
+  let candidates = PATTERNS.filter(p => isPatternCompatible(p, colorIdx) && !usedPatternIds.includes(p.id));
+  if(!candidates.length){
+    usedPatternIds = [];
+    candidates = PATTERNS.filter(p => isPatternCompatible(p, colorIdx));
   }
-  const chosen = unused[Math.floor(Math.random() * unused.length)];
-  usedPatternIds.push(chosen.id);
+  const chosen = candidates[Math.floor(Math.random() * candidates.length)] || PATTERNS[0];
+  if(!usedPatternIds.includes(chosen.id)) usedPatternIds.push(chosen.id);
   return chosen;
 }
 
 const PARTY_PATTERNS = [
-  { id:'C01', run(stageEl, layerEl){
-    SFX.comboFanfare();
-    stageEl.innerHTML = partySquadHtml(54, true);
-    heartPoints(16, 50, 40, 2.0, 2.0).forEach((p,idx)=>{
-      const el = putTo(layerEl, heartOrb(D[idx%4][2], 26), `left:${p.x}%;top:${p.y}%;transform:translate(-50%,-50%)`);
-      el.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.35)',opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(1.05)',opacity:1}],{duration:1250,delay:idx*30,fill:'forwards'});
-    });
-  }},
-  { id:'C02', run(stageEl, layerEl){
-    SFX.comboFanfare();
-    const squad = dragonAlly ? [
-      ninja(D[0][2], 46, 0),
-      ninja(D[1][2], 46, 1),
-      blackDragon(60, 2, true),
-      ninja(D[2][2], 46, 2),
-      ninja(D[3][2], 46, 3)
-    ] : [
-      ninja(D[0][2], 48, 0),
-      ninja(D[1][2], 48, 1),
-      ninja(D[2][2], 48, 2),
-      ninja(D[3][2], 48, 3)
-    ];
-    stageEl.innerHTML = `<div style="display:flex;gap:8px;align-items:flex-end;justify-content:center">${squad.map((h,i)=>`<div style="animation:tsumBounce .45s ease-in-out ${i*.1}s infinite alternate">${h}</div>`).join('')}</div>`;
-    for(let i=0;i<24;i++){
-      const el = putTo(layerEl, i%2 ? verticalKoban(32) : arcadeMedal(30), `left:${4+Math.random()*92}%;top:-36px`);
-      el.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(96vh) rotate(${360+Math.random()*360}deg)`,opacity:.85}],{duration:1850+Math.random()*550,delay:i*45,fill:'forwards'});
+  { id:'B01', run(layer, ns){
+    ns.innerHTML = partySquadHtml(54, true);
+    for(let i=0;i<28;i++){
+      const isKoban = i%2===0;
+      const el = putTo(layer, isKoban ? verticalKoban(32) : arcadeMedal(30), `left:${Math.random()*94}%;top:-40px`);
+      el.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*140}px,112vh) rotate(${360+Math.random()*360}deg)`,opacity:1}],{duration:1650+Math.random()*750,delay:i*45,fill:'forwards'});
     }
   }},
-  { id:'C03', run(stageEl, layerEl){
-    SFX.comboFanfare();
-    stageEl.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${trophyBadge(58)}${partySquadHtml(46, true)}</div>`;
+  { id:'B02', run(layer, ns){
+    ns.innerHTML = partySquadHtml(56, true);
     for(let i=0;i<26;i++){
-      const el = putTo(layerEl, star(D[i%4][2], 24), `left:${Math.random()*96}%;top:-30px`);
-      el.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translateY(95vh) rotate(${360+Math.random()*360}deg)`,opacity:.8}],{duration:1950+Math.random()*650,delay:i*40,fill:'forwards'});
+      const el = putTo(layer, sakuraPetal(24), `left:${Math.random()*96}%;top:-30px`);
+      el.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*210}px,112vh) rotate(720deg)`,opacity:.85}],{duration:1850+Math.random()*750,delay:i*45,fill:'forwards'});
+    }
+  }},
+  { id:'B03', run(layer, ns){
+    ns.innerHTML = partySquadHtml(56, true);
+    const cols=['#fb7185','#38bdf8','#34d399','#facc15'];
+    for(let i=0;i<28;i++){
+      const ang=(i/28)*Math.PI*2; const dist=115+(i%3)*55;
+      const el=putTo(layer, star(cols[i%4], 26), 'left:50%;top:42%');
+      el.animate([{transform:'translate(0,0) scale(.2)',opacity:1},{transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) rotate(540deg) scale(1.2)`,opacity:0}],{duration:1450,delay:(i%4)*140,fill:'forwards'});
+    }
+  }},
+  { id:'B04', run(layer, ns){
+    ns.innerHTML = partySquadHtml(56, true);
+    for(let i=0;i<24;i++){
+      const el = putTo(layer, i%2===0 ? verticalKoban(32) : trophyBadge(32), `left:${6+Math.random()*88}%;bottom:-35px`);
+      el.animate([{transform:'translateY(0) scale(.5)',opacity:0},{transform:`translateY(-${60+Math.random()*45}vh) scale(1.2)`,opacity:1,offset:.5},{transform:'translateY(-110vh) scale(.7)',opacity:0}],{duration:1750,delay:i*50,fill:'forwards'});
+    }
+  }},
+  { id:'B05', run(layer, ns){
+    ns.innerHTML = partySquadHtml(56, true);
+    const cols=['#fb7185','#38bdf8','#34d399','#facc15'];
+    for(let i=0;i<24;i++){
+      const el=putTo(layer, heartOrb(cols[i%4], 28), `left:${6+Math.random()*88}%;bottom:-35px`);
+      el.animate([{transform:'translateY(0) scale(.5)',opacity:0},{transform:'translateY(-110vh) scale(1.3)',opacity:1}],{duration:1850,delay:i*50,fill:'forwards'});
+    }
+  }},
+  { id:'B06', run(layer, ns){
+    ns.innerHTML = partySquadHtml(58, true);
+    for(let i=0;i<24;i++){
+      const el=putTo(layer, star(i%2?'#fde047':'#ffffff', 30), `left:${Math.random()*94}%;top:-30px`);
+      el.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:'translateY(112vh) rotate(720deg)',opacity:.9}],{duration:1650,delay:i*50,fill:'forwards'});
+    }
+  }},
+  { id:'B07', run(layer, ns){
+    ns.innerHTML = partySquadHtml(58, true);
+    const cols=['#fb7185','#38bdf8','#34d399','#facc15'];
+    for(let i=0;i<26;i++){
+      const el=putTo(layer, i%3===0 ? verticalKoban(30) : (i%3===1 ? trophyBadge(30) : star(cols[i%4], 26)), `left:${Math.random()*94}%;top:-35px`);
+      el.animate([{transform:'translateY(0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*150}px,112vh) rotate(720deg)`,opacity:1}],{duration:1850,delay:i*45,fill:'forwards'});
     }
   }}
 ];
@@ -3557,836 +3636,788 @@ function pickNextPartyPattern(){
   return chosen;
 }
 
-function getSelectedColorLabel(){
-  return COLOR_LABELS[colorMode] || COLOR_LABELS.all;
-}
-
-function isHostAuthenticated(){
-  if(manualMode) return true;
-  if(!HOST) return false;
-  return isHost && window.__HOST_AUTH_STATE === 'authenticated';
-}
-
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-function formatDateTimeJP(ts = Date.now()){
-  const d = new Date(ts);
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-}
-
-function getPrizeTotalQty(){
-  return prizes.reduce((sum, p) => sum + Math.max(0, Number(p.qty) || 0), 0);
-}
-
-function renderPrizeMonitor(){
-  const lists = [$('#prizeMonitorList'), $('#viewerPrizeMonitorList')].filter(Boolean);
-  lists.forEach(list => {
-    if(!prizes.length){
-      list.innerHTML = `<span class="prize-mon-empty">商品未登録</span>`;
-      return;
+const thanksRowEl = $('#thanksEnglishRow');
+const thanksChars = [];
+if(thanksRowEl){
+  let colorIdx = 0;
+  Array.from(SURPRISE_EN_TEXT).forEach((ch) => {
+    const span = document.createElement('span');
+    span.className = 'thanks-en-char';
+    if(ch === ' '){
+      span.innerHTML = '&nbsp;';
+      span.style.width = '0.36em';
+      span.dataset.space = '1';
+    } else {
+      span.textContent = ch;
+      span.style.color = SEVEN_RAINBOW[colorIdx % SEVEN_RAINBOW.length];
+      colorIdx++;
     }
-    list.innerHTML = prizes.map(p => {
-      const q = Math.max(0, Number(p.qty) || 0);
-      return `<span class="prize-mon-item" title="${escapeHtml(p.name)}（残${q}）">
-        <span class="prize-mon-name">${escapeHtml(p.name)}</span>
-        <span class="prize-mon-qty ${q === 0 ? 'zero' : ''}">${q}</span>
-      </span>`;
-    }).join('');
+    thanksRowEl.appendChild(span);
+    if(!span.dataset.space){
+      thanksChars.push(span);
+    }
   });
 }
 
-function renderPrizeList(){
-  const list = $('#prizeList');
-  if(!list) return;
-  if(!prizes.length){
-    list.innerHTML = `<div style="font-size:.76rem;color:#64748b;text-align:center;padding:6px">商品はまだ登録されていません</div>`;
-    renderPrizeMonitor();
-    updateThanksButtonState();
+let balloons = [];
+let balloonRaf = null;
+let balloonPopCount = 0;
+
+function stopBalloonPhysics(){
+  if(balloonRaf){
+    cancelAnimationFrame(balloonRaf);
+    balloonRaf = null;
+  }
+  const layer = $('#thanksBalloonLayer');
+  if(layer) layer.innerHTML = '';
+  balloons = [];
+}
+
+function initThanksBalloons(){
+  stopBalloonPhysics();
+  balloonPopCount = 0;
+  allBalloonsPopped = false;
+  seenFireworkTypes = new Set();
+  whirlwindTriggered = false;
+  ninjutsuReadyPromptShown = false;
+  snowmanHenshinStarted = false;
+
+  const layer = $('#thanksBalloonLayer');
+  const mainStage = $('#thanksMainStage');
+  if(!layer || !mainStage) return;
+
+  const rect = mainStage.getBoundingClientRect();
+  const w = Math.max(300, rect.width || window.innerWidth);
+  const h = Math.max(360, rect.height || (window.innerHeight - 100));
+
+  const count = thanksChars.length;
+  for(let i = 0; i < count; i++){
+    const col = FOUR_BALLOON_COLORS[i % FOUR_BALLOON_COLORS.length];
+    const el = document.createElement('div');
+    el.className = 'thanks-balloon';
+    el.style.background = `radial-gradient(circle at 32% 28%, #ffffff 4%, ${col} 42%, #0f172a 145%)`;
+    const bx = 42 + ((i * 53) % Math.max(120, w - 84));
+    const by = 60 + ((i * 39) % Math.max(140, h - 180));
+    el.style.left = bx + 'px';
+    el.style.top = by + 'px';
+    layer.appendChild(el);
+
+    balloons.push({
+      id: i,
+      el,
+      x: bx,
+      y: by,
+      vx: (Math.random() - 0.5) * 1.45,
+      vy: (Math.random() - 0.5) * 1.35,
+      r: 30,
+      popped: false
+    });
+  }
+
+  let lastTs = performance.now();
+  function step(now){
+    const dt = Math.min(2.0, (now - lastTs) / 16.67);
+    lastTs = now;
+    const active = balloons.filter(b => !b.popped);
+    if(!active.length){
+      balloonRaf = null;
+      return;
+    }
+
+    const rNow = mainStage.getBoundingClientRect();
+    const maxW = Math.max(300, rNow.width || w);
+    const maxH = Math.max(360, rNow.height || h);
+    const padX = 34;
+    const minY = 58;
+    const maxY = Math.max(180, maxH - 125);
+
+    for(let i = 0; i < active.length; i++){
+      const b = active[i];
+      b.vx += (Math.random() - 0.5) * 0.045 * dt;
+      b.vy += (Math.random() - 0.5) * 0.045 * dt;
+      const spd = Math.hypot(b.vx, b.vy);
+      if(spd > 1.85){
+        b.vx = (b.vx / spd) * 1.85;
+        b.vy = (b.vy / spd) * 1.85;
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      if(b.x < padX){ b.x = padX; b.vx = Math.abs(b.vx); }
+      if(b.x > maxW - padX){ b.x = maxW - padX; b.vx = -Math.abs(b.vx); }
+      if(b.y < minY){ b.y = minY; b.vy = Math.abs(b.vy); }
+      if(b.y > maxY){ b.y = maxY; b.vy = -Math.abs(b.vy); }
+    }
+
+    for(let i = 0; i < active.length; i++){
+      for(let j = i + 1; j < active.length; j++){
+        const a = active[i];
+        const b = active[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.r + b.r;
+        if(dist > 0.01 && dist < minDist){
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = (minDist - dist) * 0.52;
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+
+          const dvx = b.vx - a.vx;
+          const dvy = b.vy - a.vy;
+          const dot = dvx * nx + dvy * ny;
+          if(dot < 0){
+            a.vx += dot * nx;
+            a.vy += dot * ny;
+            b.vx -= dot * nx;
+            b.vy -= dot * ny;
+          }
+        }
+      }
+    }
+
+    for(const b of active){
+      b.el.style.left = b.x.toFixed(1) + 'px';
+      b.el.style.top = b.y.toFixed(1) + 'px';
+    }
+    balloonRaf = requestAnimationFrame(step);
+  }
+  balloonRaf = requestAnimationFrame(step);
+}
+
+function triggerWhirlwindFinale(){
+  if(whirlwindTriggered) return;
+  whirlwindTriggered = true;
+  const tfx = $('#thanksFx');
+  if(!tfx) return;
+
+  SFX.whirlwind();
+  const guide = $('#thanksGuidePill');
+  if(guide){
+    guide.classList.add('firework-mode');
+    guide.textContent = '✨ 7色花びら旋風！ありがとう！ ✨';
+    guide.style.opacity = '1';
+  }
+
+  const totalPetals = 49;
+  for(let i = 0; i < totalPetals; i++){
+    const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
+    const startAngle = (i / totalPetals) * Math.PI * 2;
+    const petal = putTo(tfx, giantPetalSvg(col, 68), 'left:50%;top:48%;margin-left:-34px;margin-top:-34px;z-index:20');
+
+    const frames = [];
+    const steps = 14;
+    for(let s = 0; s <= steps; s++){
+      const p = s / steps;
+      const radius = 14 + p * 310;
+      const theta = startAngle + p * Math.PI * 3.8;
+      const x = Math.cos(theta) * radius;
+      const y = Math.sin(theta) * radius * 0.78;
+      const rot = (theta * 180 / Math.PI) + 90;
+      const sc = 0.35 + Math.sin(p * Math.PI) * 1.15;
+      const op = p < 0.12 ? p / 0.12 : (p > 0.85 ? (1 - p) / 0.15 : 1);
+      frames.push({
+        transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(0)}deg) scale(${sc.toFixed(2)})`,
+        opacity: Math.max(0, Math.min(1, op))
+      });
+    }
+    petal.animate(frames, {
+      duration: 2150,
+      delay: (i % 7) * 55,
+      easing: 'cubic-bezier(.22,.82,.36,1)',
+      fill: 'forwards'
+    }).onfinish = () => petal.remove();
+  }
+}
+
+function launchSpecialFirework(tx, ty){
+  const tfx = $('#thanksFx');
+  if(!tfx) return;
+
+  let fwType = Math.floor(Math.random() * 3);
+  if(seenFireworkTypes.size < 3){
+    for(let t = 0; t < 3; t++){
+      if(!seenFireworkTypes.has(t)){ fwType = t; break; }
+    }
+  }
+  seenFireworkTypes.add(fwType);
+
+  SFX.firework();
+
+  const shell = putTo(tfx, '', `left:${tx}px;bottom:34px;width:10px;height:28px;margin-left:-5px;border-radius:999px;background:linear-gradient(180deg,#ffffff,#fde047,#ff2a9d);box-shadow:0 0 14px #fde047;z-index:16`);
+  const launchAnim = shell.animate([
+    { transform: 'translateY(0) scaleY(1.2)', opacity: 1 },
+    { transform: `translateY(${-(window.innerHeight - ty - 34)}px) scaleY(.6)`, opacity: 1 }
+  ], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+
+  launchAnim.onfinish = () => {
+    shell.remove();
+
+    const flash = putTo(tfx, '', `left:${tx}px;top:${ty}px;width:180px;height:180px;margin-left:-90px;margin-top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,42,157,.45) 45%,transparent 72%);z-index:15`);
+    flash.animate([
+      { transform: 'scale(.2)', opacity: 1 },
+      { transform: 'scale(1.65)', opacity: 0 }
+    ], { duration: 480, easing: 'ease-out', fill: 'forwards' }).onfinish = () => flash.remove();
+
+    if(fwType === 0){
+      const count = 20;
+      for(let i = 0; i < count; i++){
+        const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
+        const ang = (i / count) * Math.PI * 2;
+        const dist = 105 + (i % 3) * 38;
+        const p = putTo(tfx, '', `left:${tx}px;top:${ty}px;width:14px;height:14px;margin-left:-7px;margin-top:-7px;border-radius:50%;background:#ffffff;border:2.5px solid ${col};box-shadow:0 0 12px ${col}, 0 0 24px ${col};z-index:17`);
+        p.animate([
+          { transform: 'translate(0,0) scale(.2)', opacity: 1 },
+          { transform: `translate(${(Math.cos(ang)*dist).toFixed(1)}px, ${(Math.sin(ang)*dist).toFixed(1)}px) scale(1.25)`, opacity: 1, offset: 0.7 },
+          { transform: `translate(${(Math.cos(ang)*dist*1.15).toFixed(1)}px, ${(Math.sin(ang)*dist*1.15 + 26).toFixed(1)}px) scale(.3)`, opacity: 0 }
+        ], { duration: 960, easing: 'cubic-bezier(.16,.84,.32,1)', fill: 'forwards' }).onfinish = () => p.remove();
+      }
+    } else if(fwType === 1){
+      const count = 18;
+      for(let i = 0; i < count; i++){
+        const t = (i / count) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+        const dx = hx * 7.6;
+        const dy = hy * 7.6;
+        const el = putTo(tfx, neonHeartSvg(34), `left:${tx}px;top:${ty}px;margin-left:-17px;margin-top:-17px;z-index:17`);
+        el.animate([
+          { transform: 'translate(0,0) scale(.15)', opacity: 1 },
+          { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.15)`, opacity: 1, offset: 0.72 },
+          { transform: `translate(${(dx*1.12).toFixed(1)}px, ${(dy*1.12 + 22).toFixed(1)}px) scale(.4)`, opacity: 0 }
+        ], { duration: 1020, easing: 'cubic-bezier(.16,.84,.32,1)', fill: 'forwards' }).onfinish = () => el.remove();
+      }
+    } else {
+      const count = 20;
+      for(let i = 0; i < count; i++){
+        const ang = (i / count) * Math.PI * 2;
+        const dist = i % 2 === 0 ? 145 : 78;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist;
+        const el = putTo(tfx, neonStarSvg(i % 2 === 0 ? 38 : 28), `left:${tx}px;top:${ty}px;margin-left:-19px;margin-top:-19px;z-index:17`);
+        el.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(.2)', opacity: 1 },
+          { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(240deg) scale(1.2)`, opacity: 1, offset: 0.7 },
+          { transform: `translate(${(dx*1.15).toFixed(1)}px, ${(dy*1.15 + 24).toFixed(1)}px) rotate(420deg) scale(.35)`, opacity: 0 }
+        ], { duration: 1020, easing: 'cubic-bezier(.16,.84,.32,1)', fill: 'forwards' }).onfinish = () => el.remove();
+      }
+    }
+
+    if(seenFireworkTypes.size >= 3 && !whirlwindTriggered){
+      setTimeout(triggerWhirlwindFinale, 520);
+    }
+  };
+}
+
+function throwKunaiAtPoint(clientX, clientY){
+  const mainStage = $('#thanksMainStage');
+  const tfx = $('#thanksFx');
+  if(!mainStage || !tfx) return;
+
+  const rect = mainStage.getBoundingClientRect();
+  const tx = Math.max(24, Math.min(rect.width - 24, clientX - rect.left));
+  const ty = Math.max(24, Math.min(rect.height - 24, clientY - rect.top));
+
+  if(allBalloonsPopped){
+    launchSpecialFirework(tx, ty);
     return;
   }
-  list.innerHTML = prizes.map((p, idx) => `
-    <div class="prize-row" data-idx="${idx}">
-      <span class="prize-row-name">${escapeHtml(p.name)}</span>
-      <div class="prize-row-ctrl">
-        <button type="button" data-act="dec" data-idx="${idx}" aria-label="減らす">－</button>
-        <span class="prize-row-cnt">${p.qty}</span>
-        <button type="button" data-act="inc" data-idx="${idx}" aria-label="増やす">＋</button>
-        <button type="button" class="prize-row-del" data-act="del" data-idx="${idx}">削除</button>
-      </div>
-    </div>
-  `).join('');
-  renderPrizeMonitor();
-  updateThanksButtonState();
+
+  SFX.kunai();
+
+  const startX = rect.width * 0.5;
+  const startY = rect.height - 16;
+  const angleDeg = Math.atan2(ty - startY, tx - startX) * (180 / Math.PI) + 45;
+
+  const kEl = putTo(tfx, kunaiSvg(40), `left:${startX}px;top:${startY}px;margin-left:-20px;margin-top:-20px;z-index:15`);
+  const anim = kEl.animate([
+    { transform: `translate(0,0) rotate(${angleDeg}deg) scale(1.15)`, opacity: 1 },
+    { transform: `translate(${tx - startX}px, ${ty - startY}px) rotate(${angleDeg + 360}deg) scale(.9)`, opacity: 1 }
+  ], { duration: 210, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+
+  anim.onfinish = () => {
+    kEl.remove();
+    const active = balloons.filter(b => !b.popped);
+    if(!active.length) return;
+
+    let hit = null;
+    let bestDist = Infinity;
+    for(const b of active){
+      const d = Math.hypot(b.x - tx, b.y - ty);
+      if(d < 68 && d < bestDist){
+        bestDist = d;
+        hit = b;
+      }
+    }
+    if(!hit){
+      hit = active[0];
+    }
+    popThanksBalloon(hit);
+  };
 }
 
-function renderBingoLogList(){
-  const box = $('#bingoLogList');
-  const cntEl = $('#bingoLogCount');
-  if(cntEl) cntEl.textContent = String(bingoLogs.length);
-  if(!box) return;
-  if(!bingoLogs.length){
-    box.innerHTML = `<div style="font-size:.74rem;color:#64748b;text-align:center;padding:6px">まだビンゴ記録はありません</div>`;
-    return;
+function popThanksBalloon(balloon){
+  if(!balloon || balloon.popped) return;
+  balloon.popped = true;
+  SFX.balloonPop();
+
+  const bx = balloon.x;
+  const by = balloon.y;
+  balloon.el.remove();
+
+  const tfx = $('#thanksFx');
+  if(tfx){
+    for(let i = 0; i < 8; i++){
+      const ang = (i / 8) * Math.PI * 2;
+      const col = FOUR_BALLOON_COLORS[i % 4];
+      const sp = putTo(tfx, star(col, 20), `left:${bx}px;top:${by}px;margin-left:-10px;margin-top:-10px`);
+      sp.animate([
+        { transform: 'translate(0,0) scale(.3)', opacity: 1 },
+        { transform: `translate(${Math.cos(ang)*55}px, ${Math.sin(ang)*55}px) rotate(360deg) scale(1.1)`, opacity: 0 }
+      ], { duration: 480, fill: 'forwards' }).onfinish = () => sp.remove();
+    }
   }
-  box.innerHTML = bingoLogs.slice().reverse().map(item => `
-    <div class="bingo-log-item">
-      <span>🏆 ${item.nth}人目${item.prize ? '（' + escapeHtml(item.prize) + '）' : ''}</span>
-      <span class="bingo-log-time">${escapeHtml(item.time)}</span>
-    </div>
-  `).join('');
+
+  if(balloonPopCount < thanksChars.length){
+    const targetSpan = thanksChars[balloonPopCount];
+    if(targetSpan){
+      targetSpan.classList.add('revealed');
+    }
+    balloonPopCount++;
+  }
+
+  if(balloonPopCount >= thanksChars.length){
+    allBalloonsPopped = true;
+    thanksChars.forEach(sp => sp.classList.add('revealed'));
+    const jpEl = $('#thanksJpFinale');
+    if(jpEl) jpEl.classList.add('show');
+    const guide = $('#thanksGuidePill');
+    if(guide){
+      guide.classList.add('firework-mode');
+      guide.textContent = '🎆 クナイが花火に進化！空をタッチして3種の花火を打ち上げよう！';
+      guide.style.opacity = '1';
+    }
+    SFX.comboFanfare();
+    showScreenshotRoll();
+  }
 }
 
-function decrementOnePrizeForBingo(){
-  const idx = prizes.findIndex(p => (Number(p.qty) || 0) > 0);
-  if(idx < 0) return '';
-  const target = prizes[idx];
-  target.qty = Math.max(0, (Number(target.qty) || 0) - 1);
-  renderPrizeList();
-  return target.name;
+function resetThanksEnglishStage(){
+  thanksChars.forEach(sp => sp.classList.remove('revealed'));
+  const jpEl = $('#thanksJpFinale');
+  if(jpEl) jpEl.classList.remove('show');
+  const guide = $('#thanksGuidePill');
+  if(guide){
+    guide.classList.remove('firework-mode');
+    guide.textContent = '画面をタッチしてクナイで風船を割ろう！';
+    guide.style.opacity = '1';
+  }
+  const ninjasEl = $('#thanksNinjas');
+  if(ninjasEl){
+    ninjasEl.innerHTML = fourNinjasOnlyHtml(50);
+  }
+  hideScreenshotRoll();
+  initThanksBalloons();
 }
 
-function isSurpriseNaturalConditionMet(){
-  const allCellsFilled = drawn.length >= B.length && B.length > 0;
-  const hadPrizesAndAllGone = (prizeInitialTotal > 0 || prizes.length > 0) && getPrizeTotalQty() === 0 && cg > 0;
-  return allCellsFilled || hadPrizesAndAllGone;
+function isThanksConditionMet(){
+  if(drawn.length >= B.length) return true;
+  if(prizeInitialTotal > 0 && getTotalPrizeRemaining() <= 0) return true;
+  if(HOST && allowEarlyThanks) return true;
+  if(thanksUnlockedByHost) return true;
+  return false;
 }
 
 function updateThanksButtonState(){
   const hostBtn = $('#thanksBtn');
   const viewerBtn = $('#viewerThanksBtn');
-  const naturalReady = isSurpriseNaturalConditionMet();
+  const ready = isThanksConditionMet();
 
   if(hostBtn){
-    const canHostPress = isHostAuthenticated() && !busy && (naturalReady || allowEarlyThanks);
+    const canHostPress = (isHostAuthenticated() || manualMode) && !busy && ready;
     hostBtn.disabled = !canHostPress;
-    hostBtn.title = canHostPress
-      ? 'サプライズ演出を開始（参加者ボタンも開放）'
-      : '全マス埋まり・全商品終了、または設定の早期発動ONで押せます';
+    hostBtn.title = ready
+      ? 'Thank you for joining !! / 参加してくれてありがとう♪（クリックで発動）'
+      : '全43マス完了 または 全商品終了で解放（設定から事前開放も可能）';
   }
-
   if(viewerBtn){
-    const canViewerPress = !!thanksUnlockedByHost || manualMode;
-    viewerBtn.disabled = !canViewerPress;
-    viewerBtn.title = canViewerPress
+    viewerBtn.disabled = !ready;
+    viewerBtn.title = ready
       ? 'Thank you for joining !! / 参加してくれてありがとう♪'
       : '運営が押すと開放されます';
   }
 }
 
-function updateReactionDockVisibility(){
-  const dock = $('#reactionDock');
-  if(!dock) return;
-  const partyOpen = $('#party')?.classList.contains('on');
-  const thanksOpen = $('#thanksParty')?.classList.contains('on');
-  const cardVisible = card && card.style.display === 'flex';
-  const show = !HOST && !partyOpen && !thanksOpen && !drawInProgress && (cardVisible || drawn.length > 0);
-  dock.classList.toggle('visible', show);
+function getTotalPrizeRemaining(){
+  return prizes.reduce((sum, p) => sum + Math.max(0, Number(p.qty) || 0), 0);
 }
 
-function updateReachButtonUi(){
-  const btn = $('#reachBtn');
-  if(!btn) return;
-  btn.classList.toggle('active', !!isMyReach);
-  btn.setAttribute('aria-pressed', isMyReach ? 'true' : 'false');
-  btn.textContent = isMyReach ? 'リーチ中！' : 'リーチ！';
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 }
 
-function getActiveReachCount(now = Date.now()){
-  let c = 0;
-  for(const [cid, entry] of Object.entries(reachMap || {})){
-    if(!entry || !entry.reach) continue;
-    const ts = Number(entry.ts) || 0;
-    if(ts > 0 && (now - ts) > PRESENCE_ACTIVE_MS * 2) continue;
-    if(cid === myClientId && !isMyReach) continue;
-    c++;
-  }
-  if(isMyReach && !(reachMap && reachMap[myClientId]?.reach)) c++;
-  return c;
+function formatBingoTimestamp(ts = Date.now()){
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-function getActiveOnlineCount(now = Date.now()){
-  const validIds = new Set();
+function getActiveOnlineCount(){
+  const now = Date.now();
+  let count = 0;
   for(const [cid, ts] of Object.entries(presenceMap || {})){
-    if(typeof ts === 'number' && (now - ts) <= PRESENCE_ACTIVE_MS){
-      validIds.add(cid);
+    if(cid && now - Number(ts || 0) <= PRESENCE_ACTIVE_MS){
+      count++;
     }
   }
-  validIds.add(myClientId);
-  return Math.min(ONLINE_MAX, validIds.size);
+  return Math.min(ONLINE_MAX, Math.max(1, count));
 }
 
-function updatePresenceCounterUi(){
+function getActiveReachCount(){
   const now = Date.now();
+  let count = 0;
+  for(const [cid, info] of Object.entries(reachMap || {})){
+    if(!cid || !info) continue;
+    const active = typeof info === 'object' ? !!info.r : !!info;
+    const ts = typeof info === 'object' ? Number(info.ts || 0) : now;
+    if(active && (now - ts <= PRESENCE_ACTIVE_MS * 3)){
+      count++;
+    }
+  }
+  if(isMyReach && (!reachMap[myClientId] || !reachMap[myClientId].r)){
+    count++;
+  }
+  return Math.min(ONLINE_MAX, count);
+}
+
+function updatePresenceAndReachCounters(){
   const onlineEl = $('#onlineCnt');
-  if(onlineEl) onlineEl.textContent = String(getActiveOnlineCount(now));
+  if(onlineEl) onlineEl.textContent = String(getActiveOnlineCount());
   const reachEl = $('#reachCnt');
-  if(reachEl) reachEl.textContent = String(getActiveReachCount(now));
+  if(reachEl) reachEl.textContent = String(getActiveReachCount());
+
+  const reachBtn = $('#reachBtn');
+  if(reachBtn){
+    reachBtn.classList.toggle('active', isMyReach);
+    reachBtn.setAttribute('aria-pressed', isMyReach ? 'true' : 'false');
+    reachBtn.textContent = isMyReach ? 'リーチ中！' : 'リーチ！';
+  }
+}
+
+function updateReactionDockVisibility(){
+  const dock = $('#reactionDock');
+  if(!dock || HOST) return;
+  const partyOn = $('#party')?.classList.contains('on');
+  const thanksOn = $('#thanksParty')?.classList.contains('on');
+  const shouldShow = (drawInProgress || drawn.length > 0) && !partyOn && !thanksOn;
+  dock.classList.toggle('visible', shouldShow);
+}
+
+function initStartBackground(){
+  const layer = $('#ninjaBgLayer');
+  const row = $('#startNinjasRow');
+  if(row && !row.children.length){
+    row.innerHTML = D.map((d, idx) => ninja(d[2], 46, idx)).join('');
+  }
+  if(!layer || layer.dataset.ready) return;
+  layer.dataset.ready = '1';
+
+  const colors = ['#fb7185', '#38bdf8', '#34d399', '#facc15', '#fde047'];
+  for(let i = 0; i < 14; i++){
+    const el = document.createElement('div');
+    el.className = 'bg-float-item';
+    const leftPct = 4 + ((i * 7.1) % 92);
+    const dur = 5.8 + (i % 5) * 1.1;
+    const delay = -(i * 0.75);
+    const size = 22 + (i % 3) * 7;
+    el.style.left = leftPct + '%';
+    el.style.setProperty('--dur', dur + 's');
+    el.style.animationDelay = delay + 's';
+    el.innerHTML = i % 2 === 0 ? star(colors[i % colors.length], size) : kunaiSvg(size);
+    layer.appendChild(el);
+  }
+}
+
+function renderPrizeControls(){
+  const hostMon = $('#prizeMonitorList');
+  const viewerMon = $('#viewerPrizeMonitorList');
+  const totalRem = getTotalPrizeRemaining();
+
+  if(!prizes.length){
+    if(hostMon) hostMon.innerHTML = '<span class="prize-mon-empty">商品未登録（🔑）</span>';
+    if(viewerMon) viewerMon.innerHTML = '<span class="prize-mon-empty">商品準備中</span>';
+  } else {
+    const pillsHtml = prizes.map(p => {
+      const zeroCls = p.qty <= 0 ? ' zero' : '';
+      return `<span class="prize-mon-item" title="${escapeHtml(p.name)} 残り${p.qty}個">
+        <span class="prize-mon-name">${escapeHtml(p.name)}</span>
+        <span class="prize-mon-qty${zeroCls}">${p.qty}</span>
+      </span>`;
+    }).join('');
+    if(hostMon) hostMon.innerHTML = pillsHtml;
+    if(viewerMon) viewerMon.innerHTML = pillsHtml;
+  }
+
+  const list = $('#prizeList');
+  if(list){
+    if(!prizes.length){
+      list.innerHTML = '<div style="font-size:.76rem;color:#64748b;font-weight:800;padding:4px">商品が未登録です。上のフォームから登録してください。</div>';
+    } else {
+      list.innerHTML = prizes.map((p, idx) => `
+        <div class="prize-row">
+          <div class="prize-row-name">${escapeHtml(p.name)}</div>
+          <div class="prize-row-ctrl">
+            <button type="button" data-act="dec" data-idx="${idx}" aria-label="減らす">－</button>
+            <span class="prize-row-cnt">${p.qty}</span>
+            <button type="button" data-act="inc" data-idx="${idx}" aria-label="増やす">＋</button>
+            <button type="button" class="prize-row-del" data-act="del" data-idx="${idx}">削除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  const cgBtn = $('#cg');
+  if(cgBtn){
+    const canHostUse = isHostAuthenticated() || manualMode;
+    cgBtn.disabled = !canHostUse || busy || (prizes.length > 0 && totalRem <= 0);
+  }
+  updateThanksButtonState();
+}
+
+function renderBingoLogs(){
+  const countEl = $('#bingoLogCount');
+  const box = $('#bingoLogList');
+  if(countEl) countEl.textContent = String(bingoLogs.length);
+  if(!box) return;
+  if(!bingoLogs.length){
+    box.innerHTML = '<div style="font-size:.74rem;color:#64748b;font-weight:800;padding:2px">まだビンゴ記録はありません</div>';
+    return;
+  }
+  box.innerHTML = bingoLogs.slice().reverse().map(item => `
+    <div class="bingo-log-item">
+      <span>🏆 ${item.nth}人目（${escapeHtml(item.prize || '商品なし')}）</span>
+      <span class="bingo-log-time">${escapeHtml(item.time)}</span>
+    </div>
+  `).join('');
+}
+
+function decrementPrizeForBingo(){
+  if(!prizes.length) return null;
+  const target = prizes.find(p => p.qty > 0);
+  if(!target) return null;
+  target.qty = Math.max(0, target.qty - 1);
+  return target.name;
+}
+
+function isHostAuthenticated(){
+  if(!HOST) return false;
+  if(manualMode) return true;
+  if(isHost) return true;
+  return window.__HOST_AUTH_STATE === 'authenticated';
 }
 
 function enforceAuthState(){
-  const authed = isHostAuthenticated();
-  if(HOST){
-    document.body.classList.toggle('authed', authed);
-  }
   const loginOv = $('#login');
-  if(HOST && !authed){
+  if(!HOST){
+    if(loginOv){
+      loginOv.classList.remove('open');
+      loginOv.style.display = 'none';
+      loginOv.style.pointerEvents = 'none';
+    }
+    return;
+  }
+  if(!isHostAuthenticated()){
+    document.body.classList.remove('authed');
     if(loginOv){
       loginOv.style.display = 'flex';
       loginOv.style.zIndex = '2147483646';
       loginOv.style.pointerEvents = 'auto';
       loginOv.classList.add('open');
     }
-    ['go','cg','thanksBtn','gear','reset'].forEach(id => {
-      const el = $('#' + id);
-      if(el) el.disabled = true;
-    });
-    return false;
+    $('#ov')?.classList.remove('open');
+    $('#resetConfirmOv')?.classList.remove('open');
+    ['go','cg','thanksBtn','gear','reset'].forEach(id => { const el = $('#'+id); if(el) el.disabled = true; });
+  } else {
+    document.body.classList.add('authed');
+    if(loginOv){
+      loginOv.classList.remove('open');
+      loginOv.style.display = 'none';
+      loginOv.style.pointerEvents = 'none';
+    }
+    const rem = B.filter(x => !drawn.some(d => d.id === x.id));
+    if($('#go')) $('#go').disabled = busy || !rem.length;
+    if($('#gear')) $('#gear').disabled = false;
+    if($('#reset')) $('#reset').disabled = false;
+    renderPrizeControls();
   }
-  if(loginOv){
-    loginOv.classList.remove('open');
-    loginOv.style.display = 'none';
-    loginOv.style.pointerEvents = 'none';
-  }
-  if(HOST){
-    const goBtn = $('#go'), cgBtn = $('#cg'), gearBtn = $('#gear'), resetBtn = $('#reset');
-    if(goBtn) goBtn.disabled = busy || drawn.length >= B.length;
-    if(cgBtn) cgBtn.disabled = busy;
-    if(gearBtn) gearBtn.disabled = busy;
-    if(resetBtn) resetBtn.disabled = busy;
-    updateThanksButtonState();
-  }
-  return true;
 }
 
-function initStartScreenDecor(){
-  const row = $('#startNinjasRow');
-  if(row){
-    row.innerHTML = [
-      ninja(D[0][2], 54, 0),
-      ninja(D[1][2], 54, 1),
-      blackDragon(66, 1, false),
-      ninja(D[2][2], 54, 2),
-      ninja(D[3][2], 54, 3)
-    ].join('');
-  }
-  const r0 = $('#rIcon0'), r1 = $('#rIcon1'), r2 = $('#rIcon2');
-  if(r0) r0.innerHTML = cuteHeartBtnSvg(22);
-  if(r1) r1.innerHTML = cuteSmileBtnSvg(22);
-  if(r2) r2.innerHTML = cuteClapBtnSvg(22);
-
-  const tIcon = $('#thanksBtnIcon');
-  const vtIcon = $('#viewerThanksBtnIcon');
-  if(tIcon) tIcon.innerHTML = cuteHeartBtnSvg(20);
-  if(vtIcon) vtIcon.innerHTML = cuteHeartBtnSvg(20);
-
-  updateDragonHud(0);
-  updateRoomSelectionUi();
-
-  const layer = $('#ninjaBgLayer');
-  if(!layer) return;
-  const items = [
-    { html: star('#fde047', 26), left: 8, dur: 6.4, delay: 0 },
-    { html: kunaiSvg(30), left: 19, dur: 7.5, delay: 1.4 },
-    { html: sakuraPetal(22), left: 30, dur: 5.8, delay: 0.7 },
-    { html: star('#38bdf8', 24), left: 44, dur: 6.9, delay: 2.3 },
-    { html: sakuraPetal(24), left: 58, dur: 6.1, delay: 1.1 },
-    { html: star('#fb7185', 26), left: 71, dur: 7.2, delay: 2.9 },
-    { html: kunaiSvg(28), left: 83, dur: 6.6, delay: 0.4 },
-    { html: star('#34d399', 24), left: 92, dur: 5.9, delay: 1.9 }
-  ];
-  items.forEach(it => {
-    const el = document.createElement('div');
-    el.className = 'bg-float-item';
-    el.style.left = it.left + '%';
-    el.style.setProperty('--dur', it.dur + 's');
-    el.style.animationDelay = (-it.delay) + 's';
-    el.innerHTML = it.html;
-    layer.appendChild(el);
-  });
-}
-initStartScreenDecor();
-
-const board = $('#board');
-D.forEach((d,k) => {
-  const s = document.createElement('section');
-  s.className = 'pn';
-  s.id = 'pn-' + k;
-  s.style.setProperty('--c', d[2]);
-  s.style.setProperty('--bg-soft', d[4]);
-  s.style.setProperty('--neon', d[5]);
-  const items = B.filter(x => x.k === k);
-  s.innerHTML = `<h3><span>${d[0]}</span><span id="c${k}">0/${items.length}</span></h3>
-    <div class="code-grid">${items.map(x => `<button type="button" class="code-chip" data-id="${x.id}" title="${escapeHtml(x.n)}">${countryCode(x.n)}</button>`).join('')}</div>`;
-  board.appendChild(s);
-});
 $('#tot').textContent = B.length;
+$('#board').innerHTML = D.map((d,k)=>`
+  <section class="pn" id="p${k}" style="--c:${d[2]};--bg-soft:${d[4]};--neon:${d[5]}">
+    <h3><span>${d[0]}</span><span id="c${k}">0/${B.filter(x=>x.k===k).length}</span></h3>
+    <div class="code-grid">
+      ${B.filter(x=>x.k===k).map(b=>`<button type="button" class="code-chip" id="b${b.id}" data-bid="${b.id}" title="${b.n}">${countryCode(b.n)}</button>`).join('')}
+    </div>
+  </section>
+`).join('');
 
-board.addEventListener('click', e => {
-  const chip = e.target.closest('.code-chip');
-  if(!chip) return;
-  const item = B.find(x => x.id === chip.dataset.id);
-  if(!item) return;
-
-  if(manualMode){
-    handleManualChipToggle(item, false);
-    return;
+function updateColorBadge(){
+  const badge = $('#colorBadge');
+  if(!badge) return;
+  if(colorMode === 'all'){
+    badge.style.display = 'none';
+  } else {
+    badge.style.display = 'inline-block';
+    badge.textContent = COLOR_LABELS[colorMode] || '';
   }
-  showFlagPeek(item);
-});
+}
 
-const render = () => {
-  const set = new Set(drawn.map(x => x.id)), last = drawn[drawn.length - 1]?.id;
-  document.querySelectorAll('.code-chip').forEach(e => {
-    const isDrawn = set.has(e.dataset.id);
-    e.classList.toggle('d', isDrawn);
-    e.classList.toggle('l', e.dataset.id === last);
+function render(){
+  const ids = new Set(drawn.map(x => x.id));
+  const last = drawn.at(-1)?.id;
+  B.forEach(b => {
+    const el = $('#b' + b.id);
+    if(el){
+      el.classList.toggle('d', ids.has(b.id));
+      el.classList.toggle('l', b.id === last);
+    }
   });
-  D.forEach((_,k) => {
-    const a = B.filter(x => x.k === k), hit = a.filter(x => set.has(x.id)).length;
-    $('#c' + k).textContent = `${hit}/${a.length}`;
-    const pn = $('#pn-' + k);
-    if(pn) pn.classList.toggle('has-hit', hit > 0);
+  D.forEach((d,k) => {
+    const all = B.filter(x => x.k === k);
+    const hitCount = all.filter(x => ids.has(x.id)).length;
+    const cEl = $('#c' + k);
+    const pEl = $('#p' + k);
+    if(cEl) cEl.textContent = hitCount + '/' + all.length;
+    if(pEl) pEl.classList.toggle('has-hit', hitCount > 0);
   });
   $('#cnt').textContent = drawn.length;
-  const badge = $('#colorBadge');
-  if(badge){
-    badge.style.display = HOST ? 'inline-block' : 'none';
-    badge.textContent = getSelectedColorLabel();
-  }
-  renderPrizeMonitor();
-  updatePresenceCounterUi();
-  updateThanksButtonState();
+  updateColorBadge();
+  renderPrizeControls();
+  renderBingoLogs();
+  updatePresenceAndReachCounters();
   updateReactionDockVisibility();
-  if(HOST){
-    const authed = isHostAuthenticated();
-    $('#go').disabled = !authed || busy || drawn.length >= B.length;
-    $('#cg').disabled = !authed || busy;
-    $('#gear').disabled = !authed || busy;
-    $('#reset').disabled = !authed || busy;
-  }
-};
+  updateThanksButtonState();
+  updateDragonHud(0);
+  enforceAuthState();
+}
 
 function reveal(b, quiet = false){
   const d = D[b.k];
   const code = countryCode(b.n);
+  idle.style.display = 'none';
   card.style.display = 'flex';
   card.style.setProperty('--c', d[2]);
   card.style.setProperty('--bg-soft', d[4]);
   card.style.setProperty('--neon', d[5]);
-  const charsHtml = dragonAlly
-    ? `<div class="card-chars">${ninja(d[2], 66, b.k)}${blackDragon(52, 1, false)}</div>`
-    : `<div class="card-chars">${ninja(d[2], 74, b.k)}</div>`;
-  card.innerHTML = `${charsHtml}
-    <div>
+  card.innerHTML = `
+    <div class="card-chars">${ninja(d[2], 74, b.k)}</div>
+    <div style="min-width:0;flex:1">
       <div class="uni">${d[0]}</div>
       <div class="en">${d[1]}</div>
-      <div class="nat">${flag(b.n, 36)}<span>${b.n}</span><span class="code-tag">${code}</span></div>
-    </div>`;
+      <div class="nat">${flag(b.n, 32)}<span>${b.n}</span><span class="code-tag">${code}</span></div>
+    </div>
+  `;
   if(!quiet){
     SFX.reveal();
     card.animate([
-      {transform:'translate(-50%,-50%) scale(.35) rotate(-6deg)',opacity:0},
-      {transform:'translate(-50%,-50%) scale(1.06) rotate(1.5deg)',opacity:1,offset:.7},
-      {transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1}
-    ],{duration:420,easing:'cubic-bezier(.2,.95,.3,1)',fill:'forwards'});
+      {transform:'translate(-50%,-50%) scale(.42)',opacity:0},
+      {transform:'translate(-50%,-50%) scale(1.06)',opacity:1,offset:.7},
+      {transform:'translate(-50%,-50%) scale(1)',opacity:1}
+    ],{duration:420,easing:'cubic-bezier(.2,1.35,.3,1)',fill:'forwards'});
   }
-  updateReactionDockVisibility();
 }
 
-function getCandidatePool(){
-  const rem = B.filter(x => !drawn.some(y => y.id === x.id));
-  if(colorMode === 'all') return rem;
-  const k = Number(colorMode);
-  const filtered = rem.filter(x => x.k === k);
-  return filtered.length ? filtered : rem;
+function parseAnimToken(token){
+  if(!token || typeof token !== 'string') return { intro: null, pat: null };
+  if(token.includes(':')){
+    const [iId, pId] = token.split(':');
+    return {
+      intro: INTRO_PATTERNS.find(x => x.id === iId) || null,
+      pat: PATTERNS.find(x => x.id === pId) || null
+    };
+  }
+  return {
+    intro: null,
+    pat: PATTERNS.find(x => x.id === token) || null
+  };
+}
+
+function openParty(nthCount = null){
+  const p = $('#party');
+  const layer = $('#partyFx');
+  const ns = $('#ns');
+  const nthBadge = $('#partyNthBadge');
+  const holdBadge = $('#partyHoldBadge');
+  const subEl = $('#partySub');
+  const nth = nthCount || Math.max(1, cg);
+
+  if(nthBadge) nthBadge.textContent = `🎉 ${nth}人目`;
+  if(holdBadge) holdBadge.textContent = '次の抽選まで表示中';
+  if(subEl) subEl.textContent = dragonAlly ? 'おめでとうございます！（黒ドラゴンも祝福！）' : 'おめでとうございます';
+
+  p.classList.add('on');
+  updateReactionDockVisibility();
+  updatePartyChoiceUi();
+  layer.innerHTML = '';
+
+  const pat = pickNextPartyPattern();
+  pat.run(layer, ns);
+
+  if(!isNoAnimActive()){
+    SFX.comboFanfare();
+    startBgm('celebrate');
+  }
 }
 
 function closeParty(){
-  const p = $('#party');
-  if(p) p.classList.remove('on');
+  $('#party')?.classList.remove('on');
   const layer = $('#partyFx');
   if(layer) layer.innerHTML = '';
   stopBgm();
   updateReactionDockVisibility();
+}
+
+function openThanksParty(resetStage = true){
+  const tp = $('#thanksParty');
+  if(!tp) return;
+  closeParty();
+  tp.classList.add('on');
+  updateReactionDockVisibility();
+  if(resetStage){
+    resetThanksEnglishStage();
+  }
+  if(!isNoAnimActive()){
+    SFX.thanksFanfare();
+    startBgm('thanks');
+  }
 }
 
 function closeThanksParty(){
   const tp = $('#thanksParty');
   if(tp) tp.classList.remove('on');
-  const layer = $('#thanksFx');
-  if(layer) layer.innerHTML = '';
-  const bLayer = $('#thanksBalloonLayer');
-  if(bLayer) bLayer.innerHTML = '';
+  stopBalloonPhysics();
   hideScreenshotRoll();
+  const tfx = $('#thanksFx');
+  if(tfx) tfx.innerHTML = '';
   stopBgm();
   updateReactionDockVisibility();
 }
 
-function openParty(nthCount = 1, prizeName = '', autoCloseMs = 0){
-  closeThanksParty();
-  const party = $('#party');
-  const ns = $('#ns');
-  const layer = $('#partyFx');
-  const nthBadge = $('#partyNthBadge');
-  const holdBadge = $('#partyHoldBadge');
-  const subEl = $('#partySub');
-  if(!party || !ns || !layer) return;
-
-  layer.innerHTML = '';
-  if(nthBadge) nthBadge.textContent = `🎉 ${Math.max(1, nthCount)}人目`;
-  if(holdBadge) holdBadge.textContent = '次の抽選まで表示中';
-  if(subEl) subEl.textContent = prizeName ? `おめでとうございます！（${prizeName}）` : 'おめでとうございます';
-
-  updatePartyChoiceUi();
-  party.classList.add('on');
-  updateReactionDockVisibility();
-  startBgm('celebrate');
-  const chosen = pickNextPartyPattern();
-  chosen.run(ns, layer);
-
-  if(autoCloseMs > 0){
-    setTimeout(() => {
-      closeParty();
-    }, autoCloseMs);
-  }
-}
-
-function buildSurpriseEnglishChars(){
-  const row = $('#thanksEnglishRow');
-  if(!row) return [];
-  row.innerHTML = '';
-  const chars = [...SURPRISE_EN_TEXT];
-  let colorIdx = 0;
-  const spans = chars.map(ch => {
-    const span = document.createElement('span');
-    if(ch === ' '){
-      span.style.width = '0.45em';
-      span.style.display = 'inline-block';
-      span.textContent = ' ';
-    } else {
-      span.className = 'thanks-en-char';
-      span.textContent = ch;
-      span.style.color = SEVEN_RAINBOW[colorIdx % SEVEN_RAINBOW.length];
-      colorIdx++;
-    }
-    row.appendChild(span);
-    return span;
-  });
-  return spans.filter(s => s.classList.contains('thanks-en-char'));
-}
-
-function renderSurpriseBalloons(){
-  const bLayer = $('#thanksBalloonLayer');
-  if(!bLayer) return [];
-  bLayer.innerHTML = '';
-
-  const slots = [
-    { x: 14, y: 23, c: FOUR_BALLOON_COLORS[0] },
-    { x: 30, y: 17, c: FOUR_BALLOON_COLORS[1] },
-    { x: 50, y: 15, c: FOUR_BALLOON_COLORS[2] },
-    { x: 70, y: 17, c: FOUR_BALLOON_COLORS[3] },
-    { x: 86, y: 23, c: FOUR_BALLOON_COLORS[0] },
-    { x: 18, y: 39, c: FOUR_BALLOON_COLORS[1] },
-    { x: 38, y: 34, c: FOUR_BALLOON_COLORS[2] },
-    { x: 62, y: 34, c: FOUR_BALLOON_COLORS[3] },
-    { x: 82, y: 39, c: FOUR_BALLOON_COLORS[0] },
-    { x: 50, y: 45, c: FOUR_BALLOON_COLORS[1] }
-  ];
-
-  return slots.map((s, idx) => {
-    const b = document.createElement('div');
-    b.className = 'thanks-balloon';
-    b.dataset.color = s.c;
-    b.dataset.x = String(s.x);
-    b.dataset.y = String(s.y);
-    b.dataset.popped = '0';
-    b.style.left = s.x + '%';
-    b.style.top = s.y + '%';
-    b.style.background = `radial-gradient(circle at 32% 28%, #ffffff 0%, ${s.c} 38%, #0f172a 145%)`;
-    bLayer.appendChild(b);
-
-    b.animate([
-      { transform: 'translate(-50%,-50%) translateY(0px) rotate(-3deg)' },
-      { transform: 'translate(-50%,-50%) translateY(-8px) rotate(3deg)' }
-    ], {
-      duration: 1300 + idx * 90,
-      direction: 'alternate',
-      iterations: Infinity,
-      easing: 'ease-in-out'
-    });
-    return b;
-  });
-}
-
-function launchSurpriseFirework(layer, targetX, targetY){
-  if(!layer) return;
-  const fwType = Math.floor(Math.random() * 4);
-  seenFireworkTypes.add(fwType);
-
-  SFX.firework();
-
-  const rocket = putTo(layer, star('#fde047', 22), `left:${targetX}px;top:92%;margin-left:-11px;z-index:9`);
-  rocket.animate([
-    { top: '92%', transform: 'scale(.7)', opacity: 1 },
-    { top: `${targetY}px`, transform: 'scale(1.2)', opacity: 1 }
-  ], { duration: 280, easing: 'ease-out', fill: 'forwards' }).onfinish = () => rocket.remove();
-
-  setTimeout(() => {
-    if(!$('#thanksParty')?.classList.contains('on')) return;
-
-    const ring = putTo(layer, '', `left:${targetX}px;top:${targetY}px;width:54px;height:54px;margin-left:-27px;margin-top:-27px;border-radius:50%;border:3px solid #ffffff;box-shadow:0 0 22px #fde047;z-index:8`);
-    ring.animate([
-      { transform: 'scale(.2)', opacity: 1 },
-      { transform: 'scale(3.6)', opacity: 0 }
-    ], { duration: 680, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ring.remove();
-
-    if(fwType === 0){
-      const count = 20;
-      for(let i = 0; i < count; i++){
-        const ang = (i / count) * Math.PI * 2;
-        const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
-        const dist = 70 + (i % 3) * 32;
-        const sp = putTo(layer, star(col, 24), `left:${targetX}px;top:${targetY}px;margin-left:-12px;margin-top:-12px;z-index:9`);
-        sp.animate([
-          { transform: 'translate(0,0) scale(.3) rotate(0)', opacity: 1 },
-          { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(1.25) rotate(360deg)`, opacity: 0 }
-        ], { duration: 920, easing: 'cubic-bezier(.16,.88,.32,1)', fill: 'forwards' }).onfinish = () => sp.remove();
-      }
-    } else if(fwType === 1){
-      const count = 18;
-      for(let i = 0; i < count; i++){
-        const t = (i / count) * Math.PI * 2;
-        const hx = 16 * Math.pow(Math.sin(t), 3) * 5.2;
-        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * 5.2;
-        const hEl = putTo(layer, neonHeartSvg(34), `left:${targetX}px;top:${targetY}px;margin-left:-17px;margin-top:-17px;z-index:9`);
-        hEl.animate([
-          { transform: 'translate(0,0) scale(.2)', opacity: 1 },
-          { transform: `translate(${hx}px,${hy}px) scale(1.32)`, opacity: 1, offset: .62 },
-          { transform: `translate(${hx*1.12}px,${hy*1.12 + 18}px) scale(.55)`, opacity: 0 }
-        ], { duration: 1020, easing: 'ease-out', fill: 'forwards' }).onfinish = () => hEl.remove();
-      }
-    } else if(fwType === 2){
-      const count = 18;
-      for(let i = 0; i < count; i++){
-        const ang = (i / count) * Math.PI * 2;
-        const dist = 82 + (i % 2) * 26;
-        const stEl = putTo(layer, neonStarSvg(36), `left:${targetX}px;top:${targetY}px;margin-left:-18px;margin-top:-18px;z-index:9`);
-        stEl.animate([
-          { transform: 'translate(0,0) scale(.25) rotate(0)', opacity: 1 },
-          { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(1.38) rotate(540deg)`, opacity: 1, offset: .6 },
-          { transform: `translate(${Math.cos(ang)*(dist+24)}px,${Math.sin(ang)*(dist+24) + 22}px) scale(.5) rotate(720deg)`, opacity: 0 }
-        ], { duration: 1040, easing: 'ease-out', fill: 'forwards' }).onfinish = () => stEl.remove();
-      }
-    } else {
-      const count = 12;
-      for(let i = 0; i < count; i++){
-        const ang = (i / count) * Math.PI * 2;
-        const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
-        const dist = 85 + (i % 3) * 22;
-        const pEl = putTo(layer, giantPetalSvg(col, 62), `left:${targetX}px;top:${targetY}px;margin-left:-31px;margin-top:-31px;z-index:9`);
-        pEl.animate([
-          { transform: 'translate(0,0) scale(.2) rotate(0deg)', opacity: 1 },
-          { transform: `translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(1.22) rotate(${(ang*180/Math.PI)+90}deg)`, opacity: 1, offset: .58 },
-          { transform: `translate(${Math.cos(ang)*(dist+28)}px,${Math.sin(ang)*(dist+28) + 34}px) scale(.65) rotate(${(ang*180/Math.PI)+210}deg)`, opacity: 0 }
-        ], { duration: 1120, easing: 'ease-out', fill: 'forwards' }).onfinish = () => pEl.remove();
-      }
-    }
-
-    if(seenFireworkTypes.size >= 4 && !whirlwindTriggered){
-      whirlwindTriggered = true;
-      setTimeout(() => {
-        if(!$('#thanksParty')?.classList.contains('on')) return;
-        triggerSurpriseWhirlwind(layer);
-        prepareNinjutsuTriggerStage();
-        const guide = $('#thanksGuidePill');
-        if(guide){
-          guide.textContent = '5体が集結！「忍術 発動💣」を押して変身しよう！';
-          guide.style.opacity = '1';
-        }
-      }, 420);
-    }
-  }, 260);
-}
-
-function triggerSurpriseWhirlwind(layer){
-  if(!layer) return;
-  SFX.whirlwind();
-
-  const total = 44;
-  for(let i = 0; i < total; i++){
-    const angleStart = (i / total) * Math.PI * 6;
-    const col = SEVEN_RAINBOW[i % SEVEN_RAINBOW.length];
-    const isPetal = i % 3 === 0;
-    const isHeart = i % 3 === 1;
-    const nodeHtml = isPetal ? giantPetalSvg(col, 48) : (isHeart ? neonHeartSvg(30) : neonStarSvg(32));
-    const el = putTo(layer, nodeHtml, `left:50%;top:58%;margin-left:-20px;margin-top:-20px;z-index:10`);
-    const rEnd = 130 + (i % 5) * 35;
-    const x1 = Math.cos(angleStart) * 45;
-    const y1 = -30 - i * 3;
-    const x2 = Math.cos(angleStart + 3.2) * rEnd;
-    const y2 = -150 - i * 5;
-    el.animate([
-      { transform: 'translate(0,0) scale(.2) rotate(0deg)', opacity: 0 },
-      { transform: `translate(${x1}px,${y1}px) scale(1.2) rotate(360deg)`, opacity: 1, offset: .38 },
-      { transform: `translate(${x2}px,${y2}px) scale(.75) rotate(900deg)`, opacity: 0 }
-    ], { duration: 1650, delay: i * 18, easing: 'cubic-bezier(.2,.85,.35,1)', fill: 'forwards' }).onfinish = () => el.remove();
-  }
-}
-
-function openThanksParty(){
-  closeParty();
-  const tp = $('#thanksParty');
-  const layer = $('#thanksFx');
-  const ninjasEl = $('#thanksNinjas');
-  const jpFinale = $('#thanksJpFinale');
-  const guide = $('#thanksGuidePill');
-  const mainStage = $('#thanksMainStage');
-  if(!tp || !layer || !mainStage) return;
-
-  layer.innerHTML = '';
-  allBalloonsPopped = false;
-  seenFireworkTypes = new Set();
-  whirlwindTriggered = false;
-  ninjutsuReadyPromptShown = false;
-  snowmanHenshinStarted = false;
-  clearHenshinTimers();
-
-  if(jpFinale){
-    jpFinale.textContent = SURPRISE_JP_TEXT;
-    jpFinale.classList.remove('show');
-  }
-  if(guide){
-    guide.classList.remove('firework-mode');
-    guide.textContent = '画面をタッチしてクナイで風船を割ろう！';
-    guide.style.opacity = '1';
-  }
-  if(ninjasEl){
-    ninjasEl.innerHTML = fourNinjasOnlyHtml(50);
-  }
-
-  const charSpans = buildSurpriseEnglishChars();
-  const balloons = renderSurpriseBalloons();
-  let nextCharIdx = 0;
-
-  const revealNextChars = (count) => {
-    for(let k = 0; k < count && nextCharIdx < charSpans.length; k++){
-      charSpans[nextCharIdx].classList.add('revealed');
-      nextCharIdx++;
-    }
-    if(nextCharIdx >= charSpans.length && jpFinale && !jpFinale.classList.contains('show')){
-      jpFinale.classList.add('show');
-      SFX.thanksFanfare();
-    }
-  };
-
-  const popOneBalloon = (b, tapX, tapY) => {
-    if(!b || b.dataset.popped === '1') return;
-    b.dataset.popped = '1';
-    const bColor = b.dataset.color || '#38bdf8';
-    const rect = b.getBoundingClientRect();
-    const stageRect = mainStage.getBoundingClientRect();
-    const bx = rect.left - stageRect.left + rect.width / 2;
-    const by = rect.top - stageRect.top + rect.height / 2;
-
-    SFX.kunai();
-    const kunai = putTo(layer, kunaiSvg(40), `left:${tapX}px;top:${tapY}px;margin-left:-20px;margin-top:-20px;z-index:11`);
-    kunai.animate([
-      { left: `${tapX}px`, top: `${tapY}px`, transform: 'rotate(-20deg) scale(1.1)', opacity: 1 },
-      { left: `${bx}px`, top: `${by}px`, transform: 'rotate(340deg) scale(.95)', opacity: 1 }
-    ], { duration: 170, easing: 'ease-out', fill: 'forwards' }).onfinish = () => kunai.remove();
-
-    setTimeout(() => {
-      SFX.balloonPop();
-      b.remove();
-
-      for(let i = 0; i < 10; i++){
-        const ang = (i / 10) * Math.PI * 2;
-        const sp = putTo(layer, star(i % 2 ? bColor : '#ffffff', 22), `left:${bx}px;top:${by}px;margin-left:-11px;margin-top:-11px;z-index:10`);
-        sp.animate([
-          { transform: 'translate(0,0) scale(.3)', opacity: 1 },
-          { transform: `translate(${Math.cos(ang)*68}px,${Math.sin(ang)*68}px) scale(1.2) rotate(360deg)`, opacity: 0 }
-        ], { duration: 540, fill: 'forwards' }).onfinish = () => sp.remove();
-      }
-
-      const remaining = balloons.filter(x => x.dataset.popped !== '1');
-      if(remaining.length === 0){
-        revealNextChars(charSpans.length - nextCharIdx);
-        allBalloonsPopped = true;
-        if(guide){
-          guide.classList.add('firework-mode');
-          guide.textContent = '空をタッチして4種類の花火を打ち上げよう！';
-        }
-      } else {
-        const charsPerBalloon = Math.max(1, Math.ceil((charSpans.length - nextCharIdx) / (remaining.length + 1)));
-        revealNextChars(charsPerBalloon);
-      }
-    }, 155);
-  };
-
-  mainStage.onpointerdown = e => {
-    if(e.target.closest('#ninjutsuActivateBtn') || e.target.closest('.snow-pos')) return;
-    unlockAudio(false);
-    const rect = mainStage.getBoundingClientRect();
-    const tapX = e.clientX - rect.left;
-    const tapY = e.clientY - rect.top;
-
-    if(!allBalloonsPopped){
-      const unpopped = balloons.filter(b => b.dataset.popped !== '1');
-      if(unpopped.length > 0){
-        let nearest = unpopped[0];
-        let bestDist = Infinity;
-        unpopped.forEach(b => {
-          const br = b.getBoundingClientRect();
-          const cx = br.left - rect.left + br.width / 2;
-          const cy = br.top - rect.top + br.height / 2;
-          const dist = Math.hypot(cx - tapX, cy - tapY);
-          if(dist < bestDist){
-            bestDist = dist;
-            nearest = b;
-          }
-        });
-        popOneBalloon(nearest, tapX, tapY);
-        return;
-      }
-    }
-
-    launchSurpriseFirework(layer, tapX, tapY);
-  };
-
-  tp.classList.add('on');
-  updateReactionDockVisibility();
-  startBgm('thanks');
-  showScreenshotRoll();
-}
-
-const st = t => {
-  const el = $('#st');
-  if(el && HOST) el.textContent = t;
-};
-
+const st = t => { const e = $('#st'); if(e) e.textContent = t; };
 let seq = 0, cg = 0, thanksSeq = 0, first = true;
-let shownSeq = -1, shownCg = 0, shownThanksSeq = 0, shownNinjutsuSeq = 0;
-
-function normalizeState(raw){
-  const obj = (raw && typeof raw === 'object') ? raw : {};
-  const drawnIds = Array.isArray(obj.drawn) ? obj.drawn.filter(id => B.some(b => b.id === id)) : [];
-  const normPrizes = Array.isArray(obj.prizes)
-    ? obj.prizes
-        .filter(p => p && typeof p.name === 'string' && p.name.trim())
-        .map(p => ({ name: p.name.trim().slice(0, 40), qty: Math.max(0, Math.min(999, Math.floor(Number(p.qty) || 0))) }))
-    : [];
-  const normLogs = Array.isArray(obj.bingoLogs)
-    ? obj.bingoLogs
-        .filter(l => l && typeof l.time === 'string')
-        .slice(-100)
-        .map(l => ({
-          nth: Math.max(1, Math.floor(Number(l.nth) || 1)),
-          time: String(l.time).slice(0, 32),
-          prize: typeof l.prize === 'string' ? l.prize.slice(0, 40) : ''
-        }))
-    : [];
-  const rawRx = (obj.reactions && typeof obj.reactions === 'object') ? obj.reactions : {};
-  const normReactions = {
-    s0: Math.max(0, Math.floor(Number(rawRx.s0) || 0)),
-    s1: Math.max(0, Math.floor(Number(rawRx.s1) || 0)),
-    s2: Math.max(0, Math.floor(Number(rawRx.s2) || 0))
-  };
-  const rawCheer = (obj.partyCheer && typeof obj.partyCheer === 'object') ? obj.partyCheer : {};
-  const normCheer = {
-    coin: Math.max(0, Math.floor(Number(rawCheer.coin) || 0)),
-    medal: Math.max(0, Math.floor(Number(rawCheer.medal) || 0)),
-    trophy: Math.max(0, Math.floor(Number(rawCheer.trophy) || 0))
-  };
-  const rawPresence = (obj.presence && typeof obj.presence === 'object') ? obj.presence : {};
-  const normPresence = {};
-  const now = Date.now();
-  for(const [cid, ts] of Object.entries(rawPresence)){
-    const numTs = Number(ts);
-    if(typeof cid === 'string' && cid.length <= 36 && Number.isFinite(numTs) && (now - numTs) <= PRESENCE_ACTIVE_MS * 2){
-      normPresence[cid] = numTs;
-    }
-  }
-  const rawReach = (obj.reach && typeof obj.reach === 'object') ? obj.reach : {};
-  const normReach = {};
-  for(const [cid, entry] of Object.entries(rawReach)){
-    if(!entry || typeof entry !== 'object') continue;
-    const numTs = Number(entry.ts) || 0;
-    if(entry.reach && (now - numTs) <= PRESENCE_ACTIVE_MS * 2){
-      normReach[cid] = { reach: true, ts: numTs };
-    }
-  }
-
-  const rawThanks = (obj.thanks && typeof obj.thanks === 'object') ? obj.thanks : {};
-  const normThanks = {
-    unlocked: !!rawThanks.unlocked,
-    seq: Math.max(0, Math.floor(Number(rawThanks.seq) || 0)),
-    ninjutsuSeq: Math.max(0, Math.floor(Number(rawThanks.ninjutsuSeq) || 0))
-  };
-
-  const normDragonHp = Number.isFinite(Number(obj.dragonHp))
-    ? Math.max(0, Math.min(DRAGON_MAX_HP, Math.floor(Number(obj.dragonHp))))
-    : DRAGON_MAX_HP;
-
-  return {
-    drawn: drawnIds,
-    seq: Math.max(0, Math.floor(Number(obj.seq) || 0)),
-    ball: typeof obj.ball === 'string' ? obj.ball : (drawnIds[drawnIds.length - 1] || null),
-    anim: typeof obj.anim === 'string' ? obj.anim : null,
-    cg: Math.max(0, Math.floor(Number(obj.cg) || 0)),
-    prizes: normPrizes,
-    prizeInitialTotal: Math.max(0, Math.floor(Number(obj.prizeInitialTotal) || 0)),
-    bingoLogs: normLogs,
-    allowEarlyThanks: !!obj.allowEarlyThanks,
-    manualMode: !!obj.manualMode,
-    dragonHp: normDragonHp,
-    thanks: normThanks,
-    reactions: normReactions,
-    partyCheer: normCheer,
-    presence: normPresence,
-    reach: normReach
-  };
-}
-
-function buildStateSnapshot(overrides = {}){
-  const mergedPresence = { ...presenceMap, [myClientId]: Date.now() };
-  const mergedReach = { ...reachMap };
-  if(isMyReach){
-    mergedReach[myClientId] = { reach: true, ts: Date.now() };
-  } else {
-    delete mergedReach[myClientId];
-  }
-  return normalizeState({
-    drawn: drawn.map(x => x.id),
-    seq,
-    ball: drawn.length ? drawn[drawn.length - 1].id : null,
-    anim: null,
-    cg,
-    prizes,
-    prizeInitialTotal,
-    bingoLogs,
-    allowEarlyThanks,
-    manualMode,
-    dragonHp,
-    thanks: { unlocked: thanksUnlockedByHost, seq: thanksSeq, ninjutsuSeq: ninjutsuTriggerSeq },
-    reactions,
-    partyCheer,
-    presence: mergedPresence,
-    reach: mergedReach,
-    ...overrides
-  });
-}
 
 function getLocalStorageKey(){
   return 'NINJA_BINGO_STATE_' + APPWRITE_CFG.roomId;
-}
-
-function saveLocalState(state){
-  try{
-    localStorage.setItem(getLocalStorageKey(), JSON.stringify(state));
-  }catch(_){}
 }
 
 function loadLocalState(){
@@ -4399,312 +4430,280 @@ function loadLocalState(){
   }
 }
 
-async function restore(s){
-  const prevHp = dragonHp;
-  drawn = s.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
-  seq = s.seq;
-  cg = s.cg;
-  prizes = s.prizes;
-  prizeInitialTotal = s.prizeInitialTotal || Math.max(prizeInitialTotal, getPrizeTotalQty());
-  bingoLogs = s.bingoLogs;
-  allowEarlyThanks = s.allowEarlyThanks;
-
-  if(typeof s.manualMode === 'boolean' && s.manualMode !== manualMode && !manualParam){
-    manualMode = s.manualMode;
-    window.__MANUAL_MODE = manualMode;
-    document.body.classList.toggle('manual-mode', manualMode);
-    const m1 = $('#manualModeToggle');
-    const m2 = $('#viewerManualModeToggle');
-    if(m1) m1.checked = manualMode;
-    if(m2) m2.checked = manualMode;
-  }
-
-  const nextHp = typeof s.dragonHp === 'number' ? s.dragonHp : DRAGON_MAX_HP;
-  const dmgDiff = (!first && prevHp > nextHp) ? (prevHp - nextHp) : 0;
-  const justBecameAlly = (!first && prevHp > 0 && nextHp <= 0);
-  dragonHp = nextHp;
-  dragonAlly = nextHp <= 0;
-  updateDragonHud(dmgDiff);
-
-  thanksUnlockedByHost = !!s.thanks.unlocked;
-  thanksSeq = s.thanks.seq;
-  ninjutsuTriggerSeq = s.thanks.ninjutsuSeq || 0;
-
-  if(s.presence && typeof s.presence === 'object'){
-    presenceMap = { ...presenceMap, ...s.presence, [myClientId]: Date.now() };
-  }
-  if(s.reach && typeof s.reach === 'object'){
-    reachMap = { ...s.reach };
-    if(isMyReach){
-      reachMap[myClientId] = { reach: true, ts: Date.now() };
-    } else {
-      delete reachMap[myClientId];
-    }
-  }
-
-  const earlyToggle = $('#allowEarlyThanksToggle');
-  if(earlyToggle) earlyToggle.checked = allowEarlyThanks;
-  renderPrizeList();
-  renderBingoLogList();
-
-  if(seq !== pickedReactionForSeq){
-    pickedReactionForSeq = -1;
-  }
-  applyReactionsDelta(s.reactions);
-
-  if(s.partyCheer){
-    applyPartyCheerDelta(s.partyCheer);
-  }
-
-  if(!s.drawn.length){
-    closeParty();
-    closeThanksParty();
-    shownSeq = seq;
-    shownCg = cg;
-    shownThanksSeq = thanksSeq;
-    shownNinjutsuSeq = ninjutsuTriggerSeq;
-    first = false;
-    card.style.display = 'none';
-    idle.style.display = 'flex';
-    clearStageFx();
-    render();
-    return;
-  }
-
-  const b = B.find(x => x.id === s.ball) || drawn[drawn.length - 1];
-  const isNewDraw = !first && s.seq > shownSeq && !HOST;
-  const isNewBingo = !first && s.cg > shownCg && !HOST;
-  const isNewThanks = !first && s.thanks.seq > shownThanksSeq && !HOST;
-  const isNewNinjutsu = !first && ninjutsuTriggerSeq > shownNinjutsuSeq && !HOST;
-
-  shownSeq = s.seq;
-  shownCg = s.cg;
-  shownThanksSeq = s.thanks.seq;
-  shownNinjutsuSeq = ninjutsuTriggerSeq;
-  first = false;
-
-  if(isNewDraw){
-    closeParty();
-    closeThanksParty();
-    const noAnim = isNoAnimActive();
-    idle.style.display = 'none';
-    card.style.display = 'none';
-    clearStageFx();
-    drawInProgress = true;
-    updateReactionDockVisibility();
-    if(!noAnim){
-      const rawAnim = String(s.anim || '');
-      const parts = rawAnim.split(':');
-      const introObj = parts.length === 2 ? (INTRO_PATTERNS.find(x => x.id === parts[0]) || pickNextIntro()) : pickNextIntro();
-      const patId = parts.length === 2 ? parts[1] : rawAnim;
-      const pat = PATTERN_BY_ID[patId] || pickUniquePatternForColor(b.k);
-      try{
-        await introObj.run(b);
-        await pat.run(b);
-      }catch(_){}
-      clearStageFx();
-    }
-    drawInProgress = false;
-    if(justBecameAlly){
-      await triggerDragonAllyCelebration(noAnim);
-    }
-    reveal(b, noAnim);
-  } else {
-    if(justBecameAlly){
-      await triggerDragonAllyCelebration(isNoAnimActive());
-    }
-    if(b){
-      idle.style.display = 'none';
-      reveal(b, true);
-    }
-  }
-
-  if(isNewThanks){
-    openThanksParty();
-  } else if(isNewBingo){
-    pickedPartyKindForCg = '';
-    const lastLog = bingoLogs[bingoLogs.length - 1];
-    openParty(s.cg, lastLog ? lastLog.prize : '', 0);
-  }
-
-  if(isNewNinjutsu && $('#thanksParty')?.classList.contains('on')){
-    startSnowmanHenshinSequence();
-  }
-
-  render();
+function saveLocalState(s){
+  try{
+    localStorage.setItem(getLocalStorageKey(), JSON.stringify(normalizeState(s)));
+  }catch(_){}
 }
 
-function getCollectionOrTableId(){
-  return APPWRITE_CFG.tableId || APPWRITE_CFG.collectionId;
+function normalizeState(raw){
+  const s = (raw && typeof raw === 'object') ? raw : {};
+  const drawnArr = Array.isArray(s.drawn) ? s.drawn.filter(id => B.some(b => b.id === id)) : [];
+  const prizesArr = Array.isArray(s.prizes)
+    ? s.prizes.map(p => ({
+        name: String(p?.name || '').trim().slice(0, 40),
+        qty: Math.max(0, Math.min(999, Number(p?.qty) || 0))
+      })).filter(p => p.name)
+    : [];
+  const logsArr = Array.isArray(s.bingoLogs)
+    ? s.bingoLogs.map(l => ({
+        nth: Math.max(1, Number(l?.nth) || 1),
+        time: String(l?.time || ''),
+        prize: String(l?.prize || '')
+      }))
+    : [];
+  const rObj = (s.reactions && typeof s.reactions === 'object') ? s.reactions : {};
+  const pObj = (s.presence && typeof s.presence === 'object') ? s.presence : {};
+  const reachObj = (s.reaches && typeof s.reaches === 'object') ? s.reaches : {};
+  const pcObj = (s.partyCheer && typeof s.partyCheer === 'object') ? s.partyCheer : {};
+  const thObj = (s.thanks && typeof s.thanks === 'object') ? s.thanks : {};
+  const rawHp = (s.dragonHp === undefined || s.dragonHp === null) ? DRAGON_MAX_HP : Number(s.dragonHp);
+  const safeHp = Number.isFinite(rawHp) ? Math.max(0, Math.min(DRAGON_MAX_HP, rawHp)) : DRAGON_MAX_HP;
+
+  return {
+    drawn: drawnArr,
+    seq: Math.max(0, Number(s.seq) || 0),
+    ball: s.ball || null,
+    anim: s.anim || null,
+    cg: Math.max(0, Number(s.cg) || 0),
+    prizes: prizesArr,
+    prizeInitialTotal: Math.max(0, Number(s.prizeInitialTotal) || 0),
+    bingoLogs: logsArr,
+    allowEarlyThanks: Boolean(s.allowEarlyThanks),
+    manualMode: Boolean(s.manualMode),
+    dragonHp: safeHp,
+    thanks: {
+      unlocked: Boolean(thObj.unlocked),
+      seq: Math.max(0, Number(thObj.seq) || 0),
+      ninjutsuSeq: Math.max(0, Number(thObj.ninjutsuSeq) || 0)
+    },
+    reactions: {
+      s0: Math.max(0, Number(rObj.s0) || 0),
+      s1: Math.max(0, Number(rObj.s1) || 0),
+      s2: Math.max(0, Number(rObj.s2) || 0)
+    },
+    partyCheer: {
+      coin: Math.max(0, Number(pcObj.coin) || 0),
+      medal: Math.max(0, Number(pcObj.medal) || 0),
+      trophy: Math.max(0, Number(pcObj.trophy) || 0)
+    },
+    presence: pObj,
+    reaches: reachObj
+  };
+}
+
+function buildStateSnapshot(overrides = {}){
+  const now = Date.now();
+  const prunedPresence = {};
+  for(const [cid, ts] of Object.entries(presenceMap || {})){
+    if(cid && now - Number(ts || 0) <= PRESENCE_ACTIVE_MS){
+      prunedPresence[cid] = Number(ts);
+    }
+  }
+  prunedPresence[myClientId] = now;
+  presenceMap = prunedPresence;
+
+  const prunedReaches = {};
+  for(const [cid, info] of Object.entries(reachMap || {})){
+    if(!cid || !info) continue;
+    const active = typeof info === 'object' ? !!info.r : !!info;
+    const ts = typeof info === 'object' ? Number(info.ts || 0) : now;
+    if(active && (now - ts <= PRESENCE_ACTIVE_MS * 3)){
+      prunedReaches[cid] = { r: 1, ts };
+    }
+  }
+  if(isMyReach){
+    prunedReaches[myClientId] = { r: 1, ts: now };
+  } else {
+    delete prunedReaches[myClientId];
+  }
+  reachMap = prunedReaches;
+
+  return normalizeState({
+    drawn: drawn.map(x => x.id),
+    seq,
+    ball: drawn.at(-1)?.id || null,
+    anim: null,
+    cg,
+    prizes,
+    prizeInitialTotal,
+    bingoLogs,
+    allowEarlyThanks,
+    manualMode,
+    dragonHp,
+    thanks: {
+      unlocked: thanksUnlockedByHost,
+      seq: thanksSeq,
+      ninjutsuSeq: ninjutsuTriggerSeq
+    },
+    reactions,
+    partyCheer,
+    presence: prunedPresence,
+    reaches: prunedReaches,
+    ...overrides
+  });
+}
+
+function hasDatabaseConfig(){
+  return !!(
+    APPWRITE_CFG &&
+    APPWRITE_CFG.endpoint &&
+    APPWRITE_CFG.projectId &&
+    APPWRITE_CFG.databaseId &&
+    APPWRITE_CFG.collectionId &&
+    APPWRITE_CFG.roomId
+  );
 }
 
 async function readRoomRow(){
-  const dbId = APPWRITE_CFG.databaseId;
-  const targetId = getCollectionOrTableId();
-  const rowId = APPWRITE_CFG.roomId;
+  if(!store || !hasDatabaseConfig()) return null;
   try{
-    if(useTables){
-      return await store.getRow({ databaseId: dbId, tableId: targetId, rowId });
-    }
-    return await store.getDocument(dbId, targetId, rowId);
+    const doc = useTables
+      ? await store.getRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.collectionId, rowId: APPWRITE_CFG.roomId })
+      : await store.getDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, APPWRITE_CFG.roomId);
+    hasRow = true;
+    consecutiveSyncErrors = 0;
+    syncRetryDelay = 1500;
+    if(!manualMode) setViewerSyncBadge('ok', '同期OK');
+    return doc;
   }catch(e){
-    if(e?.code === 404) return null;
+    const msg = String(e?.message || '');
+    if(e?.code === 404 || msg.includes('not be found')){
+      hasRow = false;
+      consecutiveSyncErrors = 0;
+      if(!manualMode) setViewerSyncBadge('ok', '待機中');
+      return null;
+    }
+    consecutiveSyncErrors++;
+    if(!manualMode){
+      setViewerSyncBadge('err', '通信エラー・再試行中');
+    }
     throw e;
   }
 }
 
-function parseRemoteRow(row){
-  if(!row || typeof row.data !== 'string') return null;
-  try{
-    return normalizeState(JSON.parse(row.data));
-  }catch(_){
-    return null;
-  }
-}
-
-function mergeWithRemote(localState, remoteState){
-  if(!remoteState) return localState;
-  const now = Date.now();
-  const mergedPresence = {};
-  for(const [cid, ts] of Object.entries({ ...remoteState.presence, ...localState.presence })){
-    if((now - Number(ts)) <= PRESENCE_ACTIVE_MS * 2){
-      mergedPresence[cid] = Number(ts);
-    }
-  }
-  mergedPresence[myClientId] = now;
-
-  const mergedReach = {};
-  for(const [cid, entry] of Object.entries({ ...remoteState.reach, ...localState.reach })){
-    if(entry && entry.reach && (now - Number(entry.ts || 0)) <= PRESENCE_ACTIVE_MS * 2){
-      mergedReach[cid] = { reach: true, ts: Number(entry.ts || now) };
-    }
-  }
-  if(isMyReach){
-    mergedReach[myClientId] = { reach: true, ts: now };
-  } else {
-    delete mergedReach[myClientId];
-  }
-
-  const sameDrawSeq = localState.seq === remoteState.seq;
-  const mergedReactions = sameDrawSeq ? {
-    s0: Math.max(localState.reactions.s0, remoteState.reactions.s0) + pendingReactionDelta.s0,
-    s1: Math.max(localState.reactions.s1, remoteState.reactions.s1) + pendingReactionDelta.s1,
-    s2: Math.max(localState.reactions.s2, remoteState.reactions.s2) + pendingReactionDelta.s2
-  } : { ...remoteState.reactions };
-
-  const sameCg = localState.cg === remoteState.cg;
-  const mergedCheer = sameCg ? {
-    coin: Math.max(localState.partyCheer.coin, remoteState.partyCheer.coin),
-    medal: Math.max(localState.partyCheer.medal, remoteState.partyCheer.medal),
-    trophy: Math.max(localState.partyCheer.trophy, remoteState.partyCheer.trophy)
-  } : { ...remoteState.partyCheer };
-
-  if(HOST && isHostAuthenticated()){
-    return normalizeState({
-      ...localState,
-      reactions: mergedReactions,
-      partyCheer: mergedCheer,
-      presence: mergedPresence,
-      reach: mergedReach
-    });
-  }
-
-  if(manualMode){
-    return normalizeState({
-      ...localState,
-      reactions: mergedReactions,
-      partyCheer: mergedCheer,
-      presence: mergedPresence,
-      reach: mergedReach
-    });
-  }
-
-  return normalizeState({
-    ...remoteState,
-    reactions: mergedReactions,
-    partyCheer: mergedCheer,
-    presence: mergedPresence,
-    reach: mergedReach
-  });
-}
-
-async function writeRoomState(state, force = false){
-  const normalized = normalizeState(state);
-  saveLocalState(normalized);
-
-  if(!store) return true;
-  if(HOST && !isHostAuthenticated() && !manualMode) return false;
+async function writeRoomState(s, mergeLatest = true){
+  const normalizedInput = normalizeState(s);
+  saveLocalState(normalizedInput);
+  if(!store || !hasDatabaseConfig()) return true;
 
   if(syncWriteLock){
-    pendingWritePayload = { state: normalized, force };
+    pendingWritePayload = { s: normalizedInput, mergeLatest };
     return true;
   }
+
   syncWriteLock = true;
   try{
-    let finalToSend = normalized;
-    if(hasRow){
+    let finalState = normalizedInput;
+    if(mergeLatest){
       try{
-        const latestRow = await readRoomRow();
-        if(latestRow && latestRow.data){
-          hasRow = true;
-          const remoteParsed = parseRemoteRow(latestRow);
-          finalToSend = mergeWithRemote(normalized, remoteParsed);
-          if(pendingReactionDelta.s0 || pendingReactionDelta.s1 || pendingReactionDelta.s2){
-            pendingReactionDelta = { s0: 0, s1: 0, s2: 0 };
+        const latestDoc = await readRoomRow();
+        if(latestDoc && latestDoc.data){
+          const remote = normalizeState(JSON.parse(latestDoc.data));
+          const now = Date.now();
+          const mergedPresence = {};
+          for(const [cid, ts] of Object.entries({ ...remote.presence, ...normalizedInput.presence })){
+            if(cid && now - Number(ts || 0) <= PRESENCE_ACTIVE_MS){
+              mergedPresence[cid] = Number(ts);
+            }
+          }
+          mergedPresence[myClientId] = now;
+
+          const mergedReaches = {};
+          for(const [cid, info] of Object.entries({ ...remote.reaches, ...normalizedInput.reaches })){
+            if(!cid || !info) continue;
+            const active = typeof info === 'object' ? !!info.r : !!info;
+            const ts = typeof info === 'object' ? Number(info.ts || 0) : now;
+            if(active && (now - ts <= PRESENCE_ACTIVE_MS * 3)){
+              mergedReaches[cid] = { r: 1, ts };
+            }
+          }
+          if(isMyReach){
+            mergedReaches[myClientId] = { r: 1, ts: now };
+          } else {
+            delete mergedReaches[myClientId];
+          }
+
+          if(!isHostAuthenticated() && !manualMode){
+            const sameSeq = remote.seq === normalizedInput.seq;
+            const sameCg = remote.cg === normalizedInput.cg;
+            finalState = normalizeState({
+              ...remote,
+              reactions: sameSeq ? {
+                s0: Math.max(remote.reactions.s0, normalizedInput.reactions.s0),
+                s1: Math.max(remote.reactions.s1, normalizedInput.reactions.s1),
+                s2: Math.max(remote.reactions.s2, normalizedInput.reactions.s2)
+              } : remote.reactions,
+              partyCheer: sameCg ? {
+                coin: Math.max(remote.partyCheer.coin, normalizedInput.partyCheer.coin),
+                medal: Math.max(remote.partyCheer.medal, normalizedInput.partyCheer.medal),
+                trophy: Math.max(remote.partyCheer.trophy, normalizedInput.partyCheer.trophy)
+              } : remote.partyCheer,
+              presence: mergedPresence,
+              reaches: mergedReaches
+            });
+          } else {
+            finalState = normalizeState({
+              ...normalizedInput,
+              reactions: normalizedInput.seq > remote.seq ? normalizedInput.reactions : {
+                s0: Math.max(remote.reactions.s0, normalizedInput.reactions.s0),
+                s1: Math.max(remote.reactions.s1, normalizedInput.reactions.s1),
+                s2: Math.max(remote.reactions.s2, normalizedInput.reactions.s2)
+              },
+              partyCheer: normalizedInput.cg > remote.cg ? normalizedInput.partyCheer : {
+                coin: Math.max(remote.partyCheer.coin, normalizedInput.partyCheer.coin),
+                medal: Math.max(remote.partyCheer.medal, normalizedInput.partyCheer.medal),
+                trophy: Math.max(remote.partyCheer.trophy, normalizedInput.partyCheer.trophy)
+              },
+              presence: mergedPresence,
+              reaches: mergedReaches
+            });
           }
         }
-      }catch(_){
-        // 読み取り失敗時は手元の状態で書き込みを試みる
-      }
+      }catch(_){}
     }
 
-    const raw = JSON.stringify(finalToSend);
-    if(!force && raw === lastPayloadRaw) return true;
-
-    const dbId = APPWRITE_CFG.databaseId;
-    const targetId = getCollectionOrTableId();
-    const rowId = APPWRITE_CFG.roomId;
-
-    if(useTables){
-      if(hasRow){
-        await store.updateRow({ databaseId: dbId, tableId: targetId, rowId, data: { data: raw } });
-      } else {
-        try{
-          await store.createRow({ databaseId: dbId, tableId: targetId, rowId, data: { data: raw } });
-        }catch(err){
-          if(err?.code === 409) await store.updateRow({ databaseId: dbId, tableId: targetId, rowId, data: { data: raw } });
-          else throw err;
-        }
-        hasRow = true;
-      }
+    const payload = JSON.stringify(finalState);
+    if(hasRow && payload === lastPayloadRaw){
+      return true;
+    }
+    const body = { data: payload };
+    let resDoc = null;
+    if(hasRow){
+      resDoc = useTables
+        ? await store.updateRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.collectionId, rowId: APPWRITE_CFG.roomId, data: body })
+        : await store.updateDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, APPWRITE_CFG.roomId, body);
     } else {
-      if(hasRow){
-        await store.updateDocument(dbId, targetId, rowId, { data: raw });
-      } else {
-        try{
-          await store.createDocument(dbId, targetId, rowId, { data: raw });
-        }catch(err){
-          if(err?.code === 409) await store.updateDocument(dbId, targetId, rowId, { data: { data: raw } });
-          else throw err;
-        }
-        hasRow = true;
+      try{
+        resDoc = useTables
+          ? await store.createRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.collectionId, rowId: APPWRITE_CFG.roomId, data: body })
+          : await store.createDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, APPWRITE_CFG.roomId, body);
+      }catch(createErr){
+        resDoc = useTables
+          ? await store.updateRow({ databaseId: APPWRITE_CFG.databaseId, tableId: APPWRITE_CFG.collectionId, rowId: APPWRITE_CFG.roomId, data: body })
+          : await store.updateDocument(APPWRITE_CFG.databaseId, APPWRITE_CFG.collectionId, APPWRITE_CFG.roomId, body);
       }
+      hasRow = true;
     }
-    lastPayloadRaw = raw;
+
+    lastPayloadRaw = payload;
+    if(resDoc && resDoc.$updatedAt) lastUpdatedAt = resDoc.$updatedAt;
+    presenceMap = finalState.presence;
+    reachMap = finalState.reaches;
+    reactions = finalState.reactions;
+    partyCheer = finalState.partyCheer;
+    updatePresenceAndReachCounters();
+    saveLocalState(finalState);
     consecutiveSyncErrors = 0;
-    syncRetryDelay = 1500;
-    if(!HOST && !manualMode){
-      setViewerSyncBadge('ok', '同期OK');
-    }
-    if(HOST) st(manualMode ? 'マニュアル' : '運営');
+    if(!manualMode) setViewerSyncBadge('ok', '同期OK');
     return true;
   }catch(e){
-    consecutiveSyncErrors++;
-    if(HOST){
-      st('保存失敗');
-      window.__showErr('保存失敗: ' + (e?.message || e?.code || '権限または通信エラー'));
+    const msg = String(e?.message || e || '');
+    if(HOST && isHostAuthenticated()){
+      st('同期エラー');
+      if(window.__showErr) window.__showErr('DB書き込みエラー: ' + msg);
     } else if(!manualMode){
-      setViewerSyncBadge('warn', '再同期中…');
+      setViewerSyncBadge('err', '通信エラー');
     }
     return false;
   }finally{
@@ -4712,133 +4711,230 @@ async function writeRoomState(state, force = false){
     if(pendingWritePayload){
       const next = pendingWritePayload;
       pendingWritePayload = null;
-      writeRoomState(next.state, next.force).catch(()=>{});
+      writeRoomState(next.s, next.mergeLatest);
     }
   }
 }
 
 async function sendPresenceHeartbeat(force = false){
-  if(!store) return;
-  if(HOST && !isHostAuthenticated() && !manualMode) return;
+  if(!store || !hasDatabaseConfig()) return;
   const now = Date.now();
-  if(!force && (now - lastHeartbeatSentAt) < 42000) return;
-  if(heartbeatInFlight || syncWriteLock) return;
+  if(!force && now - lastHeartbeatSentAt < 25000) return;
+  if(heartbeatInFlight) return;
   heartbeatInFlight = true;
   lastHeartbeatSentAt = now;
   try{
-    presenceMap[myClientId] = now;
-    updatePresenceCounterUi();
+    if(!hasRow && !isHostAuthenticated() && !manualMode){
+      presenceMap[myClientId] = now;
+      updatePresenceAndReachCounters();
+      return;
+    }
     await writeRoomState(buildStateSnapshot(), true);
   }finally{
     heartbeatInFlight = false;
   }
 }
 
-async function flushReactionBatch(){
+async function flushReactionDelta(){
   clearTimeout(reactionFlushTimer);
   reactionFlushTimer = null;
-  if(!pendingReactionDelta.s0 && !pendingReactionDelta.s1 && !pendingReactionDelta.s2) return;
-  const nextRx = {
-    s0: reactions.s0,
-    s1: reactions.s1,
-    s2: reactions.s2
+  const d0 = pendingReactionDelta.s0;
+  const d1 = pendingReactionDelta.s1;
+  const d2 = pendingReactionDelta.s2;
+  pendingReactionDelta = { s0: 0, s1: 0, s2: 0 };
+  if(d0 <= 0 && d1 <= 0 && d2 <= 0) return;
+
+  const nextR = {
+    s0: Math.max(0, Number(reactions.s0) || 0) + d0,
+    s1: Math.max(0, Number(reactions.s1) || 0) + d1,
+    s2: Math.max(0, Number(reactions.s2) || 0) + d2
   };
-  await writeRoomState(buildStateSnapshot({ reactions: nextRx }), true);
+  reactions = nextR;
+  lastRenderedReactions = { ...nextR };
+  await writeRoomState(buildStateSnapshot({ reactions: nextR }), true);
 }
 
 async function sendReaction(typeIdx){
-  if(typeIdx < 0 || typeIdx > 2) return;
+  if(HOST) return;
+  if(!drawInProgress && drawn.length === 0) return;
   if(pickedReactionForSeq === seq) return;
   pickedReactionForSeq = seq;
 
   await unlockAudio(false);
   if(typeIdx === 0) playTone(880, 'sine', 0.14, 0, 0.16, 1174.66);
-  else if(typeIdx === 1) playTone(659.25, 'triangle', 0.14, 0, 0.16, 987.77);
-  else playTone(523.25, 'triangle', 0.14, 0, 0.16, 783.99);
+  else if(typeIdx === 1) playTone(783.99, 'triangle', 0.14, 0, 0.16, 1046.5);
+  else SFX.cheer();
 
   spawnReactionBurst(typeIdx, 2);
 
-  const key = 's' + typeIdx;
-  pendingReactionDelta[key] = (pendingReactionDelta[key] || 0) + 1;
-  reactions = {
-    ...reactions,
-    [key]: (reactions[key] || 0) + 1
-  };
-  lastRenderedReactions = { ...reactions };
+  if(typeIdx === 0) pendingReactionDelta.s0 += 1;
+  else if(typeIdx === 1) pendingReactionDelta.s1 += 1;
+  else pendingReactionDelta.s2 += 1;
 
   if(!reactionFlushTimer){
-    reactionFlushTimer = setTimeout(flushReactionBatch, 650);
+    reactionFlushTimer = setTimeout(flushReactionDelta, 550);
   }
 }
 
-async function flushReachBatch(){
+async function flushReachState(){
   clearTimeout(reachFlushTimer);
   reachFlushTimer = null;
   if(pendingReachUpdate === null) return;
-  const targetVal = pendingReachUpdate;
   pendingReachUpdate = null;
-  const nextReach = { ...reachMap };
-  if(targetVal){
-    nextReach[myClientId] = { reach: true, ts: Date.now() };
-  } else {
-    delete nextReach[myClientId];
-  }
-  await writeRoomState(buildStateSnapshot({ reach: nextReach }), true);
+  await writeRoomState(buildStateSnapshot(), true);
 }
 
-async function toggleReach(){
-  isMyReach = !isMyReach;
-  updateReachButtonUi();
+async function toggleViewerReach(){
+  if(HOST) return;
   await unlockAudio(false);
+  isMyReach = !isMyReach;
   if(isMyReach){
     SFX.cheer();
     spawnReachBurst();
-    reachMap[myClientId] = { reach: true, ts: Date.now() };
   } else {
-    playTone(440, 'sine', 0.1, 0, 0.12, 330);
-    delete reachMap[myClientId];
+    playTone(420, 'sine', 0.1, 0, 0.12, 320);
   }
-  updatePresenceCounterUi();
+  updatePresenceAndReachCounters();
   pendingReachUpdate = isMyReach;
   if(!reachFlushTimer){
-    reachFlushTimer = setTimeout(flushReachBatch, 500);
+    reachFlushTimer = setTimeout(flushReachState, 450);
   }
+}
+
+async function restore(s){
+  const norm = normalizeState(s);
+  const prevHp = dragonHp;
+  const hpDrop = Math.max(0, prevHp - norm.dragonHp);
+  const justBecameAlly = !first && prevHp > 0 && norm.dragonHp <= 0;
+
+  if(norm.prizes.length) prizes = norm.prizes;
+  if(norm.prizeInitialTotal > 0) prizeInitialTotal = norm.prizeInitialTotal;
+  if(norm.bingoLogs.length || !norm.drawn.length) bingoLogs = norm.bingoLogs;
+  allowEarlyThanks = norm.allowEarlyThanks;
+  thanksUnlockedByHost = norm.thanks.unlocked;
+  dragonHp = norm.dragonHp;
+  dragonAlly = dragonHp <= 0;
+
+  if(norm.manualMode && !manualMode){
+    manualMode = true;
+    window.__MANUAL_MODE = true;
+    document.body.classList.add('manual-mode');
+    if($('#manualModeToggle')) $('#manualModeToggle').checked = true;
+    if($('#viewerManualModeToggle')) $('#viewerManualModeToggle').checked = true;
+  }
+
+  const earlyToggle = $('#allowEarlyThanksToggle');
+  if(earlyToggle) earlyToggle.checked = allowEarlyThanks;
+
+  presenceMap = norm.presence || {};
+  reachMap = norm.reaches || {};
+  if(reachMap[myClientId] && reachMap[myClientId].r){
+    isMyReach = true;
+  }
+  updatePresenceAndReachCounters();
+
+  if(!first && hpDrop > 0){
+    updateDragonHud(hpDrop);
+  } else {
+    updateDragonHud(0);
+  }
+
+  if(norm.seq !== seq){
+    pickedReactionForSeq = -1;
+    lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
+  }
+  if(norm.cg !== cg){
+    pickedPartyKindForCg = '';
+    lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
+  }
+
+  if(norm.cg > cg){
+    cg = norm.cg;
+    partyCheer = norm.partyCheer;
+    lastRenderedPartyCheer = { ...norm.partyCheer };
+    if(!first) openParty(cg);
+  } else if(norm.cg < cg){
+    cg = norm.cg;
+    partyCheer = norm.partyCheer;
+    lastRenderedPartyCheer = { ...norm.partyCheer };
+    closeParty();
+  } else {
+    applyPartyCheerDelta(norm.partyCheer);
+  }
+
+  if(!first && norm.thanks.seq > thanksSeq){
+    thanksSeq = norm.thanks.seq;
+    ninjutsuTriggerSeq = norm.thanks.ninjutsuSeq || 0;
+    openThanksParty(true);
+  } else {
+    thanksSeq = norm.thanks.seq;
+  }
+
+  if(!first && norm.thanks.ninjutsuSeq > ninjutsuTriggerSeq){
+    ninjutsuTriggerSeq = norm.thanks.ninjutsuSeq;
+    if($('#thanksParty')?.classList.contains('on') && !snowmanHenshinStarted){
+      startSnowmanHenshinSequence();
+    }
+  } else {
+    ninjutsuTriggerSeq = norm.thanks.ninjutsuSeq || 0;
+  }
+
+  if(!first && norm.seq !== seq){
+    closeParty();
+    seq = norm.seq;
+    const targetB = B.find(x => x.id === norm.ball);
+    const parsed = parseAnimToken(norm.anim);
+    const noAnim = isNoAnimActive();
+    if(targetB && !noAnim && (parsed.intro || parsed.pat)){
+      busy = true;
+      drawInProgress = true;
+      updateReactionDockVisibility();
+      enforceAuthState();
+      idle.style.display = 'none';
+      card.style.display = 'none';
+      clearStageFx();
+      try{
+        if(parsed.intro) await parsed.intro.run(targetB);
+        if(parsed.pat) await parsed.pat.run(targetB);
+      }catch(_){}
+      clearStageFx();
+      busy = false;
+      drawInProgress = false;
+      enforceAuthState();
+    }
+    if(justBecameAlly){
+      await triggerDragonAllyCelebration(noAnim);
+    }
+  } else {
+    seq = norm.seq;
+  }
+
+  applyReactionsDelta(norm.reactions);
+
+  drawn = norm.drawn.map(id => B.find(x => x.id === id)).filter(Boolean);
+  render();
+  if(drawn.length){
+    reveal(drawn.at(-1), !first);
+  } else {
+    card.style.display = 'none';
+    idle.style.display = 'flex';
+    closeParty();
+  }
+  first = false;
+  saveLocalState(norm);
 }
 
 function applyRow(row){
-  if(!row || typeof row.data !== 'string') return;
-  hasRow = true;
-  if(row.$updatedAt && row.$updatedAt === lastUpdatedAt && row.data === lastPayloadRaw) return;
+  if(!row || !row.data) return;
+  if(row.$updatedAt && row.$updatedAt === lastUpdatedAt && row.data === lastPayloadRaw){
+    return;
+  }
   if(row.data === lastPayloadRaw) return;
-  lastUpdatedAt = row.$updatedAt || '';
   lastPayloadRaw = row.data;
+  if(row.$updatedAt) lastUpdatedAt = row.$updatedAt;
   try{
-    const parsed = normalizeState(JSON.parse(row.data));
-    saveLocalState(parsed);
-    restore(parsed);
+    restore(JSON.parse(row.data));
   }catch(_){}
-}
-
-function scheduleSyncRetry(){
-  clearTimeout(syncRetryTimer);
-  const delay = Math.min(8000, syncRetryDelay);
-  syncRetryTimer = setTimeout(async () => {
-    if(!store) return;
-    try{
-      const row = await readRoomRow();
-      consecutiveSyncErrors = 0;
-      syncRetryDelay = 1500;
-      if(!HOST && !manualMode) setViewerSyncBadge('ok', '同期OK');
-      if(row && row.data) applyRow(row);
-    }catch(_){
-      consecutiveSyncErrors++;
-      syncRetryDelay = Math.min(8000, Math.round(syncRetryDelay * 1.4));
-      if(!HOST && !manualMode){
-        setViewerSyncBadge('err', '通信エラー（再接続中）');
-      }
-      scheduleSyncRetry();
-    }
-  }, delay);
 }
 
 function resubscribeRealtime(){
@@ -4846,211 +4942,226 @@ function resubscribeRealtime(){
     try{ realtimeUnsub(); }catch(_){}
     realtimeUnsub = null;
   }
-  if(!client) return;
-  const dbId = APPWRITE_CFG.databaseId;
-  const targetId = getCollectionOrTableId();
-  const rowId = APPWRITE_CFG.roomId;
-  const channel = useTables
-    ? `databases.${dbId}.tables.${targetId}.rows.${rowId}`
-    : `databases.${dbId}.collections.${targetId}.documents.${rowId}`;
+  if(!client || !hasDatabaseConfig()) return;
+  const ch = useTables
+    ? `databases.${APPWRITE_CFG.databaseId}.tables.${APPWRITE_CFG.collectionId}.rows.${APPWRITE_CFG.roomId}`
+    : `databases.${APPWRITE_CFG.databaseId}.collections.${APPWRITE_CFG.collectionId}.documents.${APPWRITE_CFG.roomId}`;
   try{
-    realtimeUnsub = client.subscribe(channel, res => {
-      if(res && res.payload){
-        consecutiveSyncErrors = 0;
-        syncRetryDelay = 1500;
-        if(!HOST && !manualMode) setViewerSyncBadge('ok', '同期OK');
-        applyRow(res.payload);
-      }
+    realtimeUnsub = client.subscribe(ch, e => {
+      if(e?.payload) applyRow(e.payload);
     });
   }catch(_){}
 }
 
-async function initDataSync(authenticatedClient, authenticatedAccount, appwriteMod){
-  const { Client, Account, Databases, TablesDB } = appwriteMod;
-  client = authenticatedClient || new Client().setEndpoint(APPWRITE_CFG.endpoint).setProject(APPWRITE_CFG.projectId);
-  account = authenticatedAccount || new Account(client);
-  useTables = Boolean(APPWRITE_CFG.tableId && TablesDB);
-  store = useTables ? new TablesDB(client) : new Databases(client);
-
-  if(!HOST){
-    try{ await account.get(); }catch(_){ try{ await account.createAnonymousSession(); }catch(__){} }
-  }
-
-  const row = await readRoomRow();
-  if(row && row.data){
-    applyRow(row);
-  } else {
-    const initial = buildStateSnapshot();
-    if(!HOST || isHostAuthenticated()){
-      await writeRoomState(initial, true);
-    }
-    await restore(initial);
-  }
-
-  if(!HOST && !manualMode){
-    setViewerSyncBadge('ok', '同期OK');
-  }
-
-  resubscribeRealtime();
-
-  setInterval(async () => {
-    if(!store) return;
+function scheduleNextPoll(){
+  clearTimeout(syncRetryTimer);
+  const delay = consecutiveSyncErrors > 0
+    ? Math.min(12000, syncRetryDelay * Math.pow(1.4, Math.min(4, consecutiveSyncErrors)))
+    : 2200;
+  syncRetryTimer = setTimeout(async () => {
     try{
-      const latest = await readRoomRow();
-      consecutiveSyncErrors = 0;
-      syncRetryDelay = 1500;
-      if(!HOST && !manualMode) setViewerSyncBadge('ok', '同期OK');
-      if(latest && latest.data) applyRow(latest);
-    }catch(_){
-      consecutiveSyncErrors++;
-      if(!HOST && !manualMode){
-        setViewerSyncBadge('err', '通信エラー（再試行中）');
+      if(store && hasDatabaseConfig()){
+        const r = await readRoomRow();
+        if(r) applyRow(r);
       }
-      scheduleSyncRetry();
+      await sendPresenceHeartbeat(false);
+    }catch(_){}
+    scheduleNextPoll();
+  }, delay);
+}
+
+async function startDataSync(c, a, appwriteMod){
+  client = c;
+  account = a;
+  useTables = typeof appwriteMod.TablesDB === 'function';
+  store = useTables ? new appwriteMod.TablesDB(client) : new appwriteMod.Databases(client);
+
+  let hostEmailVerified = false;
+  if(HOST){
+    try{
+      const u = await account.get();
+      hostEmailVerified = !!(u && u.email === APPWRITE_CFG.hostEmail);
+      if(!hostEmailVerified){
+        try{ await account.deleteSession('current'); }catch(_){}
+      }
+    }catch(_){
+      hostEmailVerified = false;
     }
-    updatePresenceCounterUi();
-  }, 5000);
+  }
+
+  if(HOST){
+    isHost = hostEmailVerified;
+    window.__HOST_AUTH_STATE = isHost ? 'authenticated' : 'locked';
+    if(window.__clearHostAuthFlag && !isHost) window.__clearHostAuthFlag();
+    st(manualMode ? 'マニュアル' : (isHost ? '運営' : '未認証'));
+  } else {
+    isHost = false;
+    try{
+      await account.get();
+    }catch(_){
+      try{ await account.createAnonymousSession(); }catch(_){}
+    }
+  }
+
+  enforceAuthState();
+
+  const localInitial = loadLocalState();
+  if(localInitial){
+    localInitial.thanks.unlocked = false;
+    restore(localInitial);
+  }
+
+  if(hasDatabaseConfig()){
+    try{
+      const row = await readRoomRow();
+      if(row && row.data){
+        applyRow(row);
+      } else if(isHost){
+        await writeRoomState(buildStateSnapshot(), false);
+      }
+    }catch(_){}
+    resubscribeRealtime();
+  }
 
   await sendPresenceHeartbeat(true);
-  setInterval(() => {
-    sendPresenceHeartbeat(false);
-  }, 45000);
+  scheduleNextPoll();
 }
 
-window.addEventListener('online', async () => {
-  if(!store) return;
-  if(!HOST && !manualMode) setViewerSyncBadge('warn', '再接続中…');
-  try{
-    const latest = await readRoomRow();
-    consecutiveSyncErrors = 0;
-    syncRetryDelay = 1500;
-    if(!HOST && !manualMode) setViewerSyncBadge('ok', '同期OK');
-    if(latest && latest.data) applyRow(latest);
-    await sendPresenceHeartbeat(true);
-  }catch(_){
-    scheduleSyncRetry();
-  }
-});
-
-document.addEventListener('visibilitychange', async () => {
-  if(document.visibilityState !== 'visible' || !store) return;
-  try{
-    const latest = await readRoomRow();
-    if(latest && latest.data) applyRow(latest);
-    if(!HOST && !manualMode) setViewerSyncBadge('ok', '同期OK');
-  }catch(_){
-    scheduleSyncRetry();
-  }
-});
-
-const viewerSyncNoteEl = $('#viewerSyncNote');
-if(viewerSyncNoteEl){
-  viewerSyncNoteEl.addEventListener('click', async () => {
-    if(manualMode || !store) return;
-    setViewerSyncBadge('warn', '再同期中…');
-    try{
-      const latest = await readRoomRow();
-      consecutiveSyncErrors = 0;
-      syncRetryDelay = 1500;
-      if(latest && latest.data) applyRow(latest);
-      setViewerSyncBadge('ok', '同期OK');
-    }catch(_){
-      setViewerSyncBadge('err', '通信エラー（再試行中）');
-      scheduleSyncRetry();
-    }
-  });
-}
-
-window.__onHostLoginSuccess = async function(authedClient, authedAccount, appwriteMod){
+window.__onHostLoginSuccess = async function(c, a, appwriteMod){
   isHost = true;
   window.__HOST_AUTH_STATE = 'authenticated';
+  st(manualMode ? 'マニュアル' : '運営');
   enforceAuthState();
-  st('同期接続中');
-  try{
-    await initDataSync(authedClient, authedAccount, appwriteMod);
-    st(manualMode ? 'マニュアル' : '運営');
-    enforceAuthState();
-  }catch(e){
-    st('ローカル動作');
-    enforceAuthState();
-  }
+  await startDataSync(c, a, appwriteMod);
 };
 
 window.__onHostLoginFailed = function(){
   isHost = false;
   window.__HOST_AUTH_STATE = 'locked';
-  enforceAuthState();
   st('未認証');
+  enforceAuthState();
 };
 
-(async () => {
-  try{
-    if(manualParam) setManualMode(true, false);
+const appwriteMod = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
+window.__APPWRITE_MOD = appwriteMod;
+const initClient = new appwriteMod.Client()
+  .setEndpoint(APPWRITE_CFG.endpoint)
+  .setProject(APPWRITE_CFG.projectId);
+const initAccount = new appwriteMod.Account(initClient);
 
-    const localSnapshot = loadLocalState();
-    if(localSnapshot){
-      localSnapshot.thanks.unlocked = false;
-      await restore(localSnapshot);
-    } else {
-      render();
-      renderPrizeList();
-      renderBingoLogList();
-    }
+await startDataSync(initClient, initAccount, appwriteMod);
 
-    const appwriteMod = await import('https://cdn.jsdelivr.net/npm/appwrite@16.0.2/+esm');
-    window.__APPWRITE_MOD = appwriteMod;
+$('#thanksBtnIcon').innerHTML = cuteHeartBtnSvg(20);
+$('#viewerThanksBtnIcon').innerHTML = cuteHeartBtnSvg(20);
+$('#rIcon0').innerHTML = cuteHeartBtnSvg(20);
+$('#rIcon1').innerHTML = cuteSmileBtnSvg(20);
+$('#rIcon2').innerHTML = cuteClapBtnSvg(20);
+initStartBackground();
+updateRoomSelectionUi();
+updateDragonHud(0);
+if(manualMode){
+  setManualMode(true, false);
+}
 
-    if(HOST){
-      enforceAuthState();
-      if(manualMode){
-        st('マニュアル');
-        return;
-      }
-      st('認証確認中');
-      const tmpClient = new appwriteMod.Client().setEndpoint(APPWRITE_CFG.endpoint).setProject(APPWRITE_CFG.projectId);
-      const tmpAccount = new appwriteMod.Account(tmpClient);
-      let user = null;
-      try{
-        user = await tmpAccount.get();
-      }catch(_){}
-
-      if(user && user.email === APPWRITE_CFG.hostEmail){
-        window.__HOST_AUTH_STATE = 'authenticated';
-        isHost = true;
-        enforceAuthState();
-        st('同期接続中');
-        await initDataSync(tmpClient, tmpAccount, appwriteMod);
-        st('運営');
-        enforceAuthState();
-      } else {
-        if(window.__clearHostAuthFlag) window.__clearHostAuthFlag();
-        window.__HOST_AUTH_STATE = 'locked';
-        isHost = false;
-        enforceAuthState();
-        st('未認証');
-      }
-    } else {
-      isHost = false;
-      await initDataSync(null, null, appwriteMod);
-    }
-  }catch(e){
-    if(!HOST && !manualMode){
-      setViewerSyncBadge('err', '通信エラー（再試行中）');
-      scheduleSyncRetry();
-    }
-    enforceAuthState();
+$('#viewerSyncNote')?.addEventListener('click', async () => {
+  if(manualMode){
+    setViewerSyncBadge('ok', 'マニュアル');
+    return;
   }
-})();
+  setViewerSyncBadge('warn', '同期中…');
+  try{
+    const r = await readRoomRow();
+    if(r) applyRow(r);
+    await sendPresenceHeartbeat(true);
+    setViewerSyncBadge('ok', '同期OK');
+  }catch(_){
+    setViewerSyncBadge('err', '通信エラー');
+  }
+});
+
+let secretTapCount = 0;
+let secretTapTimer = null;
+$('#titleSecretTrigger')?.addEventListener('click', () => {
+  secretTapCount++;
+  clearTimeout(secretTapTimer);
+  secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+  if(secretTapCount >= 5){
+    secretTapCount = 0;
+    setManualMode(!manualMode, true);
+    playTone(1046.5, 'triangle', 0.16, 0, 0.16, 1318.5);
+  }
+});
+
+$('#exitManualBtn')?.addEventListener('click', () => {
+  setManualMode(false, true);
+});
+
+$('#loginManualFallbackBtn')?.addEventListener('click', () => {
+  setManualMode(true, false);
+});
+
+$('#manualModeToggle')?.addEventListener('change', e => {
+  setManualMode(e.target.checked, true);
+});
+$('#viewerManualModeToggle')?.addEventListener('change', e => {
+  setManualMode(e.target.checked, true);
+});
+
+$('#board').addEventListener('click', async e => {
+  const chip = e.target.closest('.code-chip');
+  if(!chip) return;
+  const bid = chip.dataset.bid;
+  const item = B.find(x => x.id === bid);
+  if(!item) return;
+
+  if(manualMode){
+    await handleManualChipToggle(item, false);
+    return;
+  }
+
+  if(!HOST && !drawn.some(x => x.id === bid)) return;
+  showFlagPeek(item);
+});
+
+$('#reactionDock')?.addEventListener('click', e => {
+  const btn = e.target.closest('.reaction-btn');
+  if(!btn) return;
+  const idx = Number(btn.dataset.r);
+  if(Number.isFinite(idx)){
+    sendReaction(idx);
+  }
+});
+
+$('#reachBtn')?.addEventListener('click', () => {
+  toggleViewerReach();
+});
+
+$('#partyChoiceBar')?.addEventListener('click', e => {
+  const btn = e.target.closest('.party-choice-btn');
+  if(!btn) return;
+  submitPartyChoice(btn.dataset.kind);
+});
 
 $('#go').onclick = async () => {
-  if(!enforceAuthState()) return;
-  if(busy) return;
-  const pool = getCandidatePool();
-  if(!pool.length) return;
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
   await unlockAudio(false);
+  let pool = B.filter(x => !drawn.some(d => d.id === x.id));
+  if(!pool.length || busy) return;
+
+  if(colorMode !== 'all'){
+    const targetColorIdx = Number(colorMode);
+    const filtered = pool.filter(x => x.k === targetColorIdx);
+    if(filtered.length) pool = filtered;
+  }
 
   closeParty();
-  closeThanksParty();
+  busy = true;
+  drawInProgress = true;
+  updateReactionDockVisibility();
+  enforceAuthState();
+
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  const nextSeq = seq + 1;
 
   const prevHp = dragonHp;
   const nextHp = Math.max(0, prevHp - DRAW_DMG);
@@ -5059,31 +5170,30 @@ $('#go').onclick = async () => {
   dragonAlly = nextHp <= 0;
   if(prevHp > 0) updateDragonHud(DRAW_DMG);
 
-  busy = true;
-  drawInProgress = true;
-  enforceAuthState();
-  const b = pool[Math.floor(Math.random() * pool.length)];
   const intro = pickNextIntro();
   const pat = pickUniquePatternForColor(b.k);
-  const animToken = `${intro.id}:${pat.id}`;
+  const combinedAnimToken = `${intro.id}:${pat.id}`;
   const noAnim = isNoAnimActive();
 
-  const nextSeq = seq + 1;
   const nextDrawnIds = [...drawn.map(x => x.id), b.id];
-  const syncSnap = normalizeState({
+  const snapForSync = normalizeState({
     ...buildStateSnapshot(),
     drawn: nextDrawnIds,
     seq: nextSeq,
     ball: b.id,
-    anim: animToken,
+    anim: combinedAnimToken,
     dragonHp: nextHp,
     reactions: { s0: 0, s1: 0, s2: 0 }
   });
+
   seq = nextSeq;
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-  saveLocalState(syncSnap);
-  await writeRoomState(syncSnap, true);
+  saveLocalState(snapForSync);
+
+  if(!manualMode){
+    await writeRoomState(snapForSync, true);
+  }
 
   idle.style.display = 'none';
   card.style.display = 'none';
@@ -5107,9 +5217,14 @@ $('#go').onclick = async () => {
 };
 
 $('#cg').onclick = async () => {
-  if(!enforceAuthState()) return;
-  if(busy) return;
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
+  if(prizes.length > 0 && getTotalPrizeRemaining() <= 0) return;
+
   await unlockAudio(false);
+  cg++;
+  pickedPartyKindForCg = '';
+  partyCheer = { coin: 0, medal: 0, trophy: 0 };
+  lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
 
   const prevHp = dragonHp;
   const nextHp = Math.max(0, prevHp - BINGO_DMG);
@@ -5117,249 +5232,232 @@ $('#cg').onclick = async () => {
   dragonHp = nextHp;
   dragonAlly = nextHp <= 0;
   if(prevHp > 0) updateDragonHud(BINGO_DMG);
+
+  const awardedPrize = decrementPrizeForBingo();
+  bingoLogs.push({
+    nth: cg,
+    time: formatBingoTimestamp(Date.now()),
+    prize: awardedPrize || '登録なし'
+  });
+
+  openParty(cg);
+  render();
   if(justBecameAlly){
     await triggerDragonAllyCelebration(isNoAnimActive());
   }
-
-  cg++;
-  pickedPartyKindForCg = '';
-  partyCheer = { coin: 0, medal: 0, trophy: 0 };
-  lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  const wonPrize = decrementOnePrizeForBingo();
-  const nowStr = formatDateTimeJP(Date.now());
-  bingoLogs.push({ nth: cg, time: nowStr, prize: wonPrize });
-  renderBingoLogList();
-  render();
-  openParty(cg, wonPrize, 0);
-  await writeRoomState(buildStateSnapshot({
-    cg,
-    prizes,
-    bingoLogs,
-    dragonHp: nextHp,
-    partyCheer: { coin: 0, medal: 0, trophy: 0 }
-  }), true);
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot({
+      cg,
+      dragonHp: nextHp,
+      partyCheer: { coin: 0, medal: 0, trophy: 0 }
+    }), true);
+  }
 };
-
-$('#partyCloseBtn').onclick = () => {
-  closeParty();
-};
-
-$('#partyChoiceBar').addEventListener('click', e => {
-  const btn = e.target.closest('.party-choice-btn');
-  if(!btn) return;
-  submitPartyChoice(btn.dataset.kind);
-});
 
 $('#thanksBtn').onclick = async () => {
-  if(!enforceAuthState()) return;
-  if(busy) return;
-  const naturalReady = isSurpriseNaturalConditionMet();
-  if(!naturalReady && !allowEarlyThanks) return;
-
-  await unlockAudio(true);
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
+  if(!isThanksConditionMet()) return;
+  await unlockAudio(false);
   thanksUnlockedByHost = true;
   thanksSeq++;
   ninjutsuTriggerSeq = 0;
+  openThanksParty(true);
   updateThanksButtonState();
-  openThanksParty();
-  await writeRoomState(buildStateSnapshot({
-    thanks: { unlocked: true, seq: thanksSeq, ninjutsuSeq: 0 }
-  }), true);
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot({
+      thanks: { unlocked: true, seq: thanksSeq, ninjutsuSeq: 0 }
+    }), true);
+  }
 };
 
 $('#viewerThanksBtn').onclick = async () => {
-  if(!thanksUnlockedByHost && !manualMode) return;
-  await unlockAudio(true);
-  openThanksParty();
+  if(!isThanksConditionMet()) return;
+  await unlockAudio(false);
+  openThanksParty(true);
 };
 
-$('#thanksCloseHomeBtn').onclick = () => {
+$('#thanksMainStage')?.addEventListener('pointerdown', async (e) => {
+  if(e.target.closest('#thanksCloseHomeBtn') || e.target.closest('#ninjutsuActivateBtn') || e.target.closest('.snow-pos')) return;
+  await unlockAudio(false);
+  throwKunaiAtPoint(e.clientX, e.clientY);
+});
+
+$('#partyCloseBtn')?.addEventListener('click', () => {
+  closeParty();
+});
+
+$('#thanksCloseHomeBtn')?.addEventListener('click', () => {
   closeThanksParty();
   if(!HOST && window.__openStartScreen){
     window.__openStartScreen();
   }
-};
+});
 
-$('#hostHomeBtn').onclick = () => {
+$('#hostHomeBtn')?.addEventListener('click', () => {
   closeParty();
   closeThanksParty();
-  card.style.display = 'none';
-  idle.style.display = 'flex';
-  clearStageFx();
-};
+  $('#ov')?.classList.remove('open');
+  $('#resetConfirmOv')?.classList.remove('open');
+});
 
-$('#viewerHomeBtn').onclick = () => {
+$('#viewerHomeBtn')?.addEventListener('click', () => {
   closeParty();
   closeThanksParty();
-  if(window.__openStartScreen) window.__openStartScreen();
-};
-
-$('#reactionDock').addEventListener('click', e => {
-  const reachBtn = e.target.closest('#reachBtn');
-  if(reachBtn){
-    toggleReach();
-    return;
+  $('#viewerOv')?.classList.remove('open');
+  if(window.__openStartScreen){
+    window.__openStartScreen();
   }
-  const btn = e.target.closest('.reaction-btn');
-  if(!btn) return;
-  const idx = Number(btn.dataset.r);
-  if(Number.isFinite(idx)) sendReaction(idx);
 });
 
 $('#gear').onclick = () => {
-  if(!enforceAuthState()) return;
-  renderPrizeList();
-  renderBingoLogList();
-  const earlyToggle = $('#allowEarlyThanksToggle');
-  if(earlyToggle) earlyToggle.checked = allowEarlyThanks;
-  const mToggle = $('#manualModeToggle');
-  if(mToggle) mToggle.checked = manualMode;
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
+  renderPrizeControls();
+  renderBingoLogs();
   updateRoomSelectionUi();
   $('#ov').classList.add('open');
 };
-
 $('#closeOv').onclick = () => $('#ov').classList.remove('open');
 
 $('#viewerGear').onclick = () => {
-  const vm = $('#viewerManualModeToggle');
-  if(vm) vm.checked = manualMode;
   updateRoomSelectionUi();
   $('#viewerOv').classList.add('open');
 };
 $('#closeViewerOv').onclick = () => $('#viewerOv').classList.remove('open');
 
-$('#manualModeToggle').onchange = e => {
-  setManualMode(e.target.checked, true);
-};
-$('#viewerManualModeToggle').onchange = e => {
-  setManualMode(e.target.checked, false);
-};
-$('#exitManualBtn').onclick = () => {
-  setManualMode(false, true);
-};
-$('#loginManualFallbackBtn').onclick = () => {
-  setManualMode(true, false);
-};
-
-let titleTapCount = 0;
-let titleTapTimer = null;
-$('#titleSecretTrigger').addEventListener('click', () => {
-  titleTapCount++;
-  clearTimeout(titleTapTimer);
-  titleTapTimer = setTimeout(() => { titleTapCount = 0; }, 1600);
-  if(titleTapCount >= 5){
-    titleTapCount = 0;
-    setManualMode(!manualMode, HOST && isHostAuthenticated());
-    playTone(manualMode ? 1046.5 : 523.25, 'triangle', 0.16, 0, 0.15);
+$('#hostSoundToggle')?.addEventListener('change', e => {
+  soundEnabled = e.target.checked;
+  if(soundEnabled){
+    unlockAudio(true);
+    if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    else if($('#party')?.classList.contains('on')) startBgm('celebrate');
+  } else {
+    stopBgm();
   }
 });
 
-$('#hostSoundToggle').onchange = e => {
+$('#viewerSoundToggle')?.addEventListener('change', e => {
   soundEnabled = e.target.checked;
-  const vToggle = $('#viewerSoundToggle');
-  if(vToggle) vToggle.checked = soundEnabled;
-  if(!soundEnabled) stopBgm();
-  else unlockAudio(true);
-};
+  if(soundEnabled){
+    unlockAudio(true);
+    if($('#thanksParty')?.classList.contains('on')) startBgm('thanks');
+    else if($('#party')?.classList.contains('on')) startBgm('celebrate');
+  } else {
+    stopBgm();
+  }
+});
 
-$('#viewerSoundToggle').onchange = e => {
-  soundEnabled = e.target.checked;
-  const hToggle = $('#hostSoundToggle');
-  if(hToggle) hToggle.checked = soundEnabled;
-  if(!soundEnabled) stopBgm();
-  else unlockAudio(true);
-};
+$('#skipAnim')?.addEventListener('change', e => {
+  skipMode = e.target.checked;
+});
 
-$('#allowEarlyThanksToggle').onchange = async e => {
-  if(!enforceAuthState()) return;
+$('#allowEarlyThanksToggle')?.addEventListener('change', async e => {
+  if(!isHostAuthenticated() && !manualMode) return;
   allowEarlyThanks = e.target.checked;
   updateThanksButtonState();
-  await writeRoomState(buildStateSnapshot({ allowEarlyThanks }), true);
-};
-
-const addPrizeFromForm = async () => {
-  if(!enforceAuthState()) return;
-  const nameInput = $('#prizeNameInput');
-  const qtyInput = $('#prizeQtyInput');
-  const name = (nameInput.value || '').trim();
-  const qty = Math.max(0, Math.min(999, Math.floor(Number(qtyInput.value) || 0)));
-  if(!name) return;
-  const existing = prizes.find(p => p.name === name);
-  if(existing){
-    existing.qty = Math.min(999, existing.qty + qty);
-  } else {
-    prizes.push({ name, qty });
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot({ allowEarlyThanks }), true);
   }
-  prizeInitialTotal = Math.max(prizeInitialTotal, getPrizeTotalQty());
-  nameInput.value = '';
-  renderPrizeList();
-  await writeRoomState(buildStateSnapshot({ prizes, prizeInitialTotal }), true);
-};
-
-$('#prizeAddBtn').onclick = addPrizeFromForm;
-$('#prizeForm').onsubmit = e => { e.preventDefault(); addPrizeFromForm(); };
-
-$('#prizeList').onclick = async e => {
-  if(!enforceAuthState()) return;
-  const btn = e.target.closest('button[data-act]');
-  if(!btn) return;
-  const idx = Number(btn.dataset.idx);
-  const item = prizes[idx];
-  if(!item) return;
-  const act = btn.dataset.act;
-  if(act === 'inc') item.qty = Math.min(999, (Number(item.qty) || 0) + 1);
-  else if(act === 'dec') item.qty = Math.max(0, (Number(item.qty) || 0) - 1);
-  else if(act === 'del') prizes.splice(idx, 1);
-  prizeInitialTotal = Math.max(prizeInitialTotal, getPrizeTotalQty());
-  renderPrizeList();
-  await writeRoomState(buildStateSnapshot({ prizes, prizeInitialTotal }), true);
-};
-
-$('#copyBingoLogBtn').onclick = async () => {
-  if(!bingoLogs.length) return;
-  const text = bingoLogs.map(l => `${l.nth}人目\t${l.time}${l.prize ? '\t' + l.prize : ''}`).join('\n');
-  try{
-    await navigator.clipboard.writeText(text);
-    const btn = $('#copyBingoLogBtn');
-    const orig = btn.textContent;
-    btn.textContent = 'コピー完了！';
-    setTimeout(() => { btn.textContent = orig; }, 1400);
-  }catch(_){}
-};
-
-$('#clearBingoLogBtn').onclick = async () => {
-  if(!enforceAuthState()) return;
-  bingoLogs = [];
-  renderBingoLogList();
-  await writeRoomState(buildStateSnapshot({ bingoLogs }), true);
-};
+});
 
 $('#colorModes').onclick = e => {
+  if(!isHostAuthenticated() && !manualMode) return;
   const b = e.target.closest('button');
   if(!b) return;
   colorMode = b.dataset.c;
-  document.querySelectorAll('#colorModes button').forEach(x => x.classList.toggle('on', x === b));
-  render();
+  $('#colorModes .on')?.classList.remove('on');
+  b.classList.add('on');
+  updateColorBadge();
 };
 
-$('#skipAnim').onchange = e => { skipMode = e.target.checked; };
+async function addPrizeItem(){
+  if(!isHostAuthenticated() && !manualMode) return;
+  const nameInput = $('#prizeNameInput');
+  const qtyInput = $('#prizeQtyInput');
+  const name = (nameInput.value || '').trim();
+  const qty = Math.max(0, Math.min(999, parseInt(qtyInput.value, 10) || 0));
+  if(!name) return;
 
+  const existing = prizes.find(p => p.name === name);
+  if(existing){
+    existing.qty += qty;
+  } else {
+    prizes.push({ name, qty });
+  }
+  prizeInitialTotal += qty;
+  nameInput.value = '';
+  renderPrizeControls();
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot(), true);
+  }
+}
+
+$('#prizeAddBtn')?.addEventListener('click', addPrizeItem);
+$('#prizeForm')?.addEventListener('submit', e => {
+  e.preventDefault();
+  addPrizeItem();
+});
+
+$('#prizeList')?.addEventListener('click', async e => {
+  if(!isHostAuthenticated() && !manualMode) return;
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const idx = Number(btn.dataset.idx);
+  const act = btn.dataset.act;
+  if(!prizes[idx]) return;
+
+  if(act === 'inc'){
+    prizes[idx].qty++;
+    prizeInitialTotal++;
+  } else if(act === 'dec'){
+    prizes[idx].qty = Math.max(0, prizes[idx].qty - 1);
+  } else if(act === 'del'){
+    prizes.splice(idx, 1);
+    if(!prizes.length) prizeInitialTotal = 0;
+  }
+  renderPrizeControls();
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot(), true);
+  }
+});
+
+$('#copyBingoLogBtn')?.addEventListener('click', async () => {
+  const text = bingoLogs.length
+    ? bingoLogs.map(l => `${l.nth}人目\t${l.time}\t${l.prize}`).join('\n')
+    : '記録なし';
+  try{
+    await navigator.clipboard.writeText(text);
+    const btn = $('#copyBingoLogBtn');
+    if(btn){
+      const orig = btn.textContent;
+      btn.textContent = 'コピー完了！';
+      setTimeout(() => { btn.textContent = orig; }, 1400);
+    }
+  }catch(_){}
+});
+
+$('#clearBingoLogBtn')?.addEventListener('click', async () => {
+  if(!isHostAuthenticated() && !manualMode) return;
+  bingoLogs = [];
+  renderBingoLogs();
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot(), true);
+  }
+});
+
+const resetConfirmOv = $('#resetConfirmOv');
 $('#reset').onclick = () => {
-  if(!enforceAuthState()) return;
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
   if(busy) return;
-  $('#resetConfirmOv').classList.add('open');
+  resetConfirmOv.classList.add('open');
 };
-
-$('#cancelResetBtn').onclick = () => {
-  $('#resetConfirmOv').classList.remove('open');
+$('#cancelResetBtn').onclick = () => resetConfirmOv.classList.remove('open');
+resetConfirmOv.onclick = e => {
+  if(e.target === resetConfirmOv) resetConfirmOv.classList.remove('open');
 };
-
 $('#confirmResetBtn').onclick = async () => {
-  $('#resetConfirmOv').classList.remove('open');
-  if(!enforceAuthState()) return;
+  if(!isHostAuthenticated() && !manualMode){ enforceAuthState(); return; }
+  resetConfirmOv.classList.remove('open');
   if(busy) return;
-  closeParty();
-  closeThanksParty();
   drawn = [];
   seq++;
   cg = 0;
@@ -5368,195 +5466,39 @@ $('#confirmResetBtn').onclick = async () => {
   thanksUnlockedByHost = false;
   dragonHp = DRAGON_MAX_HP;
   dragonAlly = false;
-  updateDragonHud(0);
-  bingoLogs = [];
   usedPatternIds = [];
   usedIntroIds = [];
   usedPartyIds = [];
   reactions = { s0: 0, s1: 0, s2: 0 };
   lastRenderedReactions = { s0: 0, s1: 0, s2: 0 };
-  pickedReactionForSeq = -1;
   partyCheer = { coin: 0, medal: 0, trophy: 0 };
   lastRenderedPartyCheer = { coin: 0, medal: 0, trophy: 0 };
-  pickedPartyKindForCg = '';
   reachMap = {};
   isMyReach = false;
-  updateReachButtonUi();
   card.style.display = 'none';
   idle.style.display = 'flex';
   clearStageFx();
+  closeParty();
+  closeThanksParty();
   render();
-  renderBingoLogList();
-  const snap = buildStateSnapshot({
-    drawn: [],
-    seq,
-    ball: null,
-    anim: null,
-    cg: 0,
-    bingoLogs: [],
-    dragonHp: DRAGON_MAX_HP,
-    thanks: { unlocked: false, seq: 0, ninjutsuSeq: 0 },
-    reactions: { s0: 0, s1: 0, s2: 0 },
-    partyCheer: { coin: 0, medal: 0, trophy: 0 },
-    reach: {}
-  });
-  saveLocalState(snap);
-  await writeRoomState(snap, true);
+  if(!manualMode){
+    await writeRoomState(buildStateSnapshot({
+      drawn: [],
+      seq,
+      ball: null,
+      anim: null,
+      cg: 0,
+      dragonHp: DRAGON_MAX_HP,
+      thanks: { unlocked: false, seq: 0, ninjutsuSeq: 0 },
+      reactions: { s0: 0, s1: 0, s2: 0 },
+      partyCheer: { coin: 0, medal: 0, trophy: 0 },
+      reaches: {}
+    }), false);
+  }
 };
 
-// 背景常駐の可愛い忍者＆黒ドラゴン
-(function initRoamingCharacters() {
-  const stageEl = document.getElementById('stage');
-  if (!stageEl) return;
-
-  const COLORS = ['#fb7185', '#38bdf8', '#34d399', '#facc15'];
-  const chars = [];
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reducedMotion) return;
-
-  COLORS.forEach((col, i) => {
-    const el = document.createElement('div');
-    el.className = 'roam-ninja';
-    el.innerHTML = ninja(col, 42, i);
-    stageEl.appendChild(el);
-    chars.push({
-      type: 'ninja',
-      el,
-      color: col,
-      size: 42,
-      x: 30 + i * 70,
-      y: 45 + (i % 2) * 55,
-      vx: (i % 2 === 0 ? 1 : -1) * (0.45 + i * 0.08),
-      vy: (i < 2 ? 1 : -1) * (0.35 + i * 0.06),
-      pose: i,
-      poseTimer: i * 18,
-      dir: 1
-    });
-  });
-
-  const dEl = document.createElement('div');
-  dEl.className = 'roam-dragon';
-  dEl.innerHTML = blackDragon(56, 0, false);
-  stageEl.appendChild(dEl);
-  const dragon = {
-    type: 'dragon',
-    el: dEl,
-    size: 56,
-    x: 140,
-    y: 70,
-    vx: 0.42,
-    vy: 0.32,
-    pose: 0,
-    poseTimer: 0,
-    breathing: false,
-    breathCooldown: 180,
-    breathTimer: 0,
-    dir: 1
-  };
-  chars.push(dragon);
-
-  function spawnDarkBreath(x, y, dir) {
-    for (let i = 0; i < 6; i++) {
-      const p = document.createElement('div');
-      p.className = 'dragon-breath-particle';
-      const sz = 7 + Math.random() * 7;
-      p.style.width = sz + 'px';
-      p.style.height = sz + 'px';
-      p.style.left = (x + (dir > 0 ? 38 : 6)) + 'px';
-      p.style.top = (y + 24 + (Math.random() - 0.5) * 10) + 'px';
-      p.style.background = i % 2 === 0
-        ? 'radial-gradient(circle, #c084fc 0%, #581c87 60%, #090d16 100%)'
-        : 'radial-gradient(circle, #64748b 0%, #1e1b4b 70%, #020617 100%)';
-      p.style.boxShadow = '0 0 8px rgba(168, 85, 247, 0.75)';
-      stageEl.appendChild(p);
-
-      const dx = dir * (28 + Math.random() * 34);
-      const dy = (Math.random() - 0.5) * 26;
-      const anim = p.animate([
-        { transform: 'translate(0, 0) scale(0.6)', opacity: 0.95 },
-        { transform: `translate(${dx}px, ${dy}px) scale(1.35)`, opacity: 0 }
-      ], { duration: 680 + Math.random() * 240, easing: 'ease-out', fill: 'forwards' });
-      anim.onfinish = () => p.remove();
-    }
-  }
-
-  let lastTs = performance.now();
-  function tick(now) {
-    const dt = Math.min(2.2, (now - lastTs) / 16.67);
-    lastTs = now;
-
-    const rect = stageEl.getBoundingClientRect();
-    const maxW = Math.max(120, rect.width);
-    const maxH = Math.max(120, rect.height);
-    const cardBusy = (card && card.style.display === 'flex') || drawInProgress;
-
-    chars.forEach(c => {
-      c.el.style.opacity = cardBusy ? '0.32' : '0.92';
-
-      c.x += c.vx * dt;
-      c.y += c.vy * dt;
-
-      const padX = c.size + 6;
-      const topLimit = 36;
-      const bottomLimit = Math.max(topLimit + 40, maxH - c.size - 34);
-
-      if (c.x < 6) { c.x = 6; c.vx = Math.abs(c.vx); }
-      if (c.x > maxW - padX) { c.x = maxW - padX; c.vx = -Math.abs(c.vx); }
-      if (c.y < topLimit) { c.y = topLimit; c.vy = Math.abs(c.vy); }
-      if (c.y > bottomLimit) { c.y = bottomLimit; c.vy = -Math.abs(c.vy); }
-
-      if (Math.random() < 0.008 * dt) {
-        c.vx += (Math.random() - 0.5) * 0.25;
-        c.vy += (Math.random() - 0.5) * 0.22;
-        const maxSpd = c.type === 'dragon' ? 0.65 : 0.85;
-        c.vx = Math.max(-maxSpd, Math.min(maxSpd, c.vx));
-        c.vy = Math.max(-maxSpd, Math.min(maxSpd, c.vy));
-      }
-
-      c.dir = c.vx >= 0 ? 1 : -1;
-      c.poseTimer += dt;
-
-      if (c.type === 'ninja') {
-        if (c.poseTimer >= 26) {
-          c.poseTimer = 0;
-          c.pose = (c.pose + 1) % 4;
-          c.el.innerHTML = ninja(c.color, c.size, c.pose);
-        }
-      } else {
-        if (c.breathing) {
-          c.breathTimer -= dt;
-          if (Math.floor(c.breathTimer) % 12 === 0 && !cardBusy) {
-            spawnDarkBreath(c.x, c.y, c.dir);
-          }
-          if (c.breathTimer <= 0) {
-            c.breathing = false;
-            c.breathCooldown = 240 + Math.random() * 180;
-            c.el.innerHTML = blackDragon(c.size, 0, false);
-          }
-        } else {
-          c.breathCooldown -= dt;
-          if (c.poseTimer >= 22) {
-            c.poseTimer = 0;
-            c.pose = (c.pose + 1) % 3;
-            c.el.innerHTML = blackDragon(c.size, c.pose, false);
-          }
-          if (c.breathCooldown <= 0) {
-            c.breathing = true;
-            c.breathTimer = 55;
-            c.el.innerHTML = blackDragon(c.size, 1, true);
-            if (!cardBusy) spawnDarkBreath(c.x, c.y, c.dir);
-          }
-        }
-      }
-
-      const bob = Math.sin(now * 0.005 + c.x * 0.05) * 2.5;
-      c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${(c.y + bob).toFixed(1)}px, 0) scaleX(${c.dir})`;
-    });
-
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-})();
+render();
+enforceAuthState();
 </script>
 </body>
 </html>
